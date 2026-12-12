@@ -84,7 +84,7 @@
 
     const b = document.body;
     b.className = [`hv-ic-${p.hover.icons}`, `hv-bd-${p.hover.badges}`, `hv-wg-${p.hover.widgets}`, `sfx-${p.scrollFx}`, `bb-${p.bioText.box}`, `crt-${p.bioText.caret}`, `cd-${p.card.decor}`, `cf-${p.card.frame}`,
-      (p.name.shadowBlur || p.name.shadowX || p.name.shadowY) && "nshadow", p.name.outlineWidth && "noutline", `sb-${p.fx.scrollbar}`, p.buttons.tilt && "btilt", p.buttons.shiny && "bshine", p.fx.layer === "front" && "fx-front", p.radius.custom && "rcustom", `term-${p.terminal.theme}`,
+      (p.name.shadowBlur || p.name.shadowX || p.name.shadowY) && "nshadow", p.name.outlineWidth && "noutline", `sb-${p.fx.scrollbar}`, p.buttons.tilt && "btilt", p.buttons.shiny && "bshine", p.buttons.shiny && `bsh-${p.buttons.shineStyle || "sweep"}`, p.fx.layer === "front" && "fx-front", p.radius.custom && "rcustom", `term-${p.terminal.theme}`,
       p.live.artSpin && "artspin", p.live.lyricsGlow && "lyglow", `cs-${p.card.style}`, `ish-${p.icons.shape === "auto" ? (p.icons.style === "round" ? "circle" : "rounded") : p.icons.shape}`, `ilk-${p.icons.look === "auto" ? (p.icons.style === "plain" ? "plain" : "boxed") : p.icons.look}`, p.card.frostedEdges && "frosted", p.card.reflection && "reflect", p.card.mouseShadow && "mshadow", `wt-${p.card.windowTheme}`, `tt-${p.tooltip.style}`, `bs-${p.buttons.style}`, `bh-${p.buttons.hover}`, `ba-${p.buttons.align}`, p.buttons.arrow ? "" : "no-arrow", `sh-${p.card.shadow}`, `is-${p.icons.style}`, `bdg-${p.badgeRow.style}`, p.music.pulse && "pulse", `av-${p.avatar.shape}`, `ah-${p.avatar.hover}`, `arr-${p.layout.arrangement}`, `ent-${p.layout.entrance}`,
       p.card.glow && "glow", p.card.animatedBorder && "anim-border",  p.card.lift && "lift", p.card.textShadow && "text-shadow",
       p.colors.iconGlow && "iglow", entered || PREVIEW || !p.enter.show ? "in" : "pre"].filter(Boolean).join(" ");
@@ -204,13 +204,13 @@
     if (p.details.languages) items.push(`<span>${svgIcon("comment")}${esc(p.details.languages)}</span>`);
     if (u.joined) items.push(`<span>${svgIcon("calendar")}joined ${ago(d.joined)}</span>`);
     if (["inline", "pill", "counter"].includes(p.viewCounter)) items.push(`<span class="vc">${svgIcon("eye")}<span class="views" data-n="${d.views}">${p.viewCounter === "counter" ? 0 : Number(d.views).toLocaleString()}</span></span>`);
-    const nameCls = ["name", `ne-${p.name.effect}`, p.name.uppercase && "upper", (p.name.gradient || p.name.preset !== "none") && !["chrome", "fire", "ice", "rainbow", "toxic", "stroke", "outline-glow"].includes(p.name.effect) && "grad", (p.name.preset !== "none" || (p.name.gradient && p.name.gradientMove)) && "gmove", p.name.shimmer && "gshim", p.colors.nameGlow && p.name.effect !== "neon" && "nglow"].filter(Boolean).join(" ");
+    const nameCls = ["name", `ne-${p.name.effect}`, p.name.uppercase && "upper", (p.name.gradient || p.name.preset !== "none") && !["chrome", "fire", "ice", "rainbow", "toxic", "stroke", "outline-glow"].includes(p.name.effect) && "grad", (p.name.preset !== "none" || (p.name.gradient && p.name.gradientMove)) && "gmove", p.name.shimmer && "gshim", p.name.shimmer && `gsh-${p.name.shimmerStyle || "sweep"}`, p.colors.nameGlow && p.name.effect !== "neon" && "nglow"].filter(Boolean).join(" ");
     return `
       ${p.banner ? `<div class="banner" style="background-image:url('${esc(p.banner)}')"></div>` : ""}
       ${p.layout.arrangement === "rx" ? `<div class="rxtop"><b><i>Rx</i> ${esc(window.__SITE)}</b><span>No. ${String(d.memberNo).padStart(4, "0")}</span></div>` : ""}
       ${bpos === "corner" ? badgesHtml(p, d, "bpos-corner") : ""}
       <div class="head ${p.banner ? "has-banner" : ""}">
-        ${p.avatar.hidden ? "" : `<div class="avatar dec-${p.avatar.decoration}">
+        ${p.avatar.hidden ? "" : `<div class="avatar dec-${p.avatar.decoration}${p.avatar.shine ? " ashine" : ""}">
           ${p.avatar.decoration !== "none" ? `<span class="deco"></span>` : ""}
           <div class="face">${p.avatar.src ? `<img src="${esc(p.avatar.src)}" alt="" crossorigin="anonymous">` : esc(name.slice(0, 2))}</div>
           ${p.discord.id && p.live.status && !(p.live.hideWithCard && p.live.style === "widget" && p.live.discordCard && p.sections.some((x) => x.id === "presence" && x.show)) ? `<span class="dot" hidden></span>` : ""}

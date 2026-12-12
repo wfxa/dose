@@ -65,7 +65,7 @@ const SCHEMA = {
   underName: { style: E(["plain", "pills", "boxed"], "plain"), handle: B(true), discordName: B(false), statusDot: B(true), status: B(true), discordStyle: E(["box", "pill", "plain"], "box"), discordShow: E(["username", "display", "both"], "username"), size: N(9, 18, 12), location: B(true), time: B(true), joined: B(false) },
   avatar: {
     src: IMG(), shape: E(["circle", "rounded", "square", "blob", "capsule"], "circle"), hover: E(["none", "grow", "spin", "tilt", "bounce"], "none"), decoration: E(DECORATIONS, "ring"), discordDecoration: B(false),
-    size: N(56, 160, 104), border: N(0, 8, 0), borderColor: C(), hidden: B(false),
+    size: N(56, 160, 104), border: N(0, 8, 0), borderColor: C(), hidden: B(false), shine: B(false),
   },
   banner: IMG(),
   background: {
@@ -119,11 +119,11 @@ const SCHEMA = {
     showTimes: B(true), bars: B(true), links: E(["source", "spotify", "none"], "source"), accent: B(false), bare: B(false), serif: B(false) },
   name: {
     autoSize: B(true), size: N(20, 80, 40), weight: N(300, 900, 800), spacing: N(-8, 12, -2), uppercase: B(false),
-    gradient: B(false), gradientMove: B(false), gradientSpeed: N(2, 20, 6), shimmer: B(false), shimmerSpeed: N(1, 10, 4), from: C("#ffffff"), to: C("#5ef2b0"), preset: E(["none", "sunset", "ocean", "toxic", "candy", "ice", "fire"], "none"),
+    gradient: B(false), gradientMove: B(false), gradientSpeed: N(2, 20, 6), shimmer: B(false), shimmerSpeed: N(1, 10, 4), shimmerStyle: E(["sweep", "glass"], "sweep"), from: C("#ffffff"), to: C("#5ef2b0"), preset: E(["none", "sunset", "ocean", "toxic", "candy", "ice", "fire"], "none"),
     shadowColor: C(), shadowBlur: N(0, 40, 0), shadowX: N(-20, 20, 0), shadowY: N(-20, 20, 0), outlineColor: C(), outlineWidth: N(0, 6, 0), effect: E(NAME_EFFECTS, "glow"), showUid: B(true),
     cycle: { t: "list", max: 5, item: S(40) }, cycleSpeed: N(2, 10, 3), cycleStyle: E(["scramble", "fade", "type", "morph"], "scramble"), extras: { t: "list", max: 2, item: E(NAME_EXTRAS, "sp-white") },
   },
-  buttons: { iconSize: N(12, 28, 18), tilt: B(false), shiny: B(false), style: E(["glass", "filled", "outline", "soft"], "glass"), shape: E(["rounded", "pill", "square"], "rounded"), hover: E(["glow", "lift", "fill", "slide", "none"], "glow"), align: E(["center", "left"], "center"), arrow: B(true) },
+  buttons: { iconSize: N(12, 28, 18), tilt: B(false), shiny: B(false), shineStyle: E(["sweep", "glass"], "sweep"), style: E(["glass", "filled", "outline", "soft"], "glass"), shape: E(["rounded", "pill", "square"], "rounded"), hover: E(["glow", "lift", "fill", "slide", "none"], "glow"), align: E(["center", "left"], "center"), arrow: B(true) },
   icons: { size: N(34, 64, 46), style: E(["boxed", "round", "plain"], "boxed"), gap: N(4, 20, 10), shape: E(["auto", "rounded", "circle", "square", "squircle"], "auto"), look: E(["auto", "boxed", "glass", "solid", "outline", "glow", "brand", "plain"], "auto") },
   layout: {
     arrangement: E(["centered", "classic", "minimal", "rx", "bento", "terminal"], "centered"), spacing: E(["compact", "normal", "airy"], "normal"),

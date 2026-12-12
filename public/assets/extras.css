@@ -574,3 +574,15 @@ body:has(.turnbtn) .hint{display:none}
   animation:gshim var(--shim-t,4s) ease-in-out infinite}
 @keyframes gshim{0%{background-position:100% 0}55%,100%{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.name.gshim::after{animation:none;opacity:0}}
+/* ===== glass shine: a slanted, mostly faint strip of light with a brighter leading edge,
+   gliding across and back (7s, ease-in-out, alternate) ===== */
+@keyframes glassband{0%{left:-90%}100%{left:130%}}
+.avatar.ashine .face{position:relative;overflow:hidden}
+.avatar.ashine .face::after,.bshine.bsh-glass .buttons a::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-90%;width:45%;transform:skewX(-30deg);pointer-events:none;z-index:2;
+  background:linear-gradient(to right,rgba(255,255,255,.13) 0%,rgba(255,255,255,.13) 77%,rgba(255,255,255,.5) 92%,rgba(255,255,255,0) 100%);animation:glassband 7s ease-in-out .3s infinite alternate}
+.bshine.bsh-glass .buttons a::after{width:22%}
+.bshine.bsh-glass .buttons a:nth-child(2)::after{animation-delay:.6s}.bshine.bsh-glass .buttons a:nth-child(3)::after{animation-delay:.9s}
+/* the same light on the name's letters */
+.name.gshim.gsh-glass:not(.ne-glitch):not(.ne-typewriter):not(.ne-scramble)::after{background:linear-gradient(120deg,transparent 43%,rgba(255,255,255,.22) 43.5%,rgba(255,255,255,.22) 48.5%,rgba(255,255,255,.85) 51%,transparent 52%) 0 0/300% 100% no-repeat;animation:gshglass calc(var(--shim-t,5s) + 2s) ease-in-out .3s infinite alternate;-webkit-background-clip:text;background-clip:text}
+@keyframes gshglass{0%{background-position:100% 0}100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.avatar.ashine .face::after,.bshine.bsh-glass .buttons a::after{animation:none;display:none}}
