@@ -45,6 +45,7 @@
     prevTimer = setTimeout(() => { try { frame.contentWindow.postMessage({ type: "dose-preview", data: { ...me, profile: draft, __css: draft.customCss } }, location.origin); } catch {} }, 100);
   }
   frame.addEventListener("load", pushPreview);
+  { const os = $("#openSaved"); if (os) os.onclick = () => { show("pages"); document.body.classList.remove("prev-open"); }; }
   const loadFrame = () => { frame.src = `/${encodeURIComponent(me.username)}?preview=1`; $("#openPage").href = `/${me.username}`; };
   loadFrame();
   const setDevice = (d) => { $("#pframe").className = "pframe " + d; $$("#device button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.d === d)); $(".app").classList.toggle("wide-preview", d === "desktop"); localStorage.setItem("dose-device", d); };
@@ -328,6 +329,7 @@
       P("Badge row", "", [
         F.chips("badgeRow.position", "Where your badges go", [["above-name", "Above name"], ["beside", "Next to name"], ["under-name", "Under name"], ["under-row", "Under info row"], ["corner", "Top corner of card"], ["section", "Anywhere (move in Arrange)"]], { wide: true, rerender: true }),
         F.range("badgeRow.size", "Badge size", 16, 40, "px"),
+        F.chips("badgeRow.shine", "Shimmer", [["none", "Off"], ["sweep", "Bright sweep"], ["glass", "Glass shine"]]),
         F.chips("badgeRow.style", "Style", [["tile", "Tiles"], ["plain", "Plain"], ["glow", "Glow"]]),
         F.color("badgeRow.color", "One colour for all badges", { ph: "each badge's own colour" }),
       ]),
@@ -571,6 +573,9 @@
       P("Headings", "", [F.text("live.listeningLabel", "Above the song", { max: 30 }), F.text("live.playingLabel", "Above the game", { max: 30 })], { adv: true }),
     ] },
 
+    pages: { title: "Pages", icon: "stack", lead: "Save your whole page as a profile and switch to it in one click.", panels: () => [
+      P("Saved profiles", "Each one keeps everything: your look, links, bio, music and widgets. Loading one replaces the page you're editing, so save that first if you want to keep it.", [F.custom("_saved", "", () => savedHtml(), bindSaved)]),
+    ] },
     sharing: { title: "Privacy & sharing", icon: "share", lead: "Who sees your page, whether they can react, and how your link unfurls in chats.", panels: () => [
       P("Who can see it", "", [
         F.toggle("visibility.hidden", "Take my page offline", { hint: "visitors get a not-found page until you switch it back" }),
@@ -605,7 +610,7 @@
   const SIMPLE = {
     home: { title: "Home", icon: "eye" }, formulas: { title: "Formulas", icon: "flame" }, badges: { title: "Badges", icon: "gem" }, stats: { title: "Stats", icon: "trophy" }, account: { title: "Account", icon: "shield" },
   };
-  const NAV = [["", ["home", "formulas"]], ["Edit page", ["profile", "media", "style", "effects", "cursor", "links", "widgets", "sections", "music", "live", "sharing"]], ["You", ["badges", "stats", "account"]]];
+  const NAV = [["", ["home", "formulas"]], ["Edit page", ["profile", "media", "style", "effects", "cursor", "links", "widgets", "sections", "music", "live", "sharing", "pages"]], ["You", ["badges", "stats", "account"]]];
 
   /* ================= rendering ================= */
   function renderSide() {
@@ -951,6 +956,52 @@
     $$("[data-sf]", root).forEach((inp) => inp.addEventListener(inp.type === "text" ? "input" : "change", () => {
       const s = draft.sections[Number(inp.dataset.i)]; s[inp.dataset.sf] = inp.type === "checkbox" ? inp.checked : inp.dataset.sf === "page" ? Number(inp.value) : inp.value; changed();
     }));
+  }
+  /* ---- saved profiles ---- */
+  let savedList = null, savedLimit = me.premium ? 20 : 3, savedBusy = false;
+  const sapi = (path, method = "GET", body) => fetch(path, { method, headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined }).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "Something went wrong"); return j; });
+  const ago = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + "m ago" : s < 86400 ? Math.floor(s / 3600) + "h ago" : Math.floor(s / 86400) + "d ago"; };
+  function savedHtml() {
+    if (!savedList) { sapi("/api/me/saved").then((j) => { savedList = j.saved; savedLimit = j.limit; if (view === "pages") reView(); }).catch(() => { savedList = []; if (view === "pages") reView(); }); return `<div class="field wide" data-key="_saved"><p class="muted">Loading your saved profiles…</p></div>`; }
+    const full = savedList.length >= savedLimit;
+    return `<div class="field wide" data-key="_saved">
+      <div class="svnew"><input type="text" id="svName" maxlength="40" placeholder="Name it, e.g. winter look" ${full ? "disabled" : ""}><button type="button" class="btn small primary" id="svAdd" ${full ? "disabled" : ""}>Save this page as a profile</button>
+        <small class="muted">${savedList.length} of ${savedLimit} used${full && !me.premium ? ` · <a href="/premium">Premium</a> keeps 20` : ""}</small></div>
+      ${savedList.length ? `<div class="svgrid">${savedList.map((s) => `<div class="svcard" data-sv="${s.id}">
+        <div class="svprev"><iframe data-src="/${encodeURIComponent(me.username)}?preview=1" title="Preview of ${esc(s.name)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+        <div class="svmeta"><input type="text" class="svname" value="${esc(s.name)}" maxlength="40" aria-label="Name"><small class="muted">saved ${ago(s.updated)}</small></div>
+        <div class="svacts"><button type="button" class="btn small primary" data-load="${s.id}">Load</button><button type="button" class="btn small" data-upd="${s.id}" title="Replace it with the page you're editing now">Update</button><button type="button" class="btn small danger" data-delsv="${s.id}">Delete</button></div>
+      </div>`).join("")}</div>` : `<p class="muted" style="margin-top:12px">No saved profiles yet. Save this page to start.</p>`}</div>`;
+  }
+  function bindSaved() {
+    const root = main.querySelector('[data-key="_saved"]'); if (!root || !savedList) return;
+    const busy = (fn) => async (...a) => { if (savedBusy) return; savedBusy = true; try { await fn(...a); } catch (e) { toast(e.message); } finally { savedBusy = false; } };
+    const add = $("#svAdd"); if (add) add.onclick = busy(async () => { const j = await sapi("/api/me/saved", "POST", { name: $("#svName").value, profile: draft }); savedList.unshift(j.saved); toast(`Saved as "${j.saved.name}".`); reView(); });
+    $$("[data-load]", root).forEach((b) => (b.onclick = busy(async () => {
+      const s = savedList.find((x) => x.id === b.dataset.load); if (!s) return;
+      if (JSON.stringify(draft) !== JSON.stringify(saved) && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Load anyway?"; toast("You have unsaved changes. Click again to load and lose them."); savedBusy = false; return; }
+      const j = await sapi(`/api/me/saved/${s.id}/load`, "POST"); iconAuto(j.profile); saved = clone(j.profile); draft = clone(j.profile); me.profile = clone(j.profile); changed(); toast(`Loaded "${s.name}". It's live on your page now.`); reView();
+    })));
+    $$("[data-upd]", root).forEach((b) => (b.onclick = busy(async () => {
+      const s = savedList.find((x) => x.id === b.dataset.upd); if (!s) return;
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Replace?"; savedBusy = false; return; }
+      await sapi(`/api/me/saved/${s.id}`, "PATCH", { profile: draft }); s.profile = clone(draft); s.updated = Date.now(); toast(`Updated "${s.name}".`); reView();
+    })));
+    $$("[data-delsv]", root).forEach((b) => (b.onclick = busy(async () => {
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Delete?"; savedBusy = false; return; }
+      await sapi(`/api/me/saved/${b.dataset.delsv}`, "DELETE"); savedList = savedList.filter((x) => x.id !== b.dataset.delsv); toast("Deleted."); reView();
+    })));
+    $$(".svname", root).forEach((inp) => inp.addEventListener("change", busy(async () => {
+      const id = inp.closest("[data-sv]").dataset.sv, s = savedList.find((x) => x.id === id); await sapi(`/api/me/saved/${id}`, "PATCH", { name: inp.value }); s.name = inp.value.trim() || s.name; toast("Renamed.");
+    })));
+    // live previews: load each mini page when it scrolls into view, send it that profile, then freeze its animations
+    const io = new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (!en.isIntersecting) return; const fr = en.target; io.unobserve(fr);
+      const s = savedList.find((x) => x.id === fr.closest("[data-sv]").dataset.sv);
+      fr.addEventListener("load", () => { try { fr.contentWindow.postMessage({ type: "dose-preview", data: { ...me, profile: s.profile, __css: s.profile.customCss } }, location.origin); setTimeout(() => { if (fr.isConnected && fr.contentWindow) fr.contentWindow.postMessage({ type: "dose-pause", paused: true }, location.origin); }, 2500); } catch {} }, { once: true });
+      fr.src = fr.dataset.src;
+    }), { rootMargin: "120px" });
+    $$(".svprev iframe", root).forEach((fr) => io.observe(fr));
   }
   const listChapters = () => `<div class="field wide" data-key="chapters"><div class="list">${draft.chapters.map((c, i) => `<div class="row chrow"><label class="pcov chcov" title="${c.image ? "Change picture" : "Add a picture"}">${c.image ? `<img src="${esc(c.image)}" alt="">` : svgIcon("brush")}<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-chimg="${i}" hidden></label>
       <div class="chf"><input type="text" data-f="jp" data-i="${i}" value="${esc(c.jp)}" placeholder="japanese title, e.g. ゆめうつつ" maxlength="40"><input type="text" data-f="title" data-i="${i}" value="${esc(c.title)}" placeholder="title, e.g. between dream and waking" maxlength="60">

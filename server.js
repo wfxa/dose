@@ -266,7 +266,9 @@ function handleUpload(req, res, user, kind) {
 }
 function cleanupUploads(user, profile) {
   // Delete this user's old files that the saved profile no longer uses.
-  const used = new Set(JSON.stringify(profile).match(/\/uploads\/[a-z0-9_.-]+/gi) || []);
+  // files used by the live page or by any of the user's saved profiles are kept
+  const all = JSON.stringify(profile) + db.prepare("SELECT profile FROM saved_profiles WHERE user_id = ?").all(user.id).map((r) => r.profile).join("");
+  const used = new Set(all.match(/\/uploads\/[a-z0-9_.-]+/gi) || []);
   fs.readdir(config.UPLOAD_DIR, (err, files) => {
     if (err) return;
     const cutoff = now() - 3600000; // keep fresh uploads for an hour (unsaved drafts)
@@ -847,6 +849,38 @@ async function route(req, res) {
       cleanupUploads(me, clean);
       return send(res, 200, { ok: true, profile: clean });
     }
+    /* ---- saved profiles: whole-page snapshots to switch between (3 free, 20 Premium) ---- */
+    if (p === "/api/me/saved" && method === "GET") {
+      const rows = db.prepare("SELECT id, name, profile, created, updated FROM saved_profiles WHERE user_id = ? ORDER BY updated DESC").all(me.id);
+      return send(res, 200, { limit: me.premium ? 20 : 3, saved: rows.map((r) => { let pr = {}; try { pr = JSON.parse(r.profile); } catch {} return { id: r.id, name: r.name, created: r.created, updated: r.updated, profile: pr }; }) });
+    }
+    if (p === "/api/me/saved" && method === "POST") {
+      const body = await readJson(req), limit = me.premium ? 20 : 3;
+      const n = db.prepare("SELECT COUNT(*) n FROM saved_profiles WHERE user_id = ?").get(me.id).n;
+      if (n >= limit) return fail(res, 403, me.premium ? "You've saved 20 profiles, the most you can keep. Delete one first." : "Free accounts can keep 3 saved profiles. Delete one, or get Premium for 20.");
+      const name = String(body.name || "").trim().slice(0, 40) || `Profile ${n + 1}`;
+      const clean = Profile.clean(Profile.load(JSON.stringify(body.profile || {}), { premium: !!me.premium }), { premium: !!me.premium });
+      const id = crypto.randomBytes(8).toString("hex"), t = now();
+      db.prepare("INSERT INTO saved_profiles (id, user_id, name, profile, created, updated) VALUES (?, ?, ?, ?, ?, ?)").run(id, me.id, name, JSON.stringify(clean), t, t);
+      return send(res, 200, { ok: true, saved: { id, name, created: t, updated: t, profile: clean } });
+    }
+    const svm = p.match(/^\/api\/me\/saved\/([a-f0-9]{16})(\/load)?$/);
+    if (svm) {
+      const row = db.prepare("SELECT * FROM saved_profiles WHERE id = ? AND user_id = ?").get(svm[1], me.id);
+      if (!row) return fail(res, 404, "That saved profile is gone.");
+      if (svm[2] && method === "POST") { // load: it becomes your live page
+        const clean = Profile.clean(Profile.load(row.profile, { premium: !!me.premium }), { premium: !!me.premium });
+        db.prepare("UPDATE users SET profile = ? WHERE id = ?").run(JSON.stringify(clean), me.id);
+        return send(res, 200, { ok: true, profile: clean });
+      }
+      if (!svm[2] && method === "PATCH") { // rename, or update it with the page you have now
+        const body = await readJson(req), t = now();
+        if (typeof body.name === "string") db.prepare("UPDATE saved_profiles SET name = ?, updated = ? WHERE id = ?").run(body.name.trim().slice(0, 40) || row.name, t, row.id);
+        if (body.profile) { const clean = Profile.clean(Profile.load(JSON.stringify(body.profile), { premium: !!me.premium }), { premium: !!me.premium }); db.prepare("UPDATE saved_profiles SET profile = ?, updated = ? WHERE id = ?").run(JSON.stringify(clean), t, row.id); }
+        return send(res, 200, { ok: true });
+      }
+      if (!svm[2] && method === "DELETE") { db.prepare("DELETE FROM saved_profiles WHERE id = ?").run(row.id); return send(res, 200, { ok: true }); }
+    }
     if (p === "/api/me/upload" && method === "POST") {
       if (limited("upload:" + me.id, 40, 3600000)) return fail(res, 429, "Too many uploads. Try again in a bit.");
       return handleUpload(req, res, me, url.searchParams.get("kind"));
@@ -879,7 +913,7 @@ async function route(req, res) {
       if (!okConfirm) return fail(res, 400, me.password_hash ? "Wrong password." : "That isn't your username.");
       if (me.role === "owner" && db.prepare("SELECT COUNT(*) n FROM users WHERE role = 'owner'").get().n === 1)
         return fail(res, 400, "You're the only owner. Make someone else owner first.");
-      db.prepare("DELETE FROM users WHERE id = ?").run(me.id);
+      db.prepare("DELETE FROM saved_profiles WHERE user_id = ?").run(me.id); db.prepare("DELETE FROM users WHERE id = ?").run(me.id);
       cleanupUploads(me, {});
       return send(res, 200, { ok: true }, { "Set-Cookie": "sid=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax" });
     }
@@ -1111,7 +1145,7 @@ async function route(req, res) {
       if (method === "DELETE") {
         if (!can("users.delete")) return fail(res, 403, NOPE);
         if (target.id === me.id) return fail(res, 400, "Delete your own account from the dashboard.");
-        db.prepare("DELETE FROM users WHERE id = ?").run(target.id);
+        db.prepare("DELETE FROM saved_profiles WHERE user_id = ?").run(target.id); db.prepare("DELETE FROM users WHERE id = ?").run(target.id);
         cleanupUploads(target, {});
         audit(me, "deleted account", target.username);
         return send(res, 200, { ok: true });
@@ -1216,7 +1250,7 @@ async function route(req, res) {
         badge: (t) => db.prepare("INSERT OR IGNORE INTO user_badges (user_id, badge_id) VALUES (?,?)").run(t.id, badge.id),
         unbadge: (t) => db.prepare("DELETE FROM user_badges WHERE user_id = ? AND badge_id = ?").run(t.id, badge.id),
         reset: (t) => { const prof = Profile.DEFAULTS(); prof.displayName = t.username; db.prepare("UPDATE users SET profile = ? WHERE id = ?").run(JSON.stringify(prof), t.id); },
-        delete: (t) => { db.prepare("DELETE FROM users WHERE id = ?").run(t.id); cleanupUploads(t, {}); },
+        delete: (t) => { db.prepare("DELETE FROM saved_profiles WHERE user_id = ?").run(t.id); db.prepare("DELETE FROM users WHERE id = ?").run(t.id); cleanupUploads(t, {}); },
       };
       if (!A[b.action]) return fail(res, 400, "Unknown action.");
       if ((b.action === "badge" || b.action === "unbadge") && !badge) return fail(res, 400, "Pick a badge.");

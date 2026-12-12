@@ -495,3 +495,42 @@ a.vrow:hover{background:rgba(255,255,255,.04)}
 .epv-scanlines{background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,#16181c,#030304 80%)!important}.epv-scanlines b{text-shadow:1px 0 rgba(255,60,90,.7),-1px 0 rgba(60,200,255,.7)}
 .epv-stars{background:radial-gradient(1px 1px at 15% 25%,#fff,transparent),radial-gradient(1px 1px at 40% 75%,#fff,transparent),radial-gradient(1px 1px at 70% 30%,#fff,transparent),radial-gradient(1px 1px at 85% 70%,#fff,transparent),radial-gradient(1px 1px at 55% 50%,#fff,transparent),radial-gradient(ellipse at bottom,#121633,#020205 75%)!important}
 .epv-vignette{background:radial-gradient(circle,rgba(70,60,110,.9),#000 75%)!important}
+.chrow{grid-template-columns:72px 1fr auto!important;align-items:start}
+.chcov{width:72px!important;height:96px!important;border-radius:8px!important}
+.chcov img{width:100%;height:100%;object-fit:cover}
+.chf{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media (max-width:640px){.chf{grid-template-columns:1fr}}
+.epv-splash{background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.5)),var(--ebg,linear-gradient(135deg,#5a6470,#1c2228)) center/cover!important}
+/* ===== manga page maker ===== */
+.mm{position:fixed;inset:0;z-index:200;display:grid;grid-template-columns:minmax(300px,360px) 1fr;background:#0b0b0e}
+.mm-side{display:flex;flex-direction:column;gap:2px;overflow:auto;padding:16px;border-right:1px solid var(--line,rgba(255,255,255,.1));background:#101014}
+.mm-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.mm-top b{font-size:16px}
+.mm-x{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:none;color:inherit;cursor:pointer;font-size:15px}
+.mm-sec{padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.mm label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim,#9a9aa3);margin:6px 0}
+.mm input:not([type=checkbox]):not([type=range]),.mm select{height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--text,#eee);padding:0 10px;font:inherit;font-size:14px}
+.mm input[type=range]{width:100%;accent-color:var(--accent)}
+.mm .mm-tog{flex-direction:row;align-items:center;gap:8px;color:var(--text,#eee);font-size:13px}
+.mm-grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 10px}.mm input,.mm select{width:100%;min-width:0}
+.mm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.mm-chips button{padding:7px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:var(--text,#eee);font:inherit;font-size:12.5px;cursor:pointer}
+.mm-chips button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 25%,transparent);border-color:var(--accent)}
+.mm-file{align-self:flex-start;flex-direction:row!important;color:var(--text)!important;cursor:pointer}
+.mm-foot{display:flex;gap:8px;justify-content:space-between;margin-top:auto;padding-top:14px;position:sticky;bottom:-16px;background:#101014;padding-bottom:16px}
+.mm-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;overflow:hidden;min-height:0}
+.mm-stage canvas{max-width:100%;max-height:calc(100vh - 70px);height:auto;width:auto;aspect-ratio:1134/1600;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);cursor:pointer;touch-action:none}
+.mm-hint{margin:0;font-size:12px;color:var(--dim,#9a9aa3)}
+@media (max-width:760px){.mm{grid-template-columns:1fr;grid-template-rows:55vh 1fr}.mm-side{order:2;border-right:0}.mm-stage{order:1}.mm-stage canvas{max-height:calc(55vh - 50px)}}
+/* saved profiles */
+.svnew{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.svnew input{flex:1 1 220px;min-width:0}
+.svnew small{flex-basis:100%}
+.svgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:14px}
+.svcard{display:flex;flex-direction:column;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:14px;overflow:hidden;background:rgba(255,255,255,.02)}
+.svprev{position:relative;aspect-ratio:3/4;overflow:hidden;background:#000;pointer-events:none}
+.svprev iframe{position:absolute;top:0;left:0;width:400%;height:400%;border:0;transform:scale(.25);transform-origin:0 0}
+.svmeta{display:flex;flex-direction:column;gap:3px;padding:10px 10px 4px}
+.svmeta .svname{height:34px!important;font-weight:600}
+.svacts{display:flex;gap:6px;padding:6px 10px 12px;flex-wrap:wrap}
+.svacts .btn{flex:1}
+.btn.danger{color:#ff8a8a;border-color:rgba(255,120,120,.35)}

@@ -165,6 +165,15 @@ CREATE TABLE IF NOT EXISTS page_visitors (
   PRIMARY KEY (page_id, viewer_id)
 );
 CREATE INDEX IF NOT EXISTS idx_page_visitors ON page_visitors(page_id, ts);
+CREATE TABLE IF NOT EXISTS saved_profiles (
+  id TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  name TEXT NOT NULL,
+  profile TEXT NOT NULL,
+  created INTEGER NOT NULL,
+  updated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS saved_profiles_user ON saved_profiles(user_id);
 CREATE TABLE IF NOT EXISTS gift_codes (
   code        TEXT PRIMARY KEY,
   days        INTEGER NOT NULL,

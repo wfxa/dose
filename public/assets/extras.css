@@ -586,3 +586,30 @@ body:has(.turnbtn) .hint{display:none}
 .name.gshim.gsh-glass:not(.ne-glitch):not(.ne-typewriter):not(.ne-scramble)::after{background:linear-gradient(120deg,transparent 43%,rgba(255,255,255,.22) 43.5%,rgba(255,255,255,.22) 48.5%,rgba(255,255,255,.85) 51%,transparent 52%) 0 0/300% 100% no-repeat;animation:gshglass calc(var(--shim-t,5s) + 2s) ease-in-out .3s infinite alternate;-webkit-background-clip:text;background-clip:text}
 @keyframes gshglass{0%{background-position:100% 0}100%{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.avatar.ashine .face::after,.bshine.bsh-glass .buttons a::after{animation:none;display:none}}
+/* shimmer on split-letter names (wave, bounce…): each letter paints its own slice of the shine, so the light follows the moving letters.
+   --shp runs 1 → 0 on the box around the name; the band sits at -shp × 2 name-widths, shifted by the letter's offset (--cx). */
+@property --shp{syntax:"<number>";inherits:true;initial-value:1}
+@keyframes shpsweep{0%{--shp:1}55%,100%{--shp:0}}
+@keyframes shpglass{0%{--shp:1}100%{--shp:0}}
+.name.gshim:has(.ch)::after{display:none!important}
+.namewrap:has(> .name.gshim.gsh-sweep .ch){animation:shpsweep var(--shim-t,4s) ease-in-out infinite}
+.namewrap:has(> .name.gshim.gsh-glass .ch){animation:shpglass calc(var(--shim-t,5s) + 2s) ease-in-out .3s infinite alternate}
+.namewrap:has(> .name.gmove.gshim.gsh-sweep .ch){animation:gpmove var(--gspeed,6s) linear infinite,shpsweep var(--shim-t,4s) ease-in-out infinite}
+.namewrap:has(> .name.gmove.gshim.gsh-glass .ch){animation:gpmove var(--gspeed,6s) linear infinite,shpglass calc(var(--shim-t,5s) + 2s) ease-in-out .3s infinite alternate}
+body .name.gshim .ch{--band:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.55) 45%,#fff 50%,rgba(255,255,255,.55) 55%,transparent 62%);--bandpos:calc(var(--shp) * var(--nw,240px) * -2 - var(--cx,0px)) 0;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
+body .name.gshim.gsh-glass .ch{--band:linear-gradient(120deg,transparent 43%,rgba(255,255,255,.22) 43.5%,rgba(255,255,255,.22) 48.5%,rgba(255,255,255,.85) 51%,transparent 52%)}
+/* plain colour name */
+body .name.gshim:not(.grad) .ch{background-image:var(--band),linear-gradient(var(--name,var(--text)),var(--name,var(--text)))!important;background-size:calc(var(--nw,240px) * 3) 100%,100% 100%!important;background-repeat:no-repeat!important;background-position:var(--bandpos),0 0!important}
+/* gradient name */
+body .name.grad.gshim .ch{background-image:var(--band),linear-gradient(90deg,var(--g1),var(--g2))!important;background-size:calc(var(--nw,240px) * 3) 100%,var(--nw,100%) 100%!important;background-repeat:no-repeat!important;background-position:var(--bandpos),calc(var(--cx,0px) * -1) 0!important}
+/* moving gradient name */
+body .name.grad.gmove.gshim .ch{background-image:var(--band),linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g1))!important;background-size:calc(var(--nw,240px) * 3) 100%,calc(var(--nw,240px) * 3) 100%!important;background-repeat:no-repeat,repeat-x!important;background-position:var(--bandpos),calc(var(--cx,0px) * -1 - var(--gp) * var(--nw,240px) * 3) 0!important}
+@media (prefers-reduced-motion:reduce){.namewrap:has(> .name.gshim .ch){animation:none}}
+/* ===== badge shimmer: light runs across each badge, one after another ===== */
+:is(.bdsh-sweep,.bdsh-glass) .badges .badge{position:relative;overflow:hidden;isolation:isolate}
+:is(.bdsh-sweep,.bdsh-glass) .badges .badge::after{content:"";position:absolute;top:-30%;bottom:-30%;width:60%;left:-120%;transform:skewX(-25deg);pointer-events:none;z-index:2}
+.bdsh-sweep .badges .badge::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:bdsweep 3.2s ease-in-out infinite;animation-delay:calc(var(--bi,0) * .12s)}
+@keyframes bdsweep{0%,55%{left:-120%}85%,100%{left:160%}}
+.bdsh-glass .badges .badge::after{width:55%;background:linear-gradient(to right,rgba(255,255,255,.13) 0%,rgba(255,255,255,.13) 77%,rgba(255,255,255,.55) 92%,rgba(255,255,255,0) 100%);animation:bdglass 4s ease-in-out infinite alternate;animation-delay:calc(var(--bi,0) * .15s)}
+@keyframes bdglass{0%{left:-120%}100%{left:160%}}
+@media (prefers-reduced-motion:reduce){:is(.bdsh-sweep,.bdsh-glass) .badges .badge::after{animation:none;display:none}}

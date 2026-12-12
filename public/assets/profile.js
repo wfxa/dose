@@ -84,7 +84,7 @@
 
     const b = document.body;
     b.className = [`hv-ic-${p.hover.icons}`, `hv-bd-${p.hover.badges}`, `hv-wg-${p.hover.widgets}`, `sfx-${p.scrollFx}`, `bb-${p.bioText.box}`, `crt-${p.bioText.caret}`, `cd-${p.card.decor}`, `cf-${p.card.frame}`,
-      (p.name.shadowBlur || p.name.shadowX || p.name.shadowY) && "nshadow", p.name.outlineWidth && "noutline", `sb-${p.fx.scrollbar}`, p.buttons.tilt && "btilt", p.buttons.shiny && "bshine", p.buttons.shiny && `bsh-${p.buttons.shineStyle || "sweep"}`, p.fx.layer === "front" && "fx-front", p.radius.custom && "rcustom", `term-${p.terminal.theme}`,
+      (p.name.shadowBlur || p.name.shadowX || p.name.shadowY) && "nshadow", p.name.outlineWidth && "noutline", `sb-${p.fx.scrollbar}`, p.buttons.tilt && "btilt", p.badgeRow.shine && p.badgeRow.shine !== "none" && `bdsh-${p.badgeRow.shine}`, p.buttons.shiny && "bshine", p.buttons.shiny && `bsh-${p.buttons.shineStyle || "sweep"}`, p.fx.layer === "front" && "fx-front", p.radius.custom && "rcustom", `term-${p.terminal.theme}`,
       p.live.artSpin && "artspin", p.live.lyricsGlow && "lyglow", `cs-${p.card.style}`, `ish-${p.icons.shape === "auto" ? (p.icons.style === "round" ? "circle" : "rounded") : p.icons.shape}`, `ilk-${p.icons.look === "auto" ? (p.icons.style === "plain" ? "plain" : "boxed") : p.icons.look}`, p.card.frostedEdges && "frosted", p.card.reflection && "reflect", p.card.mouseShadow && "mshadow", `wt-${p.card.windowTheme}`, `tt-${p.tooltip.style}`, `bs-${p.buttons.style}`, `bh-${p.buttons.hover}`, `ba-${p.buttons.align}`, p.buttons.arrow ? "" : "no-arrow", `sh-${p.card.shadow}`, `is-${p.icons.style}`, `bdg-${p.badgeRow.style}`, p.music.pulse && "pulse", `av-${p.avatar.shape}`, `ah-${p.avatar.hover}`, `arr-${p.layout.arrangement}`, `ent-${p.layout.entrance}`,
       p.card.glow && "glow", p.card.animatedBorder && "anim-border",  p.card.lift && "lift", p.card.textShadow && "text-shadow",
       p.colors.iconGlow && "iglow", entered || PREVIEW || !p.enter.show ? "in" : "pre"].filter(Boolean).join(" ");
@@ -185,7 +185,7 @@
   }
   function badgesHtml(p, d, extra = "") {
     const list = sortBadges(d.badges, p); if (!list.length) return "";
-    return `<div class="badges ${extra}">${list.map((b) => `<span class="badge" tabindex="0" data-tip="${esc(b.name)}" style="color:${esc(b.mine || p.badgeRow.color || b.color)}">${svgIcon(b.icon)}</span>`).join("")}</div>`;
+    return `<div class="badges ${extra}">${list.map((b, bi) => `<span class="badge" tabindex="0" data-tip="${esc(b.name)}" style="--bi:${bi};color:${esc(b.mine || p.badgeRow.color || b.color)}">${svgIcon(b.icon)}</span>`).join("")}</div>`;
   }
   function headHtml(p, d) {
     const name = p.displayName || d.username, bpos = p.badgeRow.position || "under-row";
@@ -563,7 +563,7 @@
     if (e === "flip") split((i) => `animation-delay:${i * 0.1}s`);
     if (e === "bounce") split((i) => `animation-delay:${i * 0.08}s`);
     // gradient names: one gradient as wide as the name; each split letter shows its own slice of it
-    if (el.classList.contains("grad")) {
+    if (el.classList.contains("grad") || el.classList.contains("gshim")) {
       const place = () => { el.style.setProperty("--nw", Math.max(1, el.scrollWidth) + "px"); el.querySelectorAll(".ch").forEach((c) => c.style.setProperty("--cx", c.offsetLeft + "px")); };
       place(); if (document.fonts) document.fonts.ready.then(place);
       if (!el.dataset.gplaced) { el.dataset.gplaced = 1; listen(window, "resize", place); }
