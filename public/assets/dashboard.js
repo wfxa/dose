@@ -46,7 +46,9 @@
   }
   frame.addEventListener("load", pushPreview);
   // tell the server the dashboard is open, for "… is editing their page" (only used if that's turned on)
-  { const beat = () => { if (!document.hidden && !me.impersonatedBy) fetch("/api/me/editing", { method: "POST" }).catch(() => {}); }; beat(); setInterval(beat, 25000); document.addEventListener("visibilitychange", beat); }
+  // counts while the dashboard is open, even in a background tab; stops after 15 minutes in the background
+  { let hiddenSince = 0; const beat = () => { if (me.impersonatedBy) return; if (document.hidden) { hiddenSince = hiddenSince || Date.now(); if (Date.now() - hiddenSince > 900000) return; } else hiddenSince = 0; fetch("/api/me/editing", { method: "POST" }).catch(() => {}); };
+    beat(); setInterval(beat, 25000); document.addEventListener("visibilitychange", beat); }
   { const os = $("#openSaved"); if (os) os.onclick = () => { show("pages"); document.body.classList.remove("prev-open"); }; }
   const loadFrame = () => { frame.src = `/${encodeURIComponent(me.username)}?preview=1`; $("#openPage").href = `/${me.username}`; };
   loadFrame();
