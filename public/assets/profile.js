@@ -127,7 +127,7 @@
     setupOverlay(p.overlay, p);
     if (p.fx.overlay2 !== "none" && p.fx.overlay2 !== p.overlay) setupOverlay(p.fx.overlay2, p, root.querySelector("canvas.fx2"));
     setupBeam(p);
-    setupListening(p, data);
+    setupListening(p, data); setupEditing(p, data);
     if (window.__doseExtras) window.__doseExtras(p, data, { root, onCleanup, listen, every, reduce, coarse, esc, svgIcon, PREVIEW, getAudio: () => audio });
     setupNameEffect(p);
     setupBio(p);
@@ -255,7 +255,7 @@
       const nowBox = L.showNow ? `<div class="lsn-now">${art(j.now && j.now.art)}<span class="lsn-tx"><small>${j.now ? "listening now" : "listening"}</small><b>${j.now ? esc(j.now.song) : "nothing playing right now"}</b>${j.now ? `<small>${esc(j.now.artist)}</small>` : ""}</span>${j.now ? `<i class="eq"><b></b><b></b><b></b><b></b></i>` : ""}</div>` : "";
       const rec = L.showRecent ? `<div class="lsn-col"><div class="lsn-h">recent plays</div>${j.recent.length ? j.recent.slice(0, shown).map(row).join("") : `<p class="lsn-wait">nothing yet</p>`}${j.recent.length > shown ? `<button type="button" class="lsn-more">Show more (${j.recent.length - shown})</button>` : ""}</div>` : "";
       const top = L.showTop ? `<div class="lsn-col"><div class="lsn-h">top artists</div>${j.top.length ? j.top.slice(0, L.topCount).map((a, i) => `<a class="lsn-ar" ${link(a.url, a.name)} title="${esc(a.name)}" style="--w:${Math.round((a.plays / max) * 100)}%"><span class="n">${i + 1}</span><b>${esc(a.name)}</b><small>${a.plays.toLocaleString()} play${a.plays === 1 ? "" : "s"}</small></a>`).join("") : `<p class="lsn-wait">nothing yet</p>`}</div>` : "";
-      box.innerHTML = `${nowBox}${rec || top ? `<div class="lsn-cols ${rec && top ? "two" : ""}">${rec}${top}</div>` : ""}<p class="lsn-src">${j.source === "lastfm" ? `from <a href="https://www.last.fm/user/${esc(j.user)}" target="_blank" rel="noopener noreferrer">last.fm</a>` : "from spotify, via discord"}</p>`;
+      box.innerHTML = `${nowBox}${rec || top ? `<div class="lsn-cols ${rec && top ? "two" : ""}">${rec}${top}</div>` : ""}${j.note && PREVIEW ? `<p class="lsn-note">${esc(j.note)} <small>(only you see this)</small></p>` : ""}<p class="lsn-src">${j.source === "lastfm" ? `from <a href="https://www.last.fm/user/${esc(j.user)}" target="_blank" rel="noopener noreferrer">last.fm</a>` : "from spotify, via discord"}</p>`;
       const more = box.querySelector(".lsn-more"); if (more) more.onclick = () => { shown += 10; draw(j); };
     };
     let last = null;
@@ -1292,10 +1292,32 @@
     const base = p.share.tabTitle || p.meta.title || p.displayName || d.username;
     document.title = base;
     if (p.share.animateTitle && !reduce) {
-      let i = 0, dir = 1;
-      every(() => { if (document.hidden) return; i += dir; if (i >= base.length + 6) dir = -1; if (i <= 1) dir = 1; document.title = base.slice(0, Math.max(1, Math.min(i, base.length))) + (i < base.length ? "_" : ""); }, 220);
+      const style = p.share.titleStyle || "type", set = (t) => { if (!document.hidden) document.title = t; };
+      if (style === "type") { // types out, holds, deletes, repeats
+        let i = 0, dir = 1; every(() => { i += dir; if (i >= base.length + 6) dir = -1; if (i <= 1) dir = 1; set(base.slice(0, Math.max(1, Math.min(i, base.length))) + (i < base.length ? "_" : "")); }, 220);
+      } else if (style === "marquee") { // scrolls along like a ticker
+        const loop = `${base} ✦ `; let i = 0; every(() => { i = (i + 1) % loop.length; set((loop + loop).slice(i, i + loop.length)); }, 260);
+      } else if (style === "blink") { // flashes between the name and a decorated version
+        let on = false; every(() => { on = !on; set(on ? `✦ ${base} ✦` : base); }, 900);
+      } else if (style === "wave") { // one letter at a time goes uppercase, like a wave passing through
+        let i = 0; const low = base.toLowerCase(); every(() => { i = (i + 1) % (low.length + 3); set([...low].map((c, k) => (k === i ? c.toUpperCase() : c)).join("")); }, 160);
+      } else if (style === "cycle") { // switches between several titles
+        const list = [base, ...String(p.share.titleCycle || "").split("|").map((x) => x.trim()).filter(Boolean)]; let i = 0;
+        if (list.length > 1) every(() => { i = (i + 1) % list.length; set(list[i]); }, 2200);
+      }
     }
     if (p.share.awayTitle) listen(document, "visibilitychange", () => { document.title = document.hidden ? p.share.awayTitle : base; });
+  }
+  /* "d_x is editing their page…": shown while the owner has their dashboard open (opt-in) */
+  function setupEditing(p, d) {
+    if (PREVIEW || !p.share.editingNow || d.subpage) return;
+    let el = null;
+    const check = () => fetch(`/api/editing/${encodeURIComponent(d.username)}`).then((r) => r.json()).then((j) => {
+      if (j.editing && !el) { el = document.createElement("div"); el.className = "editing-now"; el.innerHTML = `<i aria-hidden="true">✎</i><span>${esc(p.displayName || d.username)} is editing their page…</span>`; document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("on")); }
+      else if (!j.editing && el) { const e = el; el = null; e.classList.remove("on"); setTimeout(() => e.remove(), 400); }
+    }).catch(() => {});
+    every(() => { if (!document.hidden) check(); }, 20000);
+    onCleanup(() => { if (el) el.remove(); });
   }
 
   /* enter screen */

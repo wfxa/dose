@@ -150,7 +150,7 @@ const SCHEMA = {
   visibility: { hidden: B(false), countOwn: B(false), anonymousVisits: B(false) },
   badgeRow: { color: C(), style: E(["tile", "plain", "glow"], "tile"), shine: E(["none", "sweep", "glass"], "none"), position: E(["under-row", "under-name", "beside", "above-name", "corner", "section"], "under-row"), size: N(16, 40, 28), items: { t: "list", max: 40, item: { slug: { t: "re", re: /^[a-z0-9-]{1,48}$/, d: "" }, color: C(), hidden: B(false) }, need: "slug" } },
   social: { likes: B(false), comments: B(false) },
-  share: { colorBar: C(), noindex: B(false), tabTitle: S(60), animateTitle: B(false), awayTitle: S(60), tabIcon: E(["picture", "site", "custom"], "picture"), favicon: IMG(), ogImage: IMG(), ogLarge: B(false), shareButton: B(false) },
+  share: { colorBar: C(), noindex: B(false), tabTitle: S(60), animateTitle: B(false), titleStyle: E(["type", "marquee", "blink", "wave", "cycle"], "type"), titleCycle: S(120), awayTitle: S(60), editingNow: B(false), tabIcon: E(["picture", "site", "custom"], "picture"), favicon: IMG(), ogImage: IMG(), ogLarge: B(false), shareButton: B(false) },
   meta: { title: S(60), description: S(160) },
   customCss: P({ t: "css", d: "" }),
 };

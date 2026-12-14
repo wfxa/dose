@@ -613,3 +613,11 @@ body .name.grad.gmove.gshim .ch{background-image:var(--band),linear-gradient(90d
 .bdsh-glass .badges .badge::after{width:55%;background:linear-gradient(to right,rgba(255,255,255,.13) 0%,rgba(255,255,255,.13) 77%,rgba(255,255,255,.55) 92%,rgba(255,255,255,0) 100%);animation:bdglass 4s ease-in-out infinite alternate;animation-delay:calc(var(--bi,0) * .15s)}
 @keyframes bdglass{0%{left:-120%}100%{left:160%}}
 @media (prefers-reduced-motion:reduce){:is(.bdsh-sweep,.bdsh-glass) .badges .badge::after{animation:none;display:none}}
+.lsn-note{margin:0;padding:8px 12px;border-radius:10px;font-size:12px;background:rgba(255,190,90,.1);border:1px solid rgba(255,190,90,.35);color:#ffd48a;text-align:center}.lsn-note small{opacity:.7}
+/* "… is editing their page" */
+.editing-now{position:fixed;top:16px;left:50%;translate:-50% -14px;z-index:55;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:99px;background:rgba(14,14,18,.72);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--text);font-size:12.5px;opacity:0;transition:opacity .35s,translate .35s;pointer-events:none}
+.editing-now.on{opacity:1;translate:-50% 0}
+.editing-now i{font-style:normal;display:inline-block;animation:edpen 1.2s ease-in-out infinite;color:var(--accent)}
+.editing-now span::after{content:"";display:inline-block;width:1.2em;text-align:left}
+@keyframes edpen{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(2px,-1px) rotate(-8deg)}50%{transform:translate(4px,0) rotate(0)}75%{transform:translate(2px,1px) rotate(8deg)}}
+@media (prefers-reduced-motion:reduce){.editing-now i{animation:none}}

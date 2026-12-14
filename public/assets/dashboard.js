@@ -45,6 +45,8 @@
     prevTimer = setTimeout(() => { try { frame.contentWindow.postMessage({ type: "dose-preview", data: { ...me, profile: draft, __css: draft.customCss } }, location.origin); } catch {} }, 100);
   }
   frame.addEventListener("load", pushPreview);
+  // tell the server the dashboard is open, for "… is editing their page" (only used if that's turned on)
+  { const beat = () => { if (!document.hidden && !me.impersonatedBy) fetch("/api/me/editing", { method: "POST" }).catch(() => {}); }; beat(); setInterval(beat, 25000); document.addEventListener("visibilitychange", beat); }
   { const os = $("#openSaved"); if (os) os.onclick = () => { show("pages"); document.body.classList.remove("prev-open"); }; }
   const loadFrame = () => { frame.src = `/${encodeURIComponent(me.username)}?preview=1`; $("#openPage").href = `/${me.username}`; };
   loadFrame();
@@ -597,8 +599,11 @@
       ]),
       P("Browser tab", "What shows in the tab and in bookmarks.", [
         F.custom("tabPreview", "Preview", () => `<div class="field wide"><div id="tabPv">${tabPv()}</div></div>`),
-        F.text("share.tabTitle", "Tab name", { ph: draft.displayName || me.username, max: 60 }), F.toggle("share.animateTitle", "Typing tab name"),
-        F.text("share.awayTitle", "Tab name while away", { hint: "when someone switches to another tab", max: 60 }),
+        F.text("share.tabTitle", "Tab name", { ph: draft.displayName || me.username, max: 60 }), F.toggle("share.animateTitle", "Animate the tab name"),
+        F.chips("share.titleStyle", "Tab animation", [["type", "Types out"], ["marquee", "Scrolls along"], ["blink", "Flashes ✦"], ["wave", "Letter wave"], ["cycle", "Switches between names"]], { wide: true }),
+        F.text("share.titleCycle", "Other tab names", { ph: "online now | dose.lol/d_x | ✦ hi ✦", max: 120, hint: "for \"Switches between names\" · separate with |" }),
+        F.text("share.awayTitle", "Tab name while away", { hint: "when someone switches to another tab", max: 60, ph: "come back :(" }),
+        F.toggle("share.editingNow", "Show when I'm editing", { hint: "visitors see \"… is editing their page\" while your dashboard is open" }),
         F.chips("share.tabIcon", "Tab icon", [["picture", "My picture"], ["custom", "Upload my own"], ["site", me.site + " logo"]], { rerender: true }),
         ...(draft.share.tabIcon === "custom" ? [F.upload("share.favicon", "avatar", "Tab icon", { link: true, accept: "image/png,image/gif,image/webp,image/x-icon,image/jpeg", note: "square, 64 × 64 or bigger" })] : []),
         F.toggle("share.shareButton", "Share button", { hint: "in the top corner of your page", wide: true }),

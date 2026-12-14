@@ -176,6 +176,7 @@ const live = { ws: null, hb: null, ids: "", map: new Map(), retry: 0 };
 const insPlay = db.prepare("INSERT OR IGNORE INTO spotify_plays (user_id, track_id, song, artist, art, started, ends) VALUES (?,?,?,?,?,?,?)");
 const lastPlay = db.prepare("SELECT * FROM spotify_plays WHERE user_id = ? ORDER BY started DESC LIMIT 1");
 const nowPlaying = new Map(); // userId -> { track_id, until }
+const editingNow = new Map(); // userId -> last time their dashboard said it was open (kept in memory only)
 function recordPlay(userId, sp) {
   if (!sp || !sp.track_id || !sp.timestamps) return;
   nowPlaying.set(userId, { track_id: sp.track_id, until: Number(sp.timestamps.end) || now() + 300000 });
@@ -565,6 +566,14 @@ async function route(req, res) {
     return send(res, 200, out, { "Cache-Control": "no-store" });
   }
   // Listening section: Last.fm when the page has a Last.fm name and the server has a key, otherwise dose's own Spotify history
+  // is this page's owner in their dashboard right now? only answers yes if they turned the setting on
+  const edm = p.match(/^\/api\/editing\/([a-z0-9_.]{1,20})$/i);
+  if (edm && method === "GET") {
+    const u = db.prepare("SELECT id, profile FROM users WHERE username = ? AND banned = 0").get(edm[1]);
+    let on = false; if (u) { try { on = !!(JSON.parse(u.profile || "{}").share || {}).editingNow; } catch {} }
+    const t = u && editingNow.get(u.id);
+    return send(res, 200, { editing: !!(on && t && now() - t < 60000) }, { "Cache-Control": "no-store" });
+  }
   const lsm = p.match(/^\/api\/listening\/([a-z0-9_.]{1,20})$/i);
   if (lsm && method === "GET") {
     const u = db.prepare("SELECT id, profile, premium FROM users WHERE username = ? AND banned = 0").get(lsm[1]);
@@ -892,6 +901,7 @@ async function route(req, res) {
       }
       if (!svm[2] && method === "DELETE") { db.prepare("DELETE FROM saved_profiles WHERE id = ?").run(row.id); return send(res, 200, { ok: true }); }
     }
+    if (p === "/api/me/editing" && method === "POST") { editingNow.set(me.id, now()); return send(res, 200, { ok: true }); }
     if (p === "/api/me/upload" && method === "POST") {
       if (limited("upload:" + me.id, 40, 3600000)) return fail(res, 429, "Too many uploads. Try again in a bit.");
       return handleUpload(req, res, me, url.searchParams.get("kind"));
