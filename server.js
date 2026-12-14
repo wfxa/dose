@@ -575,11 +575,14 @@ async function route(req, res) {
     const cacheKey = "ls:" + u.id + ":" + (useFm ? fm + ":" + L.period : "dose");
     const hit = widgetCache.get(cacheKey);
     if (hit && hit.until > now()) return send(res, 200, hit.body, { "Cache-Control": "no-store" });
-    let body;
+    let body, fmNote = "";
     if (useFm) {
       try {
         const api = (m, extra) => fetch(`https://ws.audioscrobbler.com/2.0/?method=${m}&user=${encodeURIComponent(fm)}&api_key=${key}&format=json${extra}`, { signal: AbortSignal.timeout(7000) }).then((r) => r.json());
         const [rt, ta] = await Promise.all([api("user.getrecenttracks", "&limit=31"), api("user.gettopartists", `&limit=10&period=${encodeURIComponent(L.period || "1month")}`)]);
+        // Last.fm answers errors with { error, message }: wrong name (6), bad key (10), private history (17), too many requests (29)
+        const err = rt.error ? rt : ta.error ? ta : null;
+        if (err) throw Object.assign(new Error(err.message || "Last.fm error"), { fm: { 6: "Last.fm can't find that username.", 10: "The Last.fm API key on the server isn't valid.", 17: "This Last.fm profile keeps its listening history private.", 26: "The Last.fm API key on the server has been suspended.", 29: "Last.fm is limiting requests right now, try again in a minute." }[err.error] || `Last.fm said: ${err.message || "error " + err.error}` });
         const tracks = (rt.recenttracks && rt.recenttracks.track) || [];
         // Last.fm's "no cover" picture (a white star) counts as no cover
         const cover = (t) => { const u = (((t.image || []).slice(-1)[0] || {})["#text"]) || ""; return /2a96cbd8b46e442fc41c2b86b821562f/.test(u) ? "" : u; };
@@ -587,8 +590,10 @@ async function route(req, res) {
         const nowT = tracks.find((t) => t["@attr"] && t["@attr"].nowplaying);
         body = { source: "lastfm", user: fm, now: nowT ? pick(nowT) : null, recent: tracks.filter((t) => t !== nowT).slice(0, 30).map(pick),
           top: ((ta.topartists && ta.topartists.artist) || []).map((a) => ({ name: a.name, plays: Number(a.playcount) || 0, url: a.url || "" })) };
-      } catch { body = null; }
-    }
+        // Last.fm answered fine but has nothing: usually Spotify isn't connected to the Last.fm account yet
+        if (!body.now && !body.recent.length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "Your Last.fm account has no plays recorded yet. On last.fm, connect Spotify under Settings → Applications." });
+      } catch (e) { body = null; fmNote = (e && e.fm) || "Couldn't reach Last.fm right now."; }
+    } else if (fm && !key && want !== "dose") fmNote = "Last.fm needs an API key on the server (LASTFM_API_KEY).";
     if (!body) {
       const days = { "7day": 7, "1month": 30 }[L.period] || 30, since = now() - days * DAY;
       const recent = db.prepare("SELECT song, artist, art, track_id, started FROM spotify_plays WHERE user_id = ? ORDER BY started DESC LIMIT 31").all(u.id);
@@ -601,6 +606,7 @@ async function route(req, res) {
       body = { source: "dose", now: live ? pick(live) : null, recent: recent.filter((r) => r !== live).slice(0, 30).map(pick),
         top: [...counts].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name, plays]) => ({ name, plays, url: `https://open.spotify.com/search/${encodeURIComponent(name)}` })) };
     }
+    if (fmNote) body.note = fmNote + " Showing your Discord history instead.";
     widgetCache.set(cacheKey, { body, until: now() + (body.source === "lastfm" ? 90000 : 20000) });
     return send(res, 200, body, { "Cache-Control": "no-store" });
   }
