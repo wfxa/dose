@@ -45,6 +45,17 @@
     prevTimer = setTimeout(() => { try { frame.contentWindow.postMessage({ type: "dose-preview", data: { ...me, profile: draft, __css: draft.customCss } }, location.origin); } catch {} }, 100);
   }
   frame.addEventListener("load", pushPreview);
+  document.addEventListener("click", (e) => { if (e.target && e.target.id === "invCopy") { const i = $("#invLink"); navigator.clipboard.writeText(i.value).then(() => toast("Invite link copied."), () => { i.select(); }); } });
+  // new badge? celebrate it once (the first visit just remembers what you already have)
+  { let seen = null; try { seen = JSON.parse(localStorage.getItem("dose-badges-seen") || "null"); } catch {}
+    const have = me.badges.map((b) => b.slug), fresh = seen ? me.badges.filter((b) => !seen.includes(b.slug)) : [];
+    try { localStorage.setItem("dose-badges-seen", JSON.stringify(have)); } catch {}
+    const pop = (list) => { if (!list.length) return; const b = list[0], el = document.createElement("div"); el.className = "bpop";
+      el.innerHTML = `<div class="bpop-card" role="dialog" aria-label="New badge"><div class="bpop-ic" style="--c:${esc(b.color)}">${svgIcon(b.icon)}</div><small>new badge</small><b>${esc(b.name)}</b><p>${esc(b.description || "")}</p><button class="btn small primary">Nice</button></div>`;
+      document.body.appendChild(el); requestAnimationFrame(() => el.classList.add("on"));
+      const close = () => { el.classList.remove("on"); setTimeout(() => { el.remove(); pop(list.slice(1)); }, 300); };
+      el.querySelector("button").onclick = close; el.addEventListener("click", (e) => { if (e.target === el) close(); }); };
+    setTimeout(() => pop(fresh), 800); }
   // tell the server the dashboard is open, for "… is editing their page" (only used if that's turned on)
   // counts while the dashboard is open, even in a background tab; stops after 15 minutes in the background
   { let hiddenSince = 0; const beat = () => { if (me.impersonatedBy) return; if (document.hidden) { hiddenSince = hiddenSince || Date.now(); if (Date.now() - hiddenSince > 900000) return; } else hiddenSince = 0; fetch("/api/me/editing", { method: "POST" }).catch(() => {}); };
@@ -1070,10 +1081,17 @@
         <li>Press <kbd>Ctrl K</kbd> any time to search every setting.</li></ol></div></div>`,
     badges: () => {
       const owned = new Set(me.badges.map((b) => b.slug));
-      const mine = me.allBadges.filter((b) => owned.has(b.slug)), others = me.allBadges.filter((b) => !owned.has(b.slug));
-      const row = (b, locked) => `<div class="bl ${locked ? "locked" : ""}"><span class="ic" style="color:${esc(b.color)}">${svgIcon(b.icon)}</span><div><b>${esc(b.name)}</b><small>${esc(b.description || (b.auto ? "Given automatically." : "Given by the team."))}</small></div>${locked ? `<span class="muted" style="font-size:11px">locked</span>` : ""}</div>`;
+      // lower view badges you've passed count as done (only the highest one shows on your page)
+      const reached = new Set((me.badgeProgress || []).filter((x) => x.have >= x.need).map((x) => x.slug));
+      const prog = (b) => (me.badgeProgress || []).find((x) => x.slug === b.slug);
+      const mine = me.allBadges.filter((b) => owned.has(b.slug));
+      const others = me.allBadges.filter((b) => !owned.has(b.slug) && !reached.has(b.slug))
+        .sort((a, b) => { const pa = prog(a), pb = prog(b); return (pb ? pb.have / pb.need : -1) - (pa ? pa.have / pa.need : -1); });
+      const row = (b, locked) => `<div class="bl ${locked ? "locked" : ""}"><span class="ic" style="color:${esc(b.color)}">${svgIcon(b.icon)}</span><div><b>${esc(b.name)}</b><small>${esc(b.description || (b.auto ? "Given automatically." : "Given by the team."))}</small>${(() => { const pr = (me.badgeProgress || []).find((x) => x.slug === b.slug); return locked && pr ? `<div class="bprog"><i style="width:${Math.round((pr.have / pr.need) * 100)}%"></i></div><small class="bprogt">${pr.have.toLocaleString()} / ${pr.need.toLocaleString()} ${pr.unit}</small>` : ""; })()}</div>${b.rarity != null ? `<span class="brar" title="Share of pages with this badge">held by ${b.rarity < 1 ? b.rarity : Math.round(b.rarity)}%</span>` : locked ? `<span class="muted" style="font-size:11px">locked</span>` : ""}</div>`;
       return `<h1>Badges</h1><p class="lead">The ones you've earned sit next to your name. The rest are listed with how to get them.</p><div class="stack">
         <div class="panel"><h3>Your badge row · ${mine.length}</h3><p class="pdesc">Put them in your own order, give any badge your own colour, or hide one. Save with the bar at the bottom.</p><div id="bedit"></div></div>
+        <div class="panel"><h3>Invite friends</h3><p class="pdesc">Friends who sign up with your link count towards <b>Pharmacist</b>. ${me.invites || 0} of 5 so far.</p>
+          <div class="urlbox" style="padding-right:6px"><input id="invLink" type="text" readonly value="${esc(location.origin)}/signup?ref=${esc(me.username)}" style="border:0;padding:6px 2px;background:none;box-shadow:none"><button class="btn small" id="invCopy">Copy</button></div></div>
         <div class="panel"><h3>Still to earn · ${others.length}</h3><div class="badgelist">${others.map((b) => row(b, true)).join("")}</div></div>
 </div>`;
     },

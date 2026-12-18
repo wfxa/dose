@@ -131,20 +131,84 @@ function nameProblem(name, exceptUserId, allowHeld) {
   if (getSetting("blockedWords", []).some((w) => w && low.includes(w))) return "That name isn't allowed.";
   return null;
 }
+/* ---- earned badges ---- */
+// view badges: only the highest one reached is shown, so the row stays tidy
+const VIEW_TIERS = [["controlled", 10000], ["overdose", 5000], ["milestone", 1000], ["prescribed", 100]];
+const YEAR = 365 * DAY;
+const inviteCount = (id) => db.prepare("SELECT COUNT(*) n FROM users WHERE invited_by = ? AND banned = 0").get(id).n;
+const likeCount = (id) => db.prepare("SELECT COUNT(*) n FROM votes WHERE page_id = ? AND value = 1").get(id).n;
+function badgeProgress(u) {
+  const views = totalViews(u.id), next = [...VIEW_TIERS].reverse().find(([, n]) => views < n);
+  return [
+    ...VIEW_TIERS.map(([slug, n]) => ({ slug, have: Math.min(views, n), need: n, unit: "views", next: next && next[0] === slug })),
+    { slug: "longterm", have: Math.min(365, Math.floor((now() - u.created_at) / DAY)), need: 365, unit: "days" },
+    { slug: "pharmacist", have: Math.min(5, inviteCount(u.id)), need: 5, unit: "friends" },
+    { slug: "popular", have: Math.min(100, likeCount(u.id)), need: 100, unit: "likes" },
+  ];
+}
+// limited badges: handed out while their window is open and kept forever after
+const SEASONS = [
+  ["winter2026", (d) => d.getUTCFullYear() === 2026 && d.getUTCMonth() === 11, "everyone"],
+  ["newyear", (d) => d.getUTCMonth() === 0 && d.getUTCDate() === 1 && d.getUTCHours() === 0, "active"],
+  ["halloween", (d) => d.getUTCMonth() === 9 && d.getUTCDate() === 31, "active"],
+  ["valentine", (d) => d.getUTCMonth() === 1 && d.getUTCDate() === 14, "active"],
+];
+const giveBadge = (userId, slug) => { const b = db.prepare("SELECT id FROM badges WHERE slug = ?").get(slug); if (b) db.prepare("INSERT OR IGNORE INTO user_badges (user_id, badge_id) VALUES (?, ?)").run(userId, b.id); };
+const seenActive = new Map(); // userId -> last slug-day handed out, so we don't hit the db on every request
+function seasonalForActive(userId) {
+  const d = new Date(), key = d.toISOString().slice(0, 13);
+  if (seenActive.get(userId) === key) return; seenActive.set(userId, key);
+  for (const [slug, open, who] of SEASONS) if (who === "active" && open(d)) giveBadge(userId, slug);
+}
+function seasonalForEveryone() {
+  const d = new Date();
+  for (const [slug, open, who] of SEASONS) if (who === "everyone" && open(d)) {
+    const b = db.prepare("SELECT id FROM badges WHERE slug = ?").get(slug);
+    if (b) db.prepare("INSERT OR IGNORE INTO user_badges (user_id, badge_id) SELECT id, ? FROM users WHERE banned = 0").run(b.id);
+  }
+}
+setTimeout(seasonalForEveryone, 3000).unref(); setInterval(seasonalForEveryone, 60 * 60000).unref();
+// rarity: what share of pages hold each badge, worked out every 10 minutes
+let badgeRarity = {};
+function computeRarity() {
+  try {
+    const total = db.prepare("SELECT COUNT(*) n FROM users WHERE banned = 0").get().n || 1, c = {};
+    const add = (slug, n) => (c[slug] = (c[slug] || 0) + n);
+    for (const r of db.prepare("SELECT b.slug, COUNT(*) n FROM user_badges ub JOIN badges b ON b.id = ub.badge_id JOIN users u ON u.id = ub.user_id WHERE u.banned = 0 GROUP BY b.slug").all()) add(r.slug, r.n);
+    add("owner", db.prepare("SELECT COUNT(*) n FROM users WHERE role = 'owner' AND banned = 0").get().n);
+    add("staff", db.prepare("SELECT COUNT(*) n FROM users WHERE role = 'staff' AND banned = 0").get().n);
+    add("premium", db.prepare("SELECT COUNT(*) n FROM users WHERE premium = 1 AND banned = 0").get().n);
+    add("early", db.prepare("SELECT COUNT(*) n FROM users WHERE member_no <= ? AND banned = 0").get(config.EARLY_MEMBER_LIMIT).n);
+    add("longterm", db.prepare("SELECT COUNT(*) n FROM users WHERE created_at <= ? AND banned = 0").get(now() - YEAR).n);
+    add("pharmacist", db.prepare("SELECT COUNT(*) n FROM (SELECT invited_by FROM users WHERE invited_by IS NOT NULL AND banned = 0 GROUP BY invited_by HAVING COUNT(*) >= 5)").get().n);
+    add("popular", db.prepare("SELECT COUNT(*) n FROM (SELECT page_id FROM votes WHERE value = 1 GROUP BY page_id HAVING COUNT(*) >= 100)").get().n);
+    const hits = new Map(db.prepare("SELECT user_id, SUM(n) n FROM hits GROUP BY user_id").all().map((r) => [r.user_id, r.n]));
+    const vws = new Map(db.prepare("SELECT user_id, COUNT(*) n FROM views GROUP BY user_id").all().map((r) => [r.user_id, r.n]));
+    for (const u of db.prepare("SELECT id, view_bonus FROM users WHERE banned = 0").all()) {
+      const v = Math.max(0, Math.max(hits.get(u.id) || 0, vws.get(u.id) || 0) + (u.view_bonus || 0));
+      for (const [slug, n] of VIEW_TIERS) if (v >= n) add(slug, 1);
+    }
+    badgeRarity = Object.fromEntries(Object.entries(c).map(([k, n]) => [k, Math.round((n / total) * 1000) / 10]));
+  } catch (e) { logError(null, e); }
+}
+setTimeout(computeRarity, 4000).unref(); setInterval(computeRarity, 10 * 60000).unref();
 function badgesFor(u) {
   const auto = [];
   if (u.role === "owner") auto.push("owner");
   if (u.role === "staff") auto.push("staff");
   if (u.premium) auto.push("premium");
   if (u.member_no <= config.EARLY_MEMBER_LIMIT) auto.push("early");
-  if (totalViews(u.id) >= config.MILESTONE_VIEWS) auto.push("milestone");
+  { const v = totalViews(u.id), t = VIEW_TIERS.find(([, n]) => v >= n); if (t) auto.push(t[0]); }
+  if (u.created_at && now() - u.created_at >= YEAR) auto.push("longterm");
+  if (inviteCount(u.id) >= 5) auto.push("pharmacist");
+  if (likeCount(u.id) >= 100) auto.push("popular");
   const rows = db.prepare(`
     SELECT b.* FROM badges b WHERE b.slug IN (${auto.map(() => "?").join(",") || "''"})
     UNION SELECT b.* FROM badges b JOIN user_badges ub ON ub.badge_id = b.id WHERE ub.user_id = ?
     UNION SELECT b.* FROM badges b JOIN roles r ON r.badge_id = b.id WHERE r.id = ?`).all(...auto, u.id, u.role_id || -1);
-  const order = ["owner", "staff", "verified", "premium", "milestone", "early"];
+  const order = ["owner", "staff", "verified", "premium", "controlled", "overdose", "milestone", "prescribed", "early"];
   return rows.sort((a, b) => ((order.indexOf(a.slug) + 1 || 99) - (order.indexOf(b.slug) + 1 || 99)))
-    .map((b) => ({ id: b.id, slug: b.slug, name: b.name, icon: b.icon, color: b.color, description: b.description }));
+    .map((b) => ({ id: b.id, slug: b.slug, name: b.name, icon: b.icon, color: b.color, description: b.description, rarity: badgeRarity[b.slug] }));
 }
 const realViews = (userId) => Math.max(
   db.prepare("SELECT COALESCE(SUM(n),0) n FROM hits WHERE user_id = ?").get(userId).n,
@@ -402,6 +466,7 @@ async function route(req, res) {
   const p = url.pathname.replace(/\/+$/, "") || "/";
   const method = req.method;
   const me = currentUser(req);
+  if (me) seasonalForActive(me.id); // limited badges (New Year's, Halloween…) for people on dose during the window
 
   // Basic CSRF protection: state-changing API calls must come from our own pages.
   if (p.startsWith("/api/") && method !== "GET") {
@@ -463,7 +528,7 @@ async function route(req, res) {
   if (p === "/api/auth/signup" && method === "POST") {
     if (limited("signup:" + clientIp(req), 5, 3600000)) return fail(res, 429, "Too many sign-ups from here. Try again later.");
     if (!getSetting("signupsOpen", true)) return fail(res, 403, "Sign-ups are closed right now.");
-    const { username, password, discordToken, invite } = await readJson(req);
+    const { username, password, discordToken, invite, ref } = await readJson(req);
     const problem = nameProblem(username);
     if (problem) return fail(res, 400, problem);
     let inviteRow = null;
@@ -486,6 +551,7 @@ async function route(req, res) {
     const r = db.prepare("INSERT INTO users (member_no,username,password_hash,role,profile,created_at,discord_id,discord_name) VALUES (?,?,?,?,?,?,?,?)")
       .run(memberNo, username, pending ? "" : hashPassword(password), role, JSON.stringify(profile), now(), pending ? pending.discord_id : null, pending ? pending.name : null);
     const newId = Number(r.lastInsertRowid);
+    { const inviter = ref && db.prepare("SELECT id FROM users WHERE username = ? COLLATE NOCASE AND banned = 0").get(String(ref).slice(0, 20)); if (inviter && inviter.id !== newId) db.prepare("UPDATE users SET invited_by = ? WHERE id = ?").run(inviter.id, newId); }
     if (inviteRow) db.prepare("UPDATE invites SET uses = uses + 1 WHERE code = ?").run(inviteRow.code);
     if (pending) {
       db.prepare("DELETE FROM pending_discord WHERE token = ?").run(pending.token);
@@ -839,7 +905,8 @@ async function route(req, res) {
         premiumUntil: me.premium_until || null, nameLockedUntil: me.name_locked_until || null,
         impersonatedBy: me.imp_by ? (db.prepare("SELECT username FROM users WHERE id = ?").get(me.imp_by) || {}).username || "the team" : null,
         linkClicks: Object.fromEntries(db.prepare("SELECT link_id, COUNT(*) n FROM clicks WHERE user_id = ? AND ts >= ? GROUP BY link_id").all(me.id, now() - 30 * DAY).map((r) => [r.link_id, r.n])),
-        allBadges: db.prepare("SELECT id, slug, name, icon, color, description, auto FROM badges ORDER BY system DESC, id").all(),
+        allBadges: db.prepare("SELECT id, slug, name, icon, color, description, auto FROM badges ORDER BY system DESC, id").all().map((b) => ({ ...b, rarity: badgeRarity[b.slug] })),
+        badgeProgress: badgeProgress(me), invites: inviteCount(me.id),
         account: { hasPassword: !!me.password_hash, discordName: me.discord_name || null, discordLinked: !!me.discord_id, discordLogin: discordOn() } });
     }
     if (p === "/api/me/aliases" && method === "POST") {

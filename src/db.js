@@ -236,6 +236,8 @@ CREATE INDEX IF NOT EXISTS idx_audit_ts ON audit(ts);
   if (!ac.includes("undo")) db.exec("ALTER TABLE audit ADD COLUMN undo TEXT");
   if (!ac.includes("undone")) db.exec("ALTER TABLE audit ADD COLUMN undone INTEGER NOT NULL DEFAULT 0");
   const bc = db.prepare("PRAGMA table_info(badges)").all().map((c) => c.name);
+  const ucols = db.prepare("PRAGMA table_info(users)").all().map((c) => c.name);
+  if (!ucols.includes("invited_by")) db.exec("ALTER TABLE users ADD COLUMN invited_by INTEGER");
   if (!bc.includes("custom")) db.exec("ALTER TABLE badges ADD COLUMN custom INTEGER NOT NULL DEFAULT 0");
 }
 // Built-in badges. auto = 1 means the site hands it out by itself.
@@ -245,7 +247,18 @@ const SYSTEM_BADGES = [
   ["verified",  "Verified",     "check",  "#6fe3a8", "Confirmed to be who they say they are. Handed out by the team.", 0],
   ["premium",   "Extra strength","gem",   "#ff5c8a", "On the Premium plan.", 1],
   ["early",     "First batch",  "star",   "#ffb547", "Filled one of the first 100 prescriptions. Automatic.", 1],
-  ["milestone", "1k visits",    "trophy", "#ffd27a", "Page passed 1,000 visits. Automatic.", 1],
+  ["prescribed", "Prescribed",  "pill",   "#7df0c8", "Your page reached 100 views. Automatic.", 1],
+  ["milestone", "Regular dose", "trophy", "#ffd27a", "Your page reached 1,000 views. Automatic.", 1],
+  ["overdose",  "Overdose",     "flame",  "#ff5c8a", "Your page reached 5,000 views. Automatic.", 1],
+  ["controlled","Controlled substance","flask","#b38cff", "Your page reached 10,000 views. Automatic.", 1],
+  ["longterm",  "Long-term patient","hourglass","#9fd3ff", "Your account is a year old. Automatic.", 1],
+  ["pharmacist","Pharmacist",   "users",  "#6fe3a8", "Invited 5 friends who made a page. Automatic.", 1],
+  ["popular",   "Popular",      "heart",  "#ff8fab", "Your page got 100 likes. Automatic.", 1],
+  ["winter2026","Winter 2026",  "snowflake","#bfe3ff", "Had a page in December 2026. Limited, kept forever.", 1],
+  ["newyear",   "Happy new year","sparkle","#ffd27a", "Was on dose in the first hour of a new year. Limited, kept forever.", 1],
+  ["halloween", "Halloween",    "pumpkin","#ff8a3d", "Was on dose on Halloween. Limited, kept forever.", 1],
+  ["valentine", "Valentine's",  "heart",  "#ff4d6d", "Was on dose on Valentine's Day. Limited, kept forever.", 1],
+  ["beta",      "Beta tester",  "bolt",   "#a98bff", "Tried a feature before everyone else. Handed out by the team.", 0],
   ["developer", "Developer",    "code",   "#7aa2ff", "Writes code people actually use. Handed out by the team.", 0],
   ["designer",  "Designer",     "brush",  "#ff7ad9", "Has an eye for it. Handed out by the team.", 0],
   ["creator",   "Creator",      "play",   "#ff6b6b", "Makes videos or streams. Handed out by the team.", 0],

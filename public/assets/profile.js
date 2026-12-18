@@ -185,7 +185,7 @@
   }
   function badgesHtml(p, d, extra = "") {
     const list = sortBadges(d.badges, p); if (!list.length) return "";
-    return `<div class="badges ${extra}">${list.map((b, bi) => `<span class="badge" tabindex="0" data-tip="${esc(b.name)}" style="--bi:${bi};color:${esc(b.mine || p.badgeRow.color || b.color)}">${svgIcon(b.icon)}</span>`).join("")}</div>`;
+    return `<div class="badges ${extra}">${list.map((b, bi) => `<span class="badge" tabindex="0" data-tip="${esc(b.name)}${b.rarity != null && b.rarity < 50 ? ` · held by ${b.rarity < 1 ? b.rarity : Math.round(b.rarity)}%` : ""}" style="--bi:${bi};color:${esc(b.mine || p.badgeRow.color || b.color)}">${svgIcon(b.icon)}</span>`).join("")}</div>`;
   }
   function headHtml(p, d) {
     const name = p.displayName || d.username, bpos = p.badgeRow.position || "under-row";

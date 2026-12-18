@@ -105,12 +105,16 @@ if (discordToken) {
   }).catch((e) => { err.textContent = e.message; btn.disabled = true; });
 }
 (u.value && !discordToken ? pw : u).focus();
+// invite links (/signup?ref=name): remember who sent them, even through the Discord sign-up detour
+const refParam = new URLSearchParams(location.search).get("ref"); try { if (refParam) localStorage.setItem("dose-ref", refParam.slice(0, 20)); } catch {}
+const refName = () => { try { return localStorage.getItem("dose-ref") || ""; } catch { return ""; } };
 document.getElementById("form").addEventListener("submit", async (e) => {
   e.preventDefault(); err.textContent = "";
   if (!u.value || (!pw.value && !discordToken)) { err.textContent = discordToken ? "Pick a username." : "Fill in your username and password."; return; }
   btn.disabled = true;
   try {
-    await api(signup ? "/api/auth/signup" : "/api/auth/login", { method: "POST", body: discordToken ? { username: u.value, discordToken, invite: document.getElementById("invite").value } : { username: u.value, password: pw.value, invite: document.getElementById("invite").value } });
+    await api(signup ? "/api/auth/signup" : "/api/auth/login", { method: "POST", body: discordToken ? { username: u.value, discordToken, invite: document.getElementById("invite").value, ref: signup ? refName() : "" } : { username: u.value, password: pw.value, invite: document.getElementById("invite").value, ref: signup ? refName() : "" } });
+    if (signup) { try { localStorage.removeItem("dose-ref"); } catch {} }
     location.href = "/dashboard";
   } catch (x) { err.textContent = x.message; btn.disabled = false; }
 });
