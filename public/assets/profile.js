@@ -1220,9 +1220,13 @@
 
     function spotifyEngine() {
       let ctl = null, made = null, curUri = "", lastPos = 0, played = false, fresh = true;
+      // its own box: kept on screen (tiny, see-through) so the browser doesn't freeze it, and shown in the card if the browser blocks it
+      const box = document.createElement("div"); box.className = "xplay xsp"; document.body.appendChild(box); onCleanup(() => box.remove());
+      let watch = 0;
+      const reveal = () => { if (box.classList.contains("show") || !P) return; box.classList.add("show"); P.after(box); };
       const make = (uri) => made || (made = spotifyApi().then((API) => new Promise((res) => {
-        const el = document.createElement("div"); host.appendChild(el);
-        API.createController(el, { uri, width: 300, height: 80 }, (c) => {
+        const el = document.createElement("div"); box.appendChild(el);
+        API.createController(el, { uri, width: "100%", height: 80 }, (c) => {
           ctl = c; curUri = uri;
           c.addListener("ready", () => res());
           c.addListener("playback_update", (e) => {
@@ -1240,7 +1244,10 @@
           const uri = spUri(s.link); if (!uri) return; await make(uri);
           if (curUri !== uri) { curUri = uri; played = false; lastPos = 0; fresh = true; ctl.loadUri(uri); }
           if (fresh) { fresh = false; ctl.play(); } else ctl.resume();
+          // if nothing is playing 3 seconds later, the browser blocked it: show Spotify's own player so one tap on it works
+          clearTimeout(watch); watch = setTimeout(() => { if (kind() === "spotify" && st.paused) reveal(); }, 3000);
         },
+        reveal,
         pause: () => ctl && ctl.pause(), seek: (ms) => ctl && ctl.seek(ms / 1000), setVol: () => {}, // Spotify's player has no volume control
       };
     }
@@ -1294,6 +1301,7 @@
       st.paused = true; st.pos = 0; st.dur = 0; st.at = performance.now();
       if (songKind(s) === "file") fileEl.src = s.src;
       showMeta(s); findLyrics(s); sync();
+      const sb = document.querySelector(".xsp.show"); if (sb) sb.hidden = songKind(s) !== "spotify";
       if (play) ctl.play().catch(() => {});
     };
     const seek = (ms) => { if (kind() === "file") fileEl.currentTime = ms / 1000; else if (ext[kind()]) { ext[kind()].seek(ms); st.pos = ms; st.at = performance.now(); } };

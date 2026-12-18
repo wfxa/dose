@@ -624,6 +624,10 @@ body .name.grad.gmove.gshim .ch{background-image:var(--band),linear-gradient(90d
 
 /* hidden home of the Spotify / SoundCloud players */
 .xplay{position:fixed;left:-10000px;top:0;width:300px;height:170px;overflow:hidden;opacity:0;pointer-events:none}
+.xplay.xsp{left:auto;right:0;bottom:0;top:auto;width:300px;height:80px;opacity:.01;z-index:-1}
+.xplay.xsp.show{position:relative;right:auto;bottom:auto;width:100%;height:80px;opacity:1;z-index:auto;pointer-events:auto;margin-top:8px;border-radius:12px}
+.xplay.xsp.show[hidden]{display:none}
+.xplay.xsp iframe{width:100%;height:80px;border:0;border-radius:12px}
 .xplay iframe{width:300px;height:166px;border:0}
 /* synced lyrics under the music player */
 .lyrics.mly{width:100%;margin:8px 0 2px}
