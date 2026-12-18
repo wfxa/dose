@@ -540,7 +540,7 @@
         ...(me.lastfmKey === false ? [F.note("Last.fm needs a key on the server (LASTFM_API_KEY). Until it's added, the Discord history is used.")] : []),
       ]),
       P("Player", "", [F.chips("music.layout", "Layout", [["bar", "Slim bar"], ["compact", "Compact"], ["default", "Big cover"], ["banner", "Banner"], ["vinyl", "Vinyl"], ["covervinyl", "Cover + vinyl"]].map(([v, l]) => [v, l, `<span class="pv pv-scene"><span class="pv-mp pv-mp-${v}"><i class="c"></i><i class="d"></i><b></b><em></em><u></u><s></s></span></span>`]), { pv: true }),
-        F.toggle("music.showVolume", "Volume slider", { adv: true }), F.range("music.volume", "Starting volume", 0, 100, "%"), F.toggle("music.showPlayer", "Show the player on my card"), F.toggle("music.visualizer", "Bouncing bars", { hint: "little bars that move while a song plays" }),
+        F.toggle("music.showVolume", "Volume slider", { adv: true }), F.range("music.volume", "Starting volume", 0, 100, "%"), F.toggle("music.showPlayer", "Show the player on my card"), F.toggle("music.lyrics", "Synced lyrics", { hint: "shows the words under the player when the song has lyrics on lrclib" }), F.toggle("music.visualizer", "Bouncing bars", { hint: "little bars that move while a song plays" }),
         F.toggle("music.pulse", "Pulse to the beat", { hint: "your card and picture bump along with the bass" }),
         ...(draft.music.pulse ? [F.range("music.pulseStrength", "Pulse strength", 1, 10, "")] : []), F.toggle("music.shuffle", "Shuffle", { adv: true })]),
     ] },
@@ -1033,16 +1033,29 @@
       onSave: (file, info) => upload(file, "banner", null, (url) => { draft.chapters.push({ id: newId(), jp: info.jp || "", title: "", sub: "", image: url, label: `page ${String(info.page).padStart(2, "0")}` }); draft.chapterFx.footer = false; changed(); reView(); toast("Page added. Give it a title, then Save."); }) });
     const add = $("#addCh"); if (add) add.addEventListener("change", () => { const f = add.files[0]; if (!f) return; upload(f, "banner", null, (url) => { draft.chapters.push({ id: newId(), jp: "", title: "", sub: "", image: url, label: "" }); changed(); reView(); }); });
   }
-  const listPlaylist = () => `<div class="field wide" data-key="playlist"><div class="list">${draft.playlist.map((s, i) => `<div class="row" style="grid-template-columns:40px 1fr auto"><label class="pcov" title="${s.cover ? "Change cover" : "Add a cover picture"}">${s.cover ? `<img src="${esc(s.cover)}" alt="">` : svgIcon("brush")}<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-cov="${i}" hidden></label>
-      <input type="text" data-f="title" data-i="${i}" value="${esc(s.title)}" placeholder="artist – song (the dash splits artist and title)" maxlength="60">${acts(i, draft.playlist.length)}</div>`).join("") || `<p class="muted">No songs yet.</p>`}</div>
-    <div class="upload" data-drop="music" data-k="__playlist"><div class="thumb">${svgIcon("music")}</div><div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:12.5px">Add a song</b>
-      <div class="ub"><label class="btn small primary">Upload song<input type="file" accept="audio/*" data-upload="music" data-k="__playlist"></label></div>
+  const SRC_TAG = (s) => s.link ? (/spotify/.test(s.link) ? `<span class="srctag sp">Spotify</span>` : `<span class="srctag sc">SoundCloud</span>`) : `<span class="srctag up">file</span>`;
+  const listPlaylist = () => `<div class="field wide" data-key="playlist"><div class="list">${draft.playlist.map((s, i) => `<div class="row plrow"><label class="pcov" title="${s.cover ? "Change cover" : "Add a cover picture"}">${s.cover ? `<img src="${esc(s.cover)}" alt="">` : svgIcon("brush")}<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" data-cov="${i}" hidden></label>
+      <div class="plf"><input type="text" data-f="title" data-i="${i}" value="${esc(s.title)}" placeholder="song title" maxlength="60"><input type="text" data-f="artist" data-i="${i}" value="${esc(s.artist)}" placeholder="artist (helps find lyrics)" maxlength="60">${SRC_TAG(s)}</div>${acts(i, draft.playlist.length)}</div>`).join("") || `<p class="muted">No songs yet.</p>`}</div>
+    <div class="pladd"><input type="url" id="plLink" placeholder="Paste a Spotify or SoundCloud song link" maxlength="400"><button type="button" class="btn small primary" id="plAddLink">Add link</button></div>
+    <small class="muted" style="display:block;margin:4px 0 10px">SoundCloud plays the whole song for everyone. Spotify plays the whole song only for visitors logged into Spotify in their browser; everyone else hears a 30-second preview.</small>
+    <div class="upload" data-drop="music" data-k="__playlist"><div class="thumb">${svgIcon("music")}</div><div style="display:flex;flex-direction:column;gap:6px"><b style="font-size:12.5px">Or upload a song</b>
+      <div class="ub"><label class="btn small">Upload song<input type="file" accept="audio/*" data-upload="music" data-k="__playlist"></label></div>
       <small>mp3, ogg, wav or m4a · up to ${me.limits.music[premium ? "premium" : "free"]} MB</small></div></div></div>`;
   function bindPlaylist() {
     const root = main.querySelector('[data-key="playlist"]'); if (!root) return;
     bindList(root, "playlist", reView);
+    const lb = $("#plAddLink"), li = $("#plLink");
+    if (lb) lb.onclick = async () => {
+      const link = li.value.trim(); if (!link) return li.focus();
+      if (!/^https:\/\/(open\.spotify\.com\/(intl-[a-z-]+\/)?track\/|(on\.|m\.)?soundcloud\.com\/)/.test(link)) return toast("Paste a Spotify track link or a SoundCloud song link.", true);
+      if (draft.playlist.length >= L("playlist")) return toast(`You can have up to ${L("playlist")} songs.`, true);
+      lb.disabled = true; lb.textContent = "Looking it up…";
+      let info = {}; try { const r = await fetch(`/api/me/songinfo?url=${encodeURIComponent(link)}`); info = await r.json(); if (!r.ok) throw new Error(info.error); } catch (e) { toast((e && e.message) || "Couldn't look that song up. Fill in the title yourself.", true); info = {}; }
+      draft.playlist.push({ src: "", link, title: (info.title || "").slice(0, 60), artist: (info.artist || "").slice(0, 60), cover: info.cover || "" }); changed(); reView();
+    };
+    if (li) li.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); lb.click(); } });
     $$("[data-cov]", root).forEach((inp) => inp.addEventListener("change", () => { const f = inp.files[0]; if (!f) return; const i = Number(inp.dataset.cov); upload(f, "avatar", null, (url) => { draft.playlist[i].cover = url; changed(); reView(); }); }));
-    const add = (f) => { if (draft.playlist.length >= L("playlist")) return toast(`You can have up to ${L("playlist")} songs.`, true); upload(f, "music", null, (url) => { draft.playlist.push({ src: url, title: f.name.replace(/\.[^.]+$/, "").slice(0, 60) }); changed(); }); };
+    const add = (f) => { if (draft.playlist.length >= L("playlist")) return toast(`You can have up to ${L("playlist")} songs.`, true); upload(f, "music", null, (url) => { const n = f.name.replace(/\.[^.]+$/, ""), t = n.split(/\s[–—-]\s/); draft.playlist.push({ src: url, link: "", title: (t.length > 1 ? t.slice(1).join(" - ") : n).slice(0, 60), artist: (t.length > 1 ? t[0] : "").slice(0, 60), cover: "" }); changed(); }); };
     const inp = root.querySelector('input[data-k="__playlist"]'); const fresh = inp.cloneNode(true); inp.replaceWith(fresh);
     fresh.addEventListener("change", () => fresh.files[0] && add(fresh.files[0]));
     const z = root.querySelector('[data-drop="music"]'); const z2 = z.cloneNode(true); z.replaceWith(z2);

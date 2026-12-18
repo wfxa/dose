@@ -968,6 +968,29 @@ async function route(req, res) {
       }
       if (!svm[2] && method === "DELETE") { db.prepare("DELETE FROM saved_profiles WHERE id = ?").run(row.id); return send(res, 200, { ok: true }); }
     }
+    /* paste a Spotify / SoundCloud link in the playlist: look up its title, artist and cover */
+    if (p === "/api/me/songinfo" && method === "GET") {
+      if (limited("songinfo:" + me.id, 40, 600000)) return fail(res, 429, "Slow down a little.");
+      const link = String(url.searchParams.get("url") || "").trim().slice(0, 400);
+      const hit = widgetCache.get("si:" + link); if (hit && hit.until > now()) return send(res, 200, hit.body);
+      const get = (u, type = "json") => fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (dose.lol)" }, signal: AbortSignal.timeout(7000) }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return type === "json" ? r.json() : r.text(); });
+      const meta = (html, prop) => { const m = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]+content=["']([^"']*)["']`, "i")) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+(?:property|name)=["']${prop}["']`, "i")); return m ? m[1].replace(/&amp;/g, "&").replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"') : ""; };
+      let body = null;
+      try {
+        if (/^https:\/\/open\.spotify\.com\/(intl-[a-z-]+\/)?track\//.test(link)) {
+          const o = await get(`https://open.spotify.com/oembed?url=${encodeURIComponent(link)}`);
+          let artist = ""; try { const html = await get(link, "text"); artist = (meta(html, "og:description").split(" · ")[0] || "").trim(); if (/^listen to/i.test(artist)) artist = ""; } catch {}
+          body = { kind: "spotify", title: o.title || "", artist, cover: o.thumbnail_url || "" };
+        } else if (/^https:\/\/(on\.|m\.)?soundcloud\.com\//.test(link)) {
+          const o = await get(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(link)}`);
+          const artist = o.author_name || ""; let title = o.title || "";
+          if (artist && title.endsWith(` by ${artist}`)) title = title.slice(0, -(` by ${artist}`).length);
+          body = { kind: "soundcloud", title, artist, cover: (o.thumbnail_url || "").replace("-t500x500", "-t500x500") };
+        } else return fail(res, 400, "Paste a Spotify or SoundCloud track link.");
+      } catch { return fail(res, 502, "Couldn't look that song up. Check the link is public, or fill in the title yourself."); }
+      widgetCache.set("si:" + link, { body, until: now() + 6 * 3600000 });
+      return send(res, 200, body);
+    }
     if (p === "/api/me/editing" && method === "POST") { editingNow.set(me.id, now()); return send(res, 200, { ok: true }); }
     if (p === "/api/me/upload" && method === "POST") {
       if (limited("upload:" + me.id, 40, 3600000)) return fail(res, 429, "Too many uploads. Try again in a bit.");

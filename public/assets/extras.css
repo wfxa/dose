@@ -621,3 +621,12 @@ body .name.grad.gmove.gshim .ch{background-image:var(--band),linear-gradient(90d
 .editing-now span::after{content:"";display:inline-block;width:1.2em;text-align:left}
 @keyframes edpen{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(2px,-1px) rotate(-8deg)}50%{transform:translate(4px,0) rotate(0)}75%{transform:translate(2px,1px) rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.editing-now i{animation:none}}
+
+/* hidden home of the Spotify / SoundCloud players */
+.xplay{position:fixed;left:-10000px;top:0;width:300px;height:170px;overflow:hidden;opacity:0;pointer-events:none}
+.xplay iframe{width:300px;height:166px;border:0}
+/* synced lyrics under the music player */
+.lyrics.mly{width:100%;margin:8px 0 2px}
+.lyrics.mly[hidden]{display:none}
+/* the cursor-trail particles are also called .nx: keep the player's Next button normal */
+.player .nx{position:static;display:grid;pointer-events:auto;scale:1}

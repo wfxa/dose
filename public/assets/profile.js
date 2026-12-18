@@ -463,14 +463,15 @@
   const splitTitle = (t) => { const m = String(t || "").split(/\s[–—-]\s/); return m.length > 1 ? { artist: m[0], song: m.slice(1).join(" - ") } : { artist: "", song: t || "now playing" }; };
   function playerHtml(p) {
     if (!p.playlist.length || !p.music.showPlayer) return "";
-    const first = p.playlist[0], t = splitTitle(first.title), lay = p.music.layout, many = p.playlist.length > 1;
+    const first = p.playlist[0], t = songMeta(first), lay = p.music.layout, many = p.playlist.length > 1;
     const ic = (n, rot) => svgIcon(n).replace("<svg", `<svg${rot ? ` style="rotate:${rot}"` : ""}`);
     const prev = many ? `<button class="pr" type="button" aria-label="Previous song">${ic("up", "-90deg")}</button>` : "";
     const next = many ? `<button class="nx" type="button" aria-label="Next song">${ic("up", "90deg")}</button>` : "";
     const play = `<button class="pp" type="button" aria-label="Play music">${svgIcon("play")}</button>`;
     const viz = p.music.visualizer ? `<span class="viz" aria-hidden="true">${"<i></i>".repeat(5)}</span>` : "";
+    const ly = p.music.lyrics ? `<div class="lyrics mly" hidden aria-live="off"><div></div></div>` : "";
     const vol = p.music.showVolume ? `<input type="range" min="0" max="100" value="${p.music.volume}" aria-label="Volume">` : "";
-    if (lay === "bar") return `<div class="player">${play}${next}${viz}<span class="track">${esc(first.title || "now playing")}</span><div class="prog"><i></i></div>${vol}</div>`;
+    if (lay === "bar") return `<div class="player">${play}${next}${viz}<span class="track">${esc(t.artist ? `${t.song} · ${t.artist}` : t.song)}</span><div class="prog"><i></i></div>${vol}</div>${ly}`;
     const art = `<div class="mart">${first.cover ? `<img src="${esc(first.cover)}" alt="">` : svgIcon("music")}</div>`;
     const info = `<div class="minfo"><b class="track">${esc(t.song)}</b><span class="artist">${esc(t.artist)}</span></div>`;
     const prog = `<div class="mprog"><div class="prog"><i></i></div><div class="mtimes"><span class="tc">0:00</span><span class="tl">0:00</span></div></div>`;
@@ -483,7 +484,7 @@
       vinyl: `${disc}<div class="mmid">${info}${prog}</div>${ctrls}`,
       covervinyl: `<div class="cvwrap">${disc}${art}</div><div class="mmid">${info}${prog}<div class="mrow">${ctrls}${viz}</div></div>`,
     }[lay];
-    return `<div class="player mp ml-${lay}">${inner}</div>`;
+    return `<div class="player mp ml-${lay}">${inner}</div>${ly}`;
   }
   const votesHtml = (p) => p.social.likes ? `<div class="votes"><button data-v="1" aria-pressed="false">${svgIcon("up")}<span>0</span></button><button data-v="-1" aria-pressed="false">${svgIcon("down")}<span>0</span></button></div>` : "";
   function cornerUi(p, d) {
@@ -1102,7 +1103,7 @@
         sub.hidden = false; if (i !== lastLine) { sub.innerHTML = `<span>${esc(line.text) || "♪"}</span>`; lastLine = i; }
         return;
       }
-      const box = root.querySelector(".lyrics"); if (!box) return;
+      const box = root.querySelector(".lyrics:not(.mly)"); if (!box) return;
       box.hidden = false;
       const inner = box.firstElementChild;
       if (inner.dataset.for !== lyricsFor) { inner.dataset.for = lyricsFor; inner.innerHTML = lyricLines.map((l) => `<p>${p.live.lyricsStyle === "karaoke" ? (esc(l.text) || "♪").split(" ").map((w) => `<w>${w}</w>`).join(" ") : esc(l.text) || "♪"}</p>`).join(""); lastLine = -2; }
@@ -1172,32 +1173,144 @@
       const q = new URLSearchParams({ track_name: sp.song, artist_name: sp.artist.split(";")[0], album_name: sp.album || "", duration: Math.round((sp.timestamps.end - sp.timestamps.start) / 1000) });
       const r = await fetch(`https://lrclib.net/api/get?${q}`); if (!r.ok) return [];
       const j = await r.json(); if (!j.syncedLyrics) return [];
-      return j.syncedLyrics.split("\n").map((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s?(.*)$/); return m ? { t: (Number(m[1]) * 60 + Number(m[2])) * 1000, text: m[3] } : null; }).filter(Boolean);
+      return parseLrc(j.syncedLyrics);
     } catch { return []; }
   }
 
-  /* music */
+  /* music: uploaded files play in an <audio>; Spotify and SoundCloud links play through their own players, hidden off-screen, behind the same controls */
+  const xScripts = {};
+  const loadX = (src, hook) => xScripts[src] || (xScripts[src] = new Promise((res, rej) => {
+    if (hook) hook(res);
+    const s = document.createElement("script"); s.src = src; s.async = true; s.onerror = () => { delete xScripts[src]; rej(); }; if (!hook) s.onload = res; document.head.appendChild(s);
+  }));
+  const spotifyApi = () => loadX("https://open.spotify.com/embed/iframe-api/v1", (res) => { window.onSpotifyIframeApiReady = res; });
+  const scApi = () => loadX("https://w.soundcloud.com/player/api.js").then(() => window.SC);
+  const songKind = (s) => (s.src ? "file" : /spotify\.com/.test(s.link || "") ? "spotify" : s.link ? "soundcloud" : "file");
+  const songMeta = (s) => (s.artist ? { song: s.title || "now playing", artist: s.artist } : splitTitle(s.title));
+  const spUri = (l) => { const m = String(l || "").match(/track\/([A-Za-z0-9]{10,30})/); return m ? "spotify:track:" + m[1] : ""; };
+  const parseLrc = (txt) => String(txt || "").split("\n").map((l) => { const m = l.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s?(.*)$/); return m ? { t: (Number(m[1]) * 60 + Number(m[2])) * 1000, text: m[3] } : null; }).filter(Boolean);
+  async function songLyrics(s) {
+    const m = songMeta(s); let song = String(m.song || "").replace(/\s*[([](?:feat|ft|with)\.?[^)\]]*[)\]]/gi, "").replace(/\s-\s.*\b(?:remaster(?:ed)?|version|edit|mix|live)\b.*$/i, "").trim();
+    if (!song || song === "now playing") return [];
+    try {
+      const q = new URLSearchParams(m.artist ? { track_name: song, artist_name: m.artist.split(/,|&| x /)[0].trim() } : { q: song });
+      const r = await fetch(`https://lrclib.net/api/search?${q}`); if (!r.ok) return [];
+      const hit = ((await r.json()) || []).find((x) => x.syncedLyrics); return hit ? parseLrc(hit.syncedLyrics) : [];
+    } catch { return []; }
+  }
+
   function setupMusic(p) {
     if (!p.playlist.length) return;
     let order = p.playlist.map((_, i) => i); if (p.music.shuffle) order.sort(() => Math.random() - 0.5);
-    let idx = 0;
-    audio = new Audio(p.playlist[order[0]].src); window.__doseAudio = audio; audio.volume = p.music.volume / 100; audio.loop = p.playlist.length === 1;
+    let idx = 0, vol = p.music.volume / 100, started = false;
+    const cur = () => p.playlist[order[idx]], kind = () => songKind(cur());
     const P = root.querySelector(".player");
-    const pp = root.querySelector(".player .pp"), nx = root.querySelector(".player .nx"), pr = root.querySelector(".player .pr"), prog = root.querySelector(".player .prog i"), vol = root.querySelector(".player input"), tr = root.querySelector(".player .track");
-    const sync = () => { if (pp) { pp.innerHTML = svgIcon(audio.paused ? "play" : "pause"); pp.setAttribute("aria-label", audio.paused ? "Play music" : "Pause music"); } if (P) P.classList.toggle("playing", !audio.paused); };
-    const showMeta = (s) => {
-      if (!P) return;
-      if (P.classList.contains("mp")) { const t = splitTitle(s.title); if (tr) tr.textContent = t.song; const ar = P.querySelector(".artist"); if (ar) ar.textContent = t.artist; P.querySelectorAll(".mart, .dlabel").forEach((el) => { el.innerHTML = s.cover ? `<img src="${esc(s.cover)}" alt="">` : el.classList.contains("mart") ? svgIcon("music") : ""; }); }
-      else if (tr) tr.textContent = s.title || "now playing";
+    const pp = root.querySelector(".player .pp"), nx = root.querySelector(".player .nx"), pr = root.querySelector(".player .pr"), prog = root.querySelector(".player .prog i"), volIn = root.querySelector(".player input"), tr = root.querySelector(".player .track");
+    const tc = P && P.querySelector(".tc"), tl = P && P.querySelector(".tl"), viz = root.querySelector(".player .viz");
+    const fileEl = new Audio(); fileEl.preload = "metadata"; fileEl.volume = vol; fileEl.loop = p.playlist.length === 1;
+    const st = { paused: true, pos: 0, dur: 0, at: 0 }; // link songs report their own position (ms)
+    const ext = {};
+    // the hidden home of the Spotify / SoundCloud players
+    const host = document.createElement("div"); host.className = "xplay"; host.setAttribute("aria-hidden", "true"); document.body.appendChild(host); onCleanup(() => host.remove());
+
+    const sync = () => { const off = ctl.paused; if (pp) { pp.innerHTML = svgIcon(off ? "play" : "pause"); pp.setAttribute("aria-label", off ? "Play music" : "Pause music"); } if (P) P.classList.toggle("playing", !off); if (viz) viz.classList.toggle("on", !off); };
+    const report = (k, paused, pos, dur) => { if (kind() !== k) return; st.paused = paused; if (pos != null) { st.pos = pos; st.at = performance.now(); } if (dur) st.dur = dur; if (!paused) started = true; sync(); };
+    const now = () => kind() === "file" ? { pos: fileEl.currentTime * 1000, dur: (fileEl.duration || 0) * 1000 } : { pos: Math.min(st.dur || Infinity, st.pos + (st.paused ? 0 : performance.now() - st.at)), dur: st.dur };
+    const finished = (k) => { if (kind() !== k) return; if (order.length > 1) load(idx + 1); else { st.pos = 0; ctl.play().catch(() => {}); } };
+
+    function spotifyEngine() {
+      let ctl = null, made = null, curUri = "", lastPos = 0, played = false, fresh = true;
+      const make = (uri) => made || (made = spotifyApi().then((API) => new Promise((res) => {
+        const el = document.createElement("div"); host.appendChild(el);
+        API.createController(el, { uri, width: 300, height: 80 }, (c) => {
+          ctl = c; curUri = uri;
+          c.addListener("ready", () => res());
+          c.addListener("playback_update", (e) => {
+            const d = e.data || {}; if (!d.isPaused && d.position > 500) played = true;
+            const ended = played && d.isPaused && d.duration && lastPos >= d.duration - 2500 && (d.position === 0 || d.position >= d.duration - 1000);
+            lastPos = d.position || 0; report("spotify", !!d.isPaused, d.position, d.duration);
+            if (ended) { played = false; lastPos = 0; fresh = true; finished("spotify"); }
+          });
+          setTimeout(res, 6000); // don't wait forever if "ready" never comes
+        });
+      })));
+      return {
+        prep: (s) => { const u = spUri(s.link); if (u) make(u).catch(() => {}); },
+        play: async (s) => {
+          const uri = spUri(s.link); if (!uri) return; await make(uri);
+          if (curUri !== uri) { curUri = uri; played = false; lastPos = 0; fresh = true; ctl.loadUri(uri); }
+          if (fresh) { fresh = false; ctl.play(); } else ctl.resume();
+        },
+        pause: () => ctl && ctl.pause(), seek: (ms) => ctl && ctl.seek(ms / 1000), setVol: () => {}, // Spotify's player has no volume control
+      };
+    }
+    function scEngine() {
+      let w = null, made = null, curUrl = "", dur = 0;
+      const opts = "&auto_play=false&show_artwork=false&visual=false&buying=false&sharing=false";
+      const make = (url) => made || (made = scApi().then((SC) => new Promise((res) => {
+        const f = document.createElement("iframe"); f.allow = "autoplay"; f.title = "SoundCloud player"; f.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}${opts}`; host.appendChild(f);
+        w = SC.Widget(f); curUrl = url; const E = SC.Widget.Events;
+        w.bind(E.READY, () => { w.setVolume(vol * 100); res(); });
+        w.bind(E.PLAY, () => w.getDuration((d) => { dur = d; report("soundcloud", false, null, d); }));
+        w.bind(E.PAUSE, () => report("soundcloud", true));
+        w.bind(E.PLAY_PROGRESS, (e) => report("soundcloud", false, e.currentPosition, dur));
+        w.bind(E.FINISH, () => { report("soundcloud", true, 0); finished("soundcloud"); });
+        setTimeout(res, 8000);
+      })));
+      return {
+        prep: (s) => make(s.link).catch(() => {}),
+        play: async (s) => {
+          await make(s.link);
+          if (curUrl !== s.link) { curUrl = s.link; dur = 0; await new Promise((r) => { w.load(s.link, { auto_play: false, show_artwork: false, visual: false, callback: r }); setTimeout(r, 8000); }); w.setVolume(vol * 100); }
+          w.play();
+        },
+        pause: () => w && w.pause(), seek: (ms) => w && w.seekTo(ms), setVol: (v) => w && w.setVolume(v * 100),
+      };
+    }
+    const engine = (k) => ext[k] || (ext[k] = k === "spotify" ? spotifyEngine() : scEngine());
+
+    // one object the rest of the page talks to, whatever is playing
+    const ctl = {
+      get paused() { return kind() === "file" ? fileEl.paused : st.paused; },
+      play() { const s = cur(), k = songKind(s); if (k === "file") { if (!fileEl.src) fileEl.src = s.src; return fileEl.play(); } return engine(k).play(s); },
+      pause() { if (kind() === "file") fileEl.pause(); else { if (ext[kind()]) ext[kind()].pause(); st.paused = true; sync(); } },
+      el: fileEl,
     };
-    const load = (i) => { idx = (i + order.length) % order.length; const s = p.playlist[order[idx]]; audio.src = s.src; showMeta(s); audio.play().catch(() => {}); };
-    showMeta(p.playlist[order[0]]);
-    if (pr) pr.onclick = () => (audio.currentTime > 3 ? (audio.currentTime = 0) : load(idx - 1));
-    const tc = P && P.querySelector(".tc"), tl = P && P.querySelector(".tl");
-    audio.addEventListener("loadedmetadata", () => { if (tl) tl.textContent = fmt(audio.duration * 1000); });
-    const bar = P && P.querySelector(".prog"); if (bar) bar.addEventListener("click", (e) => { const r = bar.getBoundingClientRect(); if (audio.duration) audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; });
-    const viz = root.querySelector(".player .viz");
-    const vsync = () => viz && viz.classList.toggle("on", !audio.paused);
+    audio = ctl; window.__doseAudio = ctl;
+
+    const showMeta = (s) => {
+      if (!P) return; const t = songMeta(s);
+      if (P.classList.contains("mp")) { if (tr) tr.textContent = t.song; const ar = P.querySelector(".artist"); if (ar) ar.textContent = t.artist; P.querySelectorAll(".mart, .dlabel").forEach((el) => { el.innerHTML = s.cover ? `<img src="${esc(s.cover)}" alt="">` : el.classList.contains("mart") ? svgIcon("music") : ""; }); }
+      else if (tr) tr.textContent = t.artist ? `${t.song} · ${t.artist}` : t.song;
+      P.dataset.src = songKind(s);
+    };
+    // synced lyrics for whatever is playing (from lrclib), shown under the player
+    const lyBox = p.music.lyrics ? root.querySelector(".mly") : null; let lyLines = [], lyFor = "", lyLast = -2;
+    const findLyrics = (s) => { lyLines = []; lyFor = (s.link || s.src || "") + "|" + s.title; if (!lyBox) return; const key = lyFor; songLyrics(s).then((ls) => { if (lyFor === key) lyLines = ls; }); };
+
+    const load = (i, play = true) => {
+      const was = kind(); if (was === "file") fileEl.pause(); else if (ext[was]) ext[was].pause();
+      idx = (i + order.length) % order.length; const s = cur();
+      st.paused = true; st.pos = 0; st.dur = 0; st.at = performance.now();
+      if (songKind(s) === "file") fileEl.src = s.src;
+      showMeta(s); findLyrics(s); sync();
+      if (play) ctl.play().catch(() => {});
+    };
+    const seek = (ms) => { if (kind() === "file") fileEl.currentTime = ms / 1000; else if (ext[kind()]) { ext[kind()].seek(ms); st.pos = ms; st.at = performance.now(); } };
+
+    load(0, false);
+    if (!PREVIEW && !data.demo && kind() !== "file") engine(kind()).prep(cur()); // warm up the first link song so click-to-enter starts quickly
+
+    if (pr) pr.onclick = () => (now().pos > 3000 ? seek(0) : load(idx - 1));
+    if (nx) nx.onclick = () => load(idx + 1);
+    if (pp) pp.onclick = () => (ctl.paused ? Promise.resolve(ctl.play()).catch(() => {}) : ctl.pause());
+    if (volIn) volIn.oninput = () => { vol = volIn.value / 100; fileEl.volume = vol; Object.values(ext).forEach((e) => e.setVol(vol)); };
+    const bar = P && P.querySelector(".prog"); if (bar) bar.addEventListener("click", (e) => { const r = bar.getBoundingClientRect(), d = now().dur; if (d) seek(((e.clientX - r.left) / r.width) * d); });
+
+    fileEl.addEventListener("play", () => { started = true; sync(); }); fileEl.addEventListener("pause", sync);
+    fileEl.addEventListener("ended", () => finished("file"));
+
+    // the beat (pulse, visualiser, music background) can only be read from uploaded files
     if ((p.music.pulse || p.fx.visualizer || (p.background.type === "animated" && p.background.animated === "music")) && !reduce) {
       let an, buf, raf, level = 0, energy = 0, hue = 0;
       const loop = () => {
@@ -1207,23 +1320,32 @@
         const bs = document.body.style; bs.setProperty("--beat", level.toFixed(3)); bs.setProperty("--energy", energy.toFixed(3)); bs.setProperty("--mhue", hue.toFixed(1) + "deg");
         raf = requestAnimationFrame(loop);
       };
-      audio.addEventListener("play", () => {
+      fileEl.addEventListener("play", () => {
         try {
-          if (!an) { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const src = ctx.createMediaElementSource(audio); an = ctx.createAnalyser(); an.fftSize = 256; buf = new Uint8Array(an.frequencyBinCount); src.connect(an); an.connect(ctx.destination); audio.__ctx = ctx; window.__doseAnalyser = an; }
-          if (audio.__ctx.state === "suspended") audio.__ctx.resume();
+          if (!an) { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const src = ctx.createMediaElementSource(fileEl); an = ctx.createAnalyser(); an.fftSize = 256; buf = new Uint8Array(an.frequencyBinCount); src.connect(an); an.connect(ctx.destination); fileEl.__ctx = ctx; window.__doseAnalyser = an; }
+          if (fileEl.__ctx.state === "suspended") fileEl.__ctx.resume();
           cancelAnimationFrame(raf); loop();
         } catch {}
       });
-      audio.addEventListener("pause", () => { cancelAnimationFrame(raf); document.body.style.setProperty("--beat", 0); });
+      fileEl.addEventListener("pause", () => { cancelAnimationFrame(raf); document.body.style.setProperty("--beat", 0); });
       onCleanup(() => cancelAnimationFrame(raf));
     }
-    audio.addEventListener("play", () => { sync(); vsync(); }); audio.addEventListener("pause", () => { sync(); vsync(); });
-    audio.addEventListener("ended", () => load(idx + 1));
-    audio.addEventListener("timeupdate", () => { if (prog && audio.duration) prog.style.width = (audio.currentTime / audio.duration) * 100 + "%"; if (tc) tc.textContent = fmt(audio.currentTime * 1000); });
-    if (pp) pp.onclick = () => (audio.paused ? audio.play().catch(() => {}) : audio.pause());
-    if (nx) nx.onclick = () => load(idx + 1);
-    if (vol) vol.oninput = () => (audio.volume = vol.value / 100);
-    if (entered && !PREVIEW && !data.demo) audio.play().catch(() => {});
+
+    // progress bar, times and lyrics, for every kind of song
+    every(() => {
+      const { pos, dur } = now();
+      if (prog) prog.style.width = dur ? Math.min(100, (pos / dur) * 100) + "%" : "0";
+      if (tc) tc.textContent = fmt(pos); if (tl) tl.textContent = fmt(dur);
+      if (!lyBox) return;
+      if (!lyLines.length || !started) { lyBox.hidden = true; return; }
+      lyBox.hidden = false; const inner = lyBox.firstElementChild;
+      if (inner.dataset.for !== lyFor) { inner.dataset.for = lyFor; inner.innerHTML = lyLines.map((l) => `<p>${esc(l.text) || "♪"}</p>`).join(""); lyLast = -2; }
+      let i = lyLines.findIndex((l) => l.t > pos) - 1; if (i < -1) i = lyLines.length - 1; if (i < 0) i = 0;
+      if (i !== lyLast) { inner.querySelectorAll("p").forEach((el, j) => el.classList.toggle("on", j === i)); inner.style.transform = `translateY(${20 - i * 20}px)`; lyLast = i; }
+    }, 200);
+
+    onCleanup(() => { fileEl.pause(); Object.values(ext).forEach((e) => e.pause()); });
+    if (entered && !PREVIEW && !data.demo) Promise.resolve(ctl.play()).catch(() => {});
   }
 
   /* report a page */
@@ -1364,7 +1486,7 @@
     const go = () => {
       if (entered || !ready) return; entered = true;
       el.classList.add("out"); document.body.classList.remove("pre"); document.body.classList.add("in");
-      if (audio) audio.play().catch(() => {});
+      if (audio) Promise.resolve(audio.play()).catch(() => {});
       trackView(d); setTimeout(() => el.remove(), en.type === "bottle" ? 2000 : 1300);
     };
     el.addEventListener("click", go);
