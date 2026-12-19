@@ -647,7 +647,7 @@ async function route(req, res) {
     const get = (u) => fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept-Language": "en-GB,en;q=0.9" }, signal: AbortSignal.timeout(8000) })
       .then(async (r) => { if (r.status === 404) throw Object.assign(new Error("nf"), { fm: "Last.fm can't find that username." }); if (!r.ok) throw new Error(String(r.status)); return r.text(); });
     const dec = (t) => String(t || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).trim();
-    const rows = (html) => html.split(/<tr\b[^>]*class="chartlist-row/).slice(1).map((c) => c.split("</tr>")[0] + (c.match(/^[^>]*>/) || [""])[0]);
+    const rows = (html) => html.split(/<tr\b(?=[^>]*class="[^"]*chartlist-row)/).slice(1).map((c) => c.split("</tr>")[0]);
     const cell = (row, cls) => { const m = row.match(new RegExp(`class="${cls}[^"]*"[\\s\\S]*?<a\\b([^>]*)>([\\s\\S]*?)</a>`)); if (!m) return null; const t = m[1].match(/title="([^"]*)"/), h = m[1].match(/href="([^"]*)"/); return { text: dec(t ? t[1] : m[2].replace(/<[^>]+>/g, "")), href: h ? dec(h[1]) : "" }; };
     const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
     const when = (row) => {
@@ -662,11 +662,18 @@ async function route(req, res) {
     const preset = { "7day": "LAST_7_DAYS", "1month": "LAST_30_DAYS", "3month": "LAST_90_DAYS", "6month": "LAST_180_DAYS", "12month": "LAST_365_DAYS", overall: "ALL" }[period] || "LAST_30_DAYS";
     const [lib, top] = await Promise.all([get(`${base}/library`), get(`${base}/library/artists?date_preset=${preset}`).catch(() => "")]);
     const tracks = rows(lib).map((row) => {
-      const name = cell(row, "chartlist-name"), artist = cell(row, "chartlist-artist"); if (!name) return null;
+      let name = cell(row, "chartlist-name"), artist = cell(row, "chartlist-artist");
+      if (!name) { const t = row.match(/data-track-name="([^"]+)"/); if (t) name = { text: dec(t[1]), href: "" }; }
+      if (!artist) { const a = row.match(/data-artist-name="([^"]+)"/); if (a) artist = { text: dec(a[1]), href: "" }; }
+      if (!name) return null;
       return { song: name.text, artist: artist ? artist.text : "", art: art(row), url: name.href ? "https://www.last.fm" + name.href.replace(/^https?:\/\/www\.last\.fm/, "") : "", at: when(row), np: /now-scrobbling|Scrobbling now/i.test(row) };
     }).filter(Boolean);
     const nowT = tracks.find((t) => t.np) || null, clean = ({ np, ...t }) => t;
     const artists = rows(top).map((row) => { const n = cell(row, "chartlist-name"); const c = row.match(/chartlist-count-bar-value[^>]*>\s*([\d,]+)/); return n ? { name: n.text, plays: c ? Number(c[1].replace(/,/g, "")) : 0, url: n.href ? "https://www.last.fm" + n.href.replace(/^https?:\/\/www\.last\.fm/, "") : "" } : null; }).filter(Boolean).slice(0, 10);
+    const odd = (html) => `Last.fm sent dose a page it couldn't read ("${dec((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [, ""])[1]).replace(/\s+/g, " ").slice(0, 80) || "no title"}", ${html.length} characters). It may be blocking the server.`;
+    const libBad = !tracks.length && !/chartlist/.test(lib);
+    if (libBad && !artists.length) throw Object.assign(new Error("odd"), { fm: odd(lib) });
+    if (libBad) return { source: "lastfm", user, now: null, recent: null, top: artists, note: "Recent plays: " + odd(lib) + " Using your Discord history for that part." };
     if (!tracks.length && !artists.length && /hidden|private/i.test(lib) && /recent/i.test(lib)) throw Object.assign(new Error("priv"), { fm: "This Last.fm profile hides its recent listening. Turn that off on last.fm under Settings → Privacy." });
     return { source: "lastfm", user, now: nowT ? { ...clean(nowT), at: now() } : null, recent: tracks.filter((t) => t !== nowT).slice(0, 30).map(clean), top: artists };
   }
@@ -683,9 +690,9 @@ async function route(req, res) {
     let body, fmNote = "", part = null;
     if (useFm) {
       // no key, or the key is refused (Pro only, bad, suspended, unreachable): read the public profile pages instead
-      const viaPages = async (why0) => { try { return await lastfmPages(fm, L.period); } catch (e) { throw Object.assign(new Error("lastfm"), { fm: (e && e.fm) || why0 || "Couldn't reach Last.fm right now." }); } };
+      const viaPages = async (why0) => { try { const b = await lastfmPages(fm, L.period); if (b.note) { fmNote = b.note; delete b.note; } return b; } catch (e) { throw Object.assign(new Error("lastfm"), { fm: (e && e.fm) || why0 || "Couldn't reach Last.fm right now." }); } };
       try {
-        if (!key) { body = await viaPages(); if (!body.now && !body.recent.length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "Your Last.fm account has no plays recorded yet. On last.fm, connect Spotify under Settings → Applications." }); throw "done"; }
+        if (!key) { body = await viaPages(); if (!body.now && !(body.recent || []).length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "dose read your Last.fm page but found no tracks on it. Send a screenshot of this note to get it fixed." }); throw "done"; }
         const api = (m, extra) => fetch(`https://ws.audioscrobbler.com/2.0/?method=${m}&user=${encodeURIComponent(fm)}&api_key=${key}&format=json${extra}`, { signal: AbortSignal.timeout(7000) }).then((r) => r.json());
         const [rt, ta] = await Promise.all([api("user.getrecenttracks", "&limit=31").catch(() => ({ error: -1 })), api("user.gettopartists", `&limit=10&period=${encodeURIComponent(L.period || "1month")}`).catch(() => ({ error: -1 }))]);
         // Last.fm answers errors with { error, message }: wrong name (6), bad key (10), private history (17), too many requests (29), Pro only (33).
@@ -697,7 +704,7 @@ async function route(req, res) {
         const nowT = tracks.find((t) => t["@attr"] && t["@attr"].nowplaying);
         const recentOk = !rt.error, topOk = !ta.error;
         const refused = (e) => [10, 26, 33, -1].includes(e.error);
-        if ((!recentOk && refused(rt)) || (!topOk && refused(ta))) { body = await viaPages(why(rt.error ? rt : ta)); if (!body.now && !body.recent.length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "Your Last.fm account has no plays recorded yet. On last.fm, connect Spotify under Settings → Applications." }); throw "done"; }
+        if ((!recentOk && refused(rt)) || (!topOk && refused(ta))) { body = await viaPages(why(rt.error ? rt : ta)); if (!body.now && !(body.recent || []).length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "dose read your Last.fm page but found no tracks on it. Send a screenshot of this note to get it fixed." }); throw "done"; }
         if (!recentOk && !topOk) throw Object.assign(new Error("lastfm"), { fm: why(rt) });
         body = { source: "lastfm", user: fm, now: nowT ? pick(nowT) : null, recent: recentOk ? tracks.filter((t) => t !== nowT).slice(0, 30).map(pick) : null,
           top: topOk ? ((ta.topartists && ta.topartists.artist) || []).map((a) => ({ name: a.name, plays: Number(a.playcount) || 0, url: a.url || "" })) : null };
