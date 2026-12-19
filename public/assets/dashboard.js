@@ -191,7 +191,7 @@
     return `<div class="disc-card ${big ? "big" : ""}" style="--bar:${draft.share.colorBar || draft.colors.accent}"><div class="dtxt"><small>${esc(location.host)}</small><b>${esc((draft.meta.title || draft.share.tabTitle || draft.displayName || me.username) + " · " + me.site)}</b><p>${esc(desc)}</p></div>${img ? `<img src="${esc(img)}" alt="">` : ""}</div>`;
   }
   function tabPv() {
-    const ic = draft.share.tabIcon === "custom" && draft.share.favicon ? draft.share.favicon : draft.share.tabIcon === "picture" && draft.avatar.src ? draft.avatar.src : "/assets/favicon.svg";
+    const ic = draft.share.tabIcon === "custom" && draft.share.favicon ? draft.share.favicon : draft.share.tabIcon === "picture" && draft.avatar.src ? draft.avatar.src : "/assets/harm-icon.svg";
     return `<div class="tabmock"><div class="tm-bar"><i></i><i></i><i></i><div class="tm-tab"><img src="${esc(ic)}" alt=""><span>${esc(draft.share.tabTitle || draft.meta.title || draft.displayName || me.username)}</span><em>✕</em></div></div>
       <div class="tm-url"><span>‹ ›</span><div>${esc(location.host)}/${esc(me.username)}</div></div></div>`;
   }

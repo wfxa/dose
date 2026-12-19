@@ -396,7 +396,7 @@ function renderProfile(req, res, u, sub) {
   const abs = (u) => (u ? (u.startsWith("/") ? origin + u : u) : "");
   const ogImg = abs(p.share.ogImage || (p.share.ogLarge && p.banner) || p.avatar.src);
   const big = p.share.ogLarge && !!(p.share.ogImage || p.banner);
-  const icon = p.share.tabIcon === "custom" && p.share.favicon ? p.share.favicon : p.share.tabIcon === "picture" && p.avatar.src ? p.avatar.src : "/assets/favicon.svg";
+  const icon = p.share.tabIcon === "custom" && p.share.favicon ? p.share.favicon : p.share.tabIcon === "picture" && p.avatar.src ? p.avatar.src : "/assets/harm-icon.svg";
   const html = template("profile.html")
     .replace("{{TITLE}}", escapeHtml(title))
     .replaceAll("{{DESC}}", escapeHtml(desc))
@@ -1594,7 +1594,7 @@ async function route(req, res) {
     prof.taglines = ["this could be your page", "handle with care"]; prof.bioEffect = "typewriter";
     const data = { username: "you", memberNo: (db.prepare("SELECT MAX(member_no) m FROM users").get().m || 0) + 1, premium: true, role: "user", joined: now(), badges: [], views: 0, profile: prof, demo: true };
     const html = template("profile.html").replace("{{TITLE}}", "demo").replaceAll("{{DESC}}", "").replaceAll("{{OG_TITLE}}", "").replace("{{OG_IMAGE}}", "")
-      .replace("{{URL}}", "").replace("{{COLOR}}", "#ff2e4d").replace("{{ROBOTS}}", '<meta name="robots" content="noindex">').replace("{{ICON}}", "/assets/favicon.svg")
+      .replace("{{URL}}", "").replace("{{COLOR}}", "#ff2e4d").replace("{{ROBOTS}}", '<meta name="robots" content="noindex">').replace("{{ICON}}", "/assets/harm-icon.svg")
       .replace("{{CUSTOM_CSS}}", "").replace("{{DATA}}", () => JSON.stringify(data));
     return send(res, 200, html);
   }
@@ -1604,7 +1604,7 @@ async function route(req, res) {
     return f ? serveFile(req, res, f, url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "no-cache") : send(res, 404, notFoundPage());
   }
   if (p.startsWith("/uploads/")) { const f = safeJoin(config.UPLOAD_DIR, p.slice(9)); return f ? serveFile(req, res, f, "public, max-age=31536000, immutable") : send(res, 404, notFoundPage()); }
-  if (p === "/favicon.ico") return serveFile(req, res, path.join(config.PUBLIC_DIR, "assets", "favicon.svg"));
+  if (p === "/favicon.ico") return serveFile(req, res, path.join(config.PUBLIC_DIR, "assets", "harm-icon.svg"));
   if (p === "/robots.txt") return send(res, 200, "User-agent: *\nDisallow: /dashboard\nDisallow: /admin\nDisallow: /api/\n", { "Content-Type": "text/plain" });
 
   const sm = p.match(/^\/([a-z0-9_.]{1,20})\/([a-z0-9-]{1,24})$/i);
