@@ -191,7 +191,7 @@
     return `<div class="disc-card ${big ? "big" : ""}" style="--bar:${draft.share.colorBar || draft.colors.accent}"><div class="dtxt"><small>${esc(location.host)}</small><b>${esc((draft.meta.title || draft.share.tabTitle || draft.displayName || me.username) + " · " + me.site)}</b><p>${esc(desc)}</p></div>${img ? `<img src="${esc(img)}" alt="">` : ""}</div>`;
   }
   function tabPv() {
-    const ic = draft.share.tabIcon === "custom" && draft.share.favicon ? draft.share.favicon : draft.share.tabIcon === "picture" && draft.avatar.src ? draft.avatar.src : "/assets/harm-icon.svg";
+    const ic = draft.share.tabIcon === "custom" && draft.share.favicon ? draft.share.favicon : draft.share.tabIcon === "picture" && draft.avatar.src ? draft.avatar.src : "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230a0506%22/%3E%3Cg fill=%22none%22 stroke=%22%23e11d34%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%228.5%22/%3E%3Cpath d=%22M16 3.5v6M16 22.5v6M3.5 16h6M22.5 16h6%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%222.2%22 fill=%22%23e11d34%22/%3E%3C/svg%3E";
     return `<div class="tabmock"><div class="tm-bar"><i></i><i></i><i></i><div class="tm-tab"><img src="${esc(ic)}" alt=""><span>${esc(draft.share.tabTitle || draft.meta.title || draft.displayName || me.username)}</span><em>✕</em></div></div>
       <div class="tm-url"><span>‹ ›</span><div>${esc(location.host)}/${esc(me.username)}</div></div></div>`;
   }

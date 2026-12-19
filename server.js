@@ -32,6 +32,7 @@ function readJson(req, limit = 256 * 1024) {
   });
 }
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const DEFAULT_ICON = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%230a0506%22/%3E%3Cg fill=%22none%22 stroke=%22%23e11d34%22 stroke-width=%222.6%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%228.5%22/%3E%3Cpath d=%22M16 3.5v6M16 22.5v6M3.5 16h6M22.5 16h6%22/%3E%3C/g%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%222.2%22 fill=%22%23e11d34%22/%3E%3C/svg%3E";
 const clientIp = (req) => (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
 const parseCookies = (req) => Object.fromEntries((req.headers.cookie || "").split(";").map((c) => c.trim().split("=").map(decodeURIComponent)).filter((p) => p[0]));
 const isHttps = (req) => (req.headers["x-forwarded-proto"] || "").includes("https");
@@ -396,7 +397,7 @@ function renderProfile(req, res, u, sub) {
   const abs = (u) => (u ? (u.startsWith("/") ? origin + u : u) : "");
   const ogImg = abs(p.share.ogImage || (p.share.ogLarge && p.banner) || p.avatar.src);
   const big = p.share.ogLarge && !!(p.share.ogImage || p.banner);
-  const icon = p.share.tabIcon === "custom" && p.share.favicon ? p.share.favicon : p.share.tabIcon === "picture" && p.avatar.src ? p.avatar.src : "/assets/harm-icon.svg";
+  const icon = p.share.tabIcon === "custom" && p.share.favicon ? p.share.favicon : p.share.tabIcon === "picture" && p.avatar.src ? p.avatar.src : DEFAULT_ICON;
   const html = template("profile.html")
     .replace("{{TITLE}}", escapeHtml(title))
     .replaceAll("{{DESC}}", escapeHtml(desc))
@@ -1597,7 +1598,7 @@ async function route(req, res) {
     prof.taglines = ["this could be your page", "handle with care"]; prof.bioEffect = "typewriter";
     const data = { username: "you", memberNo: (db.prepare("SELECT MAX(member_no) m FROM users").get().m || 0) + 1, premium: true, role: "user", joined: now(), badges: [], views: 0, profile: prof, demo: true };
     const html = template("profile.html").replace("{{TITLE}}", "demo").replaceAll("{{DESC}}", "").replaceAll("{{OG_TITLE}}", "").replace("{{OG_IMAGE}}", "")
-      .replace("{{URL}}", "").replace("{{COLOR}}", "#ff2e4d").replace("{{ROBOTS}}", '<meta name="robots" content="noindex">').replace("{{ICON}}", "/assets/harm-icon.svg")
+      .replace("{{URL}}", "").replace("{{COLOR}}", "#ff2e4d").replace("{{ROBOTS}}", '<meta name="robots" content="noindex">').replace("{{ICON}}", DEFAULT_ICON)
       .replace("{{CUSTOM_CSS}}", "").replace("{{DATA}}", () => JSON.stringify(data));
     return send(res, 200, html);
   }
