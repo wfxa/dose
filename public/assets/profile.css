@@ -440,7 +440,7 @@ canvas.fx{z-index:1}canvas.cursorfx{z-index:70}
 .arr-rx .buttons a{counter-increment:rx;background:transparent!important;border:0!important;border-bottom:1px dashed rgba(0,0,0,.28)!important;border-radius:0!important;padding:11px 2px;backdrop-filter:none!important;color:#1f1b17!important;box-shadow:none!important}
 .arr-rx .buttons a::before{content:counter(rx,decimal-leading-zero);font-size:11px;font-weight:800;color:#fff;background:#1f1b17;border-radius:4px;padding:2px 5px;flex:none}
 .arr-rx .buttons a span{text-align:left}
-.arr-rx .buttons a span::before{content:"take · ";color:#9a8f84;font-weight:500}
+.arr-rx .buttons a span::before{content:"exhibit · ";color:#9a8f84;font-weight:500}
 .arr-rx .buttons a:hover{background:rgba(0,0,0,.04)!important;transform:none!important}
 .arr-rx .box,.arr-rx .project{background:rgba(0,0,0,.035)!important;border-color:rgba(0,0,0,.14)!important;backdrop-filter:none!important}
 .arr-rx .foot,.arr-rx .foot a,.arr-rx .foot button{color:#7a7066}
@@ -820,3 +820,24 @@ canvas.fx{z-index:1}canvas.cursorfx{z-index:70}
 /* lyrics inside the wide Spotify card */
 .pcard .lyrics.in{grid-column:1 / -1;margin:2px 0 0;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--pc) 22%,transparent)}
 @container (max-width:360px){.pcard .lyrics.in{grid-column:1 / -1}}
+
+/* ---------- case-file layout: manila paper instead of the white label ---------- */
+.arr-rx .card{background:#ece0c2!important;background-image:radial-gradient(rgba(0,0,0,.04) 1px,transparent 1.2px)!important;background-size:5px 5px!important}
+.arr-rx .rxtop i{color:#c41d34!important;-webkit-text-stroke:0!important}
+/* ---------- police-tape enter screen (replaces the pill bottle; same option) ---------- */
+.ptape{position:relative;width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
+.ptape .pt{position:absolute;left:-20%;right:-20%;height:44px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;background:repeating-linear-gradient(-45deg,#f5c518 0 22px,#111 22px 44px);box-shadow:0 14px 30px rgba(0,0,0,.6);transition:transform .9s cubic-bezier(.7,0,.3,1),opacity .9s}
+.ptape .pt span{background:#111;color:#f5c518;font:700 13px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.2em;text-transform:uppercase;padding:7px 0;animation:ptscroll 26s linear infinite}
+.ptape .pt1{rotate:-12deg;top:34%}
+.ptape .pt2{rotate:9deg;top:58%}
+.ptape .pt2 span{animation-direction:reverse}
+@keyframes ptscroll{to{transform:translateX(-50%)}}
+.ptape .etag{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;width:min(260px,80vw);padding:0 0 14px;background:#f3eee4;color:#1f1b17;border-radius:6px;box-shadow:0 30px 60px rgba(0,0,0,.7);rotate:-3deg;font-family:"JetBrains Mono",ui-monospace,monospace;transition:transform .7s cubic-bezier(.7,0,.3,1),opacity .6s}
+.ptape .etop{align-self:stretch;text-align:center;padding:7px 0;background:#c41d34;color:#fff;font-weight:800;letter-spacing:.3em;text-transform:uppercase;font-size:12px;border-radius:6px 6px 0 0}
+.ptape .etag b{font-size:18px;margin-top:6px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptape .etx{font-size:12.5px;font-weight:700;letter-spacing:.08em;animation:epulse 2s ease-in-out infinite}
+.ptape .etag small{font-size:10px;color:#7a7066}
+.e-bottle.out .pt1{transform:translateX(-120%) rotate(-6deg);opacity:0}
+.e-bottle.out .pt2{transform:translateX(120%) rotate(6deg);opacity:0}
+.e-bottle.out .etag{transform:translateY(40px) scale(.9);opacity:0}
+@media (prefers-reduced-motion:reduce){.ptape .pt span{animation:none}}

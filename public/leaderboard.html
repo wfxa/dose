@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Top shelf · {{SITE}}</title>
+<title>Most wanted · {{SITE}}</title>
 <link rel="icon" href="/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@ li:nth-child(1) .rank{color:#ffcc4d}li:nth-child(2) .rank{color:#d7d7e0}li:nth-c
 <header class="top"><a class="logo" href="/"><i></i>{{SITE}}</a><nav><a href="/">Home</a><a class="btn small" href="/dashboard">Dashboard</a></nav></header>
 <main class="wrap">
   <span class="tag-mono">most visited</span>
-  <h1>Top shelf</h1>
+  <h1>Most wanted</h1>
   <p class="muted">The pages people keep coming back to. Each visitor counts once a day.</p>
   <ol id="list"><li class="muted">Loading…</li></ol>
 </main>
@@ -43,7 +43,7 @@ api("/api/leaderboard").then((rows) => {
     <span class="av">${r.avatar ? `<img src="${esc(r.avatar)}" alt="">` : esc((r.displayName || r.username).slice(0, 2))}</span>
     <span class="who"><b>${esc(r.displayName || r.username)} ${r.badges.slice(0, 4).map((b) => `<span style="color:${esc(b.color)}" title="${esc(b.name)}">${svgIcon(b.icon)}</span>`).join("")}</b>
       <small>/${esc(r.username)} · #${r.memberNo}</small></span>
-    <span class="v">${r.views.toLocaleString()} visits</span></a></li>`).join("") : `<li class="muted">The shelf is empty. <a href="/signup">Fill the first prescription.</a></li>`;
+    <span class="v">${r.views.toLocaleString()} visits</span></a></li>`).join("") : `<li class="muted">The wall is empty. <a href="/signup">Open the first case.</a></li>`;
 });
 </script>
 <style>.who svg{fill:currentColor}</style>

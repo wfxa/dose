@@ -1,4 +1,4 @@
-// Site-wide atmosphere: drifting capsules, colour blobs, grain and a cursor glow.
+// Site-wide atmosphere: drifting crime-scene bits (shells, evidence markers, fingerprints, tape), grain and a cursor glow.
 // Used on every site page (home, sign-in, dashboard, owner panel, leaderboard).
 (() => {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -86,7 +86,7 @@
     pills = Array.from({ length: n }, () => ({
       x: rand(0, W), y: rand(0, H), len: rand(26, 70) * dpr, rot: rand(0, Math.PI * 2), vr: rand(-0.004, 0.004),
       vx: rand(-0.12, 0.12) * dpr, vy: rand(-0.18, -0.04) * dpr, depth: rand(0.3, 1), c: COLORS[Math.floor(Math.random() * COLORS.length)],
-      kind: ["capsule", "capsule", "capsule", "tablet", "tablet", "caplet", "gelcap", "syringe"][Math.floor(Math.random() * 8)],
+      kind: ["shell", "shell", "shell", "marker", "marker", "print", "tape"][Math.floor(Math.random() * 7)], num: 1 + Math.floor(Math.random() * 9),
       tc: TABLETS[Math.floor(Math.random() * TABLETS.length)],
     }));
     pills.forEach(makeSprite);
@@ -136,7 +136,45 @@
     ctx.fillStyle = "rgba(255,255,255,.6)"; ctx.beginPath(); ctx.ellipse(-w * 0.14, -h * 0.18, w * 0.16, h * 0.1, -0.3, 0, 6.283); ctx.fill();
     ctx.restore();
   }
+  // crime-scene pieces
+  function shell(p) {
+    const w = p.len * 0.2, h = p.len * 0.62;
+    ctx.save(); ctx.translate(p.x + mx * 30 * p.depth, p.y + my * 30 * p.depth); ctx.rotate(p.rot);
+    ctx.globalAlpha = 0.14 + p.depth * 0.22;
+    const g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0); g.addColorStop(0, "#6b4612"); g.addColorStop(0.35, "#e6b35a"); g.addColorStop(0.5, "#ffe2a1"); g.addColorStop(0.75, "#c98c2c"); g.addColorStop(1, "#5a3a0e");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, w * 0.18); ctx.fill();
+    ctx.fillStyle = "#a8721f"; ctx.fillRect(-w / 2 - w * 0.08, h / 2 - h * 0.1, w * 1.16, h * 0.1);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(-w / 2, -h / 2 + h * 0.08, w, h * 0.04);
+    ctx.restore();
+  }
+  function marker(p) {
+    const w = p.len * 0.7, h = p.len * 0.6;
+    ctx.save(); ctx.translate(p.x + mx * 30 * p.depth, p.y + my * 30 * p.depth); ctx.rotate(p.rot * 0.25);
+    ctx.globalAlpha = 0.12 + p.depth * 0.2;
+    ctx.fillStyle = "#f2c230"; ctx.beginPath(); ctx.moveTo(-w * 0.32, -h / 2); ctx.lineTo(w * 0.32, -h / 2); ctx.lineTo(w / 2, h / 2); ctx.lineTo(-w / 2, h / 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#111"; ctx.font = `700 ${Math.round(h * 0.5)}px ui-monospace,monospace`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(p.num), 0, h * 0.08);
+    ctx.restore();
+  }
+  function print(p) {
+    const r = p.len * 0.42;
+    ctx.save(); ctx.translate(p.x + mx * 30 * p.depth, p.y + my * 30 * p.depth); ctx.rotate(p.rot);
+    ctx.globalAlpha = 0.05 + p.depth * 0.08; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.3 * dpr;
+    for (let k = 1; k < 7; k++) { ctx.beginPath(); ctx.ellipse(0, k * 0.6, r * k / 7, r * k / 5.2, 0, Math.PI * 1.05, Math.PI * 2.95); ctx.stroke(); }
+    ctx.restore();
+  }
+  function tape(p) {
+    const w = p.len * 1.3, h = p.len * 0.2;
+    ctx.save(); ctx.translate(p.x + mx * 30 * p.depth, p.y + my * 30 * p.depth); ctx.rotate(p.rot);
+    ctx.globalAlpha = 0.1 + p.depth * 0.16;
+    ctx.fillStyle = "#111"; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w, h); ctx.save(); ctx.clip();
+    for (let x = -w; x < w; x += h * 1.6) { ctx.fillStyle = "#f5c518"; ctx.beginPath(); ctx.moveTo(x, h / 2); ctx.lineTo(x + h * 0.8, -h / 2); ctx.lineTo(x + h * 1.6, -h / 2); ctx.lineTo(x + h * 0.8, h / 2); ctx.closePath(); ctx.fill(); }
+    ctx.restore(); ctx.fillStyle = "rgba(0,0,0,.0)"; ctx.restore();
+  }
   function capsule(p) {
+    if (p.kind === "shell") return shell(p);
+    if (p.kind === "marker") return marker(p);
+    if (p.kind === "print") return print(p);
+    if (p.kind === "tape") return tape(p);
     if (p.kind === "syringe") return syringe(p);
     if (p.kind === "caplet") return caplet(p);
     if (p.kind === "gelcap") return gelcap(p);
@@ -153,7 +191,7 @@
     ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.fillRect(-w / 2 + r * 0.8, -r * 0.62, w * 0.3, h * 0.16);
     ctx.restore(); ctx.restore();
   }
-  // Pre-render: draw the pill once onto its own little canvas.
+  // Pre-render: draw each piece once onto its own little canvas.
   function makeSprite(p) {
     const size = Math.ceil(p.len * 2.2 + 8), c = document.createElement("canvas");
     c.width = c.height = size;

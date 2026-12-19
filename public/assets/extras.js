@@ -245,7 +245,7 @@
       if (!clickOn) return;
       const c1 = C.trailColor || accent;
       switch (C.click) {
-        case "pillpop": spawn({ kind: "half", x, y, vx: -2.2, vy: -2.5, g: 0.18, size: 9, ca: c1, side: 0, decay: 0.02 }); spawn({ kind: "half", x, y, vx: 2.2, vy: -2.5, g: 0.18, size: 9, ca: "#f4f1ea", side: 1, decay: 0.02 }); for (let i = 0; i < 7; i++) spawn({ kind: "pill", x, y, vx: rand(-3, 3), vy: rand(-4, -1), g: 0.18, size: 4, ca: [c1, "#ffd27a", "#9ad8ff"][i % 3], cb: "#f4f1ea", decay: 0.02 }); synth("pop", 0.6); break;
+        case "pillpop": for (let i = 0; i < 6; i++) spawn({ kind: "pill", x, y, vx: rand(-3.2, 3.2), vy: rand(-4.5, -1.5), g: 0.22, size: 4, ca: "#e6b35a", cb: "#9c6a1e", decay: 0.018 }); break; // shell drop: brass casings
         case "shockwave": spawn({ kind: "ring", x, y, vx: 0, vy: 0, g: 0, size: 4, decay: 0.03, col: c1 }); spawn({ kind: "ring", x, y, vx: 0, vy: 0, g: 0, size: 2, decay: 0.022, col: "#fff" }); { const card = root.querySelector(".card"); if (card) { card.classList.remove("xbump"); void card.offsetWidth; card.classList.add("xbump"); } } break;
         case "textpop": popText(x, y, C.clickText || "+1"); break;
         case "splat": for (let i = 0; i < 14; i++) { const a = rand(0, 6.28), r = rand(4, 26); spawn({ kind: "blob", x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, vx: 0, vy: rand(0, 0.4), g: 0.01, size: rand(4, 12), col: c1, decay: 0.012 }); } spawn({ kind: "blob", x, y, vx: 0, vy: 0, g: 0, size: 18, col: c1, decay: 0.012 }); break;
@@ -407,7 +407,7 @@
     const np = () => { const l = L(); return l && l.listening_to_spotify && l.spotify ? `${esc(l.spotify.song)} — ${esc(l.spotify.artist.split(";")[0])}` : "nothing right now"; };
     const CMDS = {
       help: () => typeOut([{ h: `<span class="tk">commands</span>` }, ...[["whoami", "who's this"], ["ls links", "list links (open 1, open 2…)"], ["socials", "social accounts"], ["neofetch", "system info"], ["np", "now playing"], ["status", "discord status"], ["badges", "badge list"], ["views", "page visits"], ["play / pause", "music"], ["date", "local time"], ["clear", "clear the screen"]].map(([c, x]) => ({ h: `  <b>${c}</b> <span class="tdim">${x}</span>` }))]),
-      whoami: () => typeOut([{ h: `<b>${esc(p.displayName || user)}</b> <span class="tdim">(@${esc(user)} · patient #${d.memberNo})</span>` }, ...(p.bio ? p.bio.replace(/\|\|(.+?)\|\|/g, (_, w) => "█".repeat(w.length)).split("\n").map((l) => ({ h: esc(l) })) : [])]),
+      whoami: () => typeOut([{ h: `<b>${esc(p.displayName || user)}</b> <span class="tdim">(@${esc(user)} · case #${d.memberNo})</span>` }, ...(p.bio ? p.bio.replace(/\|\|(.+?)\|\|/g, (_, w) => "█".repeat(w.length)).split("\n").map((l) => ({ h: esc(l) })) : [])]),
       ls: () => typeOut(links.length ? links.map((l, i) => ({ h: `  <span class="tdim">[${i + 1}]</span> <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.name)}</a>` })).concat([{ h: `<span class="tdim">type open 1 to open a link</span>` }]) : [{ h: "no links yet" }]),
       open: (a) => { const n = Number(a[0]) - 1, l = links[n]; if (!l) return print("usage: open 1"); print(`opening <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.name)}</a>…`); if (!PREVIEW) window.open(l.url, "_blank", "noopener"); },
       socials: () => typeOut(p.socials.length ? p.socials.map((s) => ({ h: `  <a class="tsoc" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${svgIcon(s.platform)}${esc(s.platform)}</a>` })) : [{ h: "no socials yet" }]),

@@ -1,4 +1,4 @@
-// Pharmacy counter: the owner & staff panel.
+// Precinct: the owner & staff panel.
 (async () => {
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -13,12 +13,12 @@
   const date = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
   const TABS = [
-    ["overview", "Counter", "eye"], ["users", "Patients", "heart"], ["reports", "Reports", "shield"], ["badges", "Badges", "gem"],
+    ["overview", "Precinct", "eye"], ["users", "Suspects", "heart"], ["reports", "Reports", "shield"], ["badges", "Badges", "gem"],
     ["invites", "Invites", "gift"], ["gifts", "Gift codes", "star"], ["names", "Held names", "crown"], ["roles", "Roles", "shield"], ["audit", "Activity log", "repo"], ["settings", "Settings", "bolt"],
   ];
   const TAB_PERM = { reports: "reports", invites: "invites", gifts: "gifts", names: "names", roles: "roles", audit: "audit", settings: "settings" };
   function rail() {
-    $("#rail").innerHTML = `<span class="tag-mono">behind the counter</span>` + TABS.filter(([id]) => !TAB_PERM[id] || can(TAB_PERM[id])).map(([id, label, ic]) =>
+    $("#rail").innerHTML = `<span class="tag-mono">behind the tape</span>` + TABS.filter(([id]) => !TAB_PERM[id] || can(TAB_PERM[id])).map(([id, label, ic]) =>
       `<button data-t="${id}" aria-current="${id === tab}">${svgIcon(ic)}${label}${id === "reports" && stats.openReports ? `<span class="count">${stats.openReports}</span>` : ""}</button>`).join("");
     if (stats.myName && can("users.badges")) $("#rail").insertAdjacentHTML("beforeend", `<button id="meBtn">${svgIcon("crown")}My account</button>`);
     $("#rail").insertAdjacentHTML("beforeend", `<button class="qahint" id="qaBtn"><kbd>/</kbd>quick actions</button>`);
@@ -41,7 +41,7 @@
       ${stats.storage.persistent ? "" : `<div class="panel" style="border-color:var(--bad)!important;background:rgba(255,107,127,.08)"><h3 style="font-size:15px;color:var(--bad)">Data isn't being saved between deploys</h3>
         <p style="font-size:13px;margin-top:6px">No Railway Volume is attached, so every redeploy wipes all accounts, pages and uploads. In Railway, right-click this service → <b>Attach Volume</b>, set the mount path to <code>/data</code>, then sign up again once.</p></div>`}
       <div class="kpis">
-        <div class="kpi"><small>patients</small><b>${stats.users.toLocaleString()}</b></div>
+        <div class="kpi"><small>suspects</small><b>${stats.users.toLocaleString()}</b></div>
         <div class="kpi"><small>new today</small><b>${stats.today}</b></div>
         <div class="kpi"><small>active today</small><b>${stats.activeToday}</b></div>
         <div class="kpi"><small>premium</small><b>${stats.premium}</b></div>
@@ -50,7 +50,7 @@
       </div>
       <div class="two">
         <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:15px">Last 14 days</h3>
-          <div class="legend"><span><i style="background:var(--accent)"></i>visits</span><span><i style="background:var(--mint)"></i>new patients</span></div></div>
+          <div class="legend"><span><i style="background:var(--accent)"></i>visits</span><span><i style="background:var(--mint)"></i>new suspects</span></div></div>
           <svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Visits and sign-ups for the last 14 days">
             ${[0, Math.ceil(max / 2), max].map((t) => `<line x1="${pad}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="0" y="${y(t) + 3}">${t}</text>`).join("")}
             ${s.map((d, i) => `<rect x="${pad + i * bw + 3}" y="${y(d.views)}" width="${bw - 6}" height="${H - 18 - y(d.views)}" rx="4" fill="var(--accent)" opacity=".8"><title>${d.day}: ${d.views} visits</title></rect>`).join("")}
@@ -67,7 +67,7 @@
         <span class="pill ${stats.settings.signupsOpen ? "ok" : "bad"}">sign-ups ${stats.settings.signupsOpen ? "open" : "closed"}</span>
         <span class="pill ${stats.settings.inviteOnly ? "warn" : ""}">${stats.settings.inviteOnly ? "invite only" : "anyone can join"}</span>
         <span class="pill ${stats.settings.maintenance ? "bad" : "ok"}">${stats.settings.maintenance ? "closed for maintenance" : "site open"}</span>
-        <span class="pill">${stats.settings.featured.length} on the shelf</span>
+        <span class="pill">${stats.settings.featured.length} on the wall</span>
         ${stats.settings.announcement ? `<span class="pill acc">home banner on</span>` : ""}${stats.settings.dashAnnouncement ? `<span class="pill mint">dashboard notice on</span>` : ""}
       </div></div></div>`;
   }
@@ -81,7 +81,7 @@
       <div class="tools"><input type="search" id="q" placeholder="Search by name" value="${esc(q)}">
         <div class="chips">${[["all", "Everyone"], ["premium", "Premium"], ["staff", "Team"], ["banned", "Banned"]].map(([f, l]) => `<button class="chip" data-f="${f}" aria-pressed="${f === filter}">${l}</button>`).join("")}</div>
         <span class="tag-mono" id="count" style="margin-left:auto"></span></div>
-      <div class="tblwrap"><table class="t"><thead><tr><th class="ck"><input type="checkbox" id="selAll" aria-label="Select everyone on this page"></th><th>No.</th><th>patient</th><th>role</th><th>joined</th><th>last seen</th><th>visits</th><th>status</th></tr></thead><tbody id="rows"><tr><td colspan="8"><div class="spinner" style="margin:20px auto"></div></td></tr></tbody></table></div>
+      <div class="tblwrap"><table class="t"><thead><tr><th class="ck"><input type="checkbox" id="selAll" aria-label="Select everyone on this page"></th><th>No.</th><th>suspect</th><th>role</th><th>joined</th><th>last seen</th><th>visits</th><th>status</th></tr></thead><tbody id="rows"><tr><td colspan="8"><div class="spinner" style="margin:20px auto"></div></td></tr></tbody></table></div>
       <div class="tools" id="pager"></div>
       <div class="bulk" id="bulk" hidden><b id="selN"></b>
         <select id="bAct"><option value="premium">Give premium</option><option value="unpremium">Remove premium</option><option value="badge">Give badge</option><option value="unbadge">Remove badge</option><option value="ban">Ban</option><option value="unban">Unban</option><option value="reset">Reset page</option>${can("users.delete") ? `<option value="delete">Delete accounts</option>` : ""}</select>
@@ -111,11 +111,11 @@
   }
   async function loadUsers() {
     const r = await api(`/api/admin/users?q=${encodeURIComponent(q)}&filter=${filter}&page=${page}`); userRows = r.users;
-    $("#count").textContent = `${r.total} ${r.total === 1 ? "patient" : "patients"}`;
+    $("#count").textContent = `${r.total} ${r.total === 1 ? "suspect" : "suspects"}`;
     $("#rows").innerHTML = r.users.length ? r.users.map((u) => `<tr class="${u.banned ? "banned" : ""}" data-id="${u.id}">
       <td class="ck"><input type="checkbox" data-sel="${u.id}" aria-label="Select ${esc(u.username)}"></td><td class="num">${String(u.memberNo).padStart(4, "0")}</td>
       <td><span class="who"><b>${esc(u.username)}</b>${u.discord ? `<small>discord: ${esc(u.discord)}</small>` : ""}${u.aliases.length ? `<small>also /${u.aliases.map(esc).join(", /")}</small>` : ""}</span></td>
-      <td>${u.role === "user" ? `<span class="muted">patient</span>` : `<span class="pill acc">${u.role}</span>`}</td>
+      <td>${u.role === "user" ? `<span class="muted">suspect</span>` : `<span class="pill acc">${u.role}</span>`}</td>
       <td class="num">${date(u.created)}</td><td class="num">${ago(u.lastSeen)}</td><td class="num">${u.views.toLocaleString()}</td>
       <td>${u.banned ? `<span class="pill bad">banned</span>` : u.premium ? `<span class="pill acc">premium${u.premiumUntil ? " · until " + date(u.premiumUntil) : ""}</span>` : `<span class="pill">regular</span>`}${u.reports ? ` <span class="pill warn">${u.reports} report${u.reports > 1 ? "s" : ""}</span>` : ""}</td></tr>`).join("") : `<tr><td colspan="8" class="muted" style="padding:24px;text-align:center">Nobody matches that.</td></tr>`;
     $$("#rows tr[data-id]").forEach((tr) => (tr.onclick = (e) => { if (e.target.closest(".ck")) return; openUser(userRows.find((x) => String(x.id) === tr.dataset.id)); }));
@@ -150,7 +150,7 @@
         ${can("users.premium") ? `<div class="sec"><span class="tag-mono">premium</span>
           <div class="acts">${u.premium ? `<button class="btn small" data-a="unprem">Remove premium</button><span class="muted" style="font-size:12px;align-self:center">${u.premiumUntil ? "ends " + date(u.premiumUntil) : "no end date"}</span>`
             : `<button class="btn small primary" data-prem="0">Give for good</button><button class="btn small" data-prem="7">7 days</button><button class="btn small" data-prem="30">30 days</button><button class="btn small" data-prem="365">1 year</button>`}</div></div>` : ""}
-        ${owner ? `<div class="sec"><span class="tag-mono">role</span><div class="chips">${["user", "staff", "owner"].map((r) => `<button class="chip" data-role="${r}" aria-pressed="${u.role === r}">${r === "user" ? "patient" : r}</button>`).join("")}</div></div>` : ""}
+        ${owner ? `<div class="sec"><span class="tag-mono">role</span><div class="chips">${["user", "staff", "owner"].map((r) => `<button class="chip" data-role="${r}" aria-pressed="${u.role === r}">${r === "user" ? "suspect" : r}</button>`).join("")}</div></div>` : ""}
         ${can("roles") ? `<div class="sec"><span class="tag-mono">custom role</span><div class="acts"><select id="roleSel" style="max-width:220px"><option value="">none</option>${roles.map((r) => `<option value="${r.id}" ${u.roleId === r.id ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select><button class="btn small" data-a="role">Save role</button>${roles.length ? "" : `<span class="muted" style="font-size:12px;align-self:center">make roles in the Roles tab</span>`}</div></div>` : ""}
         ${can("roles") && u.role === "staff" ? `<div class="sec"><span class="tag-mono">staff permissions</span><div class="bpick perms">${Object.entries(PERMS).map(([k, l]) => `<label><input type="checkbox" value="${k}" ${(u.staffPerms || []).includes(k) ? "checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div><div><button class="btn small" data-a="perms">Save permissions</button></div></div>` : ""}
         ${can("users.badges") ? `<div class="sec"><span class="tag-mono">badges · any badge, including the automatic ones</span>
@@ -185,7 +185,7 @@
     $$("[data-lock]", d).forEach((b) => (b.onclick = () => patch({ lockName: Number(b.dataset.lock) }, Number(b.dataset.lock) ? "Username locked." : "Username unlocked.")));
     $$("[data-role]", d).forEach((b) => (b.onclick = async () => {
       if (b.dataset.role === "owner" && !(await modal({ title: `Make ${u.username} an owner?`, body: "Owners can change everything, including your own account.", confirm: "Make owner", danger: true }))) return;
-      patch({ role: b.dataset.role }, `${u.username} is now ${b.dataset.role === "user" ? "a patient" : b.dataset.role}.`);
+      patch({ role: b.dataset.role }, `${u.username} is now ${b.dataset.role === "user" ? "a suspect" : b.dataset.role}.`);
     }));
     $$("[data-a]", d).forEach((b) => (b.onclick = async () => {
       const a = b.dataset.a;
@@ -219,7 +219,7 @@
       ${rows.length ? rows.map((r) => `<div class="rep" data-id="${r.id}"><span class="reason">${esc(r.reason)}</span>
         <div><b><a href="/${esc(r.page)}" target="_blank" rel="noopener">/${esc(r.page)}</a></b>${r.banned ? ` <span class="pill bad">banned</span>` : ""}<span class="muted" style="font-size:12px"> · from ${esc(r.reporter)} · ${ago(r.ts)}</span>${r.details ? `<p>${esc(r.details)}</p>` : ""}</div>
         <div class="acts">${r.status === "open" ? `<button class="btn small" data-do="dismissed">Dismiss</button><button class="btn small" data-do="resolved">Mark dealt with</button><button class="btn small danger" data-do="ban">Ban page</button>` : `<button class="btn small" data-do="open">Reopen</button>`}</div></div>`).join("")
-        : `<div class="empty"><span class="tablet" style="--w:44px"></span>${repStatus === "open" ? "No reports waiting. All quiet at the counter." : "Nothing here."}</div>`}</div>`;
+        : `<div class="empty"><span class="tablet" style="--w:44px"></span>${repStatus === "open" ? "No reports waiting. All quiet at the precinct." : "Nothing here."}</div>`}</div>`;
     $$("[data-rs]").forEach((b) => (b.onclick = () => { repStatus = b.dataset.rs; reports(); }));
     $$(".rep").forEach((el) => $$("[data-do]", el).forEach((b) => (b.onclick = async () => {
       const r = rows.find((x) => String(x.id) === el.dataset.id);
@@ -454,7 +454,7 @@
             `<button class="chip" data-acc="${c}" aria-pressed="${(st.siteAccent || "#5ef2b0") === c}" ${dis}><i style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></i>${n}</button>`).join("")}
             <input type="color" id="sAccent" value="${st.siteAccent || "#5ef2b0"}" ${dis} title="Any colour"></div></div>
         <div class="panel"><h3 style="font-size:15px;margin-bottom:10px">Joining</h3>
-          <label class="toggle"><span>Accept new patients</span><input type="checkbox" id="sOpen" ${st.signupsOpen ? "checked" : ""} ${dis}></label>
+          <label class="toggle"><span>Accept new suspects</span><input type="checkbox" id="sOpen" ${st.signupsOpen ? "checked" : ""} ${dis}></label>
           <label class="toggle"><span>Invite only<small class="muted" style="display:block;font-size:11.5px">new sign-ups need a code from the Invites tab</small></span><input type="checkbox" id="sInv" ${st.inviteOnly ? "checked" : ""} ${dis}></label></div>
         <div class="panel"><h3 style="font-size:15px;margin-bottom:10px">Maintenance</h3>
           <label class="toggle"><span>Close the site<small class="muted" style="display:block;font-size:11.5px">visitors see a "back soon" page. The team can still sign in.</small></span><input type="checkbox" id="sMaint" ${st.maintenance ? "checked" : ""} ${dis}></label>
@@ -462,7 +462,7 @@
         <div class="panel"><h3 style="font-size:15px;margin-bottom:10px">Notices</h3>
           <label class="f"><span>Banner on the home page</span><input type="text" id="sAnn" maxlength="200" value="${esc(st.announcement)}" placeholder="leave empty to hide" ${dis}></label>
           <label class="f" style="margin-top:10px"><span>Notice in everyone's dashboard</span><input type="text" id="sDash" maxlength="200" value="${esc(st.dashAnnouncement)}" placeholder="leave empty to hide" ${dis}></label></div>
-        <div class="panel"><h3 style="font-size:15px;margin-bottom:10px">On the shelf</h3>
+        <div class="panel"><h3 style="font-size:15px;margin-bottom:10px">Most wanted</h3>
           <label class="f"><span>Pages featured on the home page <small>usernames, comma separated, up to 8</small></span><input type="text" id="sFeat" value="${esc(st.featured.join(", "))}" placeholder="nyx, ghost" ${dis}></label></div>
         <div class="panel" style="grid-column:1/-1"><h3 style="font-size:15px;margin-bottom:10px">Blocked words</h3>
           <label class="f"><span>Names containing any of these can't be claimed <small>comma separated</small></span><textarea id="sBlock" rows="3" ${dis} placeholder="admin, support, official">${esc(st.blockedWords.join(", "))}</textarea></label></div>

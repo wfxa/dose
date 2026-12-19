@@ -242,22 +242,22 @@ CREATE INDEX IF NOT EXISTS idx_audit_ts ON audit(ts);
 }
 // Built-in badges. auto = 1 means the site hands it out by itself.
 const SYSTEM_BADGES = [
-  ["owner",     "Owner",        "crown",  "#ffcc4d", "Runs the pharmacy.", 1],
-  ["staff",     "Staff",        "shield", "#6fb7ff", "Keeps the shelves stocked and the place tidy.", 1],
+  ["owner",     "Owner",        "crown",  "#ffcc4d", "Runs the precinct.", 1],
+  ["staff",     "Staff",        "shield", "#6fb7ff", "Works the case and keeps the scene clean.", 1],
   ["verified",  "Verified",     "check",  "#6fe3a8", "Confirmed to be who they say they are. Handed out by the team.", 0],
-  ["premium",   "Extra strength","gem",   "#ff5c8a", "On the Premium plan.", 1],
-  ["early",     "First batch",  "star",   "#ffb547", "Filled one of the first 100 prescriptions. Automatic.", 1],
-  ["prescribed", "Prescribed",  "pill",   "#7df0c8", "Your page reached 100 views. Automatic.", 1],
-  ["milestone", "Regular dose", "trophy", "#ffd27a", "Your page reached 1,000 views. Automatic.", 1],
-  ["overdose",  "Overdose",     "flame",  "#ff5c8a", "Your page reached 5,000 views. Automatic.", 1],
-  ["controlled","Controlled substance","flask","#b38cff", "Your page reached 10,000 views. Automatic.", 1],
-  ["longterm",  "Long-term patient","hourglass","#9fd3ff", "Your account is a year old. Automatic.", 1],
-  ["pharmacist","Pharmacist",   "users",  "#6fe3a8", "Invited 5 friends who made a page. Automatic.", 1],
-  ["popular",   "Popular",      "heart",  "#ff8fab", "Your page got 100 likes. Automatic.", 1],
+  ["premium",   "Felon",        "gem",    "#ff5c8a", "On the Premium plan. Charged with everything.", 1],
+  ["early",     "Day one",      "star",   "#ffb547", "One of the first 100 suspects. Automatic.", 1],
+  ["prescribed", "Person of interest","eye","#7df0c8", "Your page reached 100 views. Automatic.", 1],
+  ["milestone", "Suspect",      "pin",    "#ffd27a", "Your page reached 1,000 views. Automatic.", 1],
+  ["overdose",  "Wanted",       "flame",  "#ff5c8a", "Your page reached 5,000 views. Automatic.", 1],
+  ["controlled","Most wanted",  "skull",  "#b38cff", "Your page reached 10,000 views. Automatic.", 1],
+  ["longterm",  "Cold case",    "hourglass","#9fd3ff", "Your account is a year old. Automatic.", 1],
+  ["pharmacist","Informant",    "users",  "#6fe3a8", "Brought in 5 friends who made a page. Automatic.", 1],
+  ["popular",   "Notorious",    "bolt",   "#ff8fab", "Your page got 100 likes. Automatic.", 1],
   ["winter2026","Winter 2026",  "snowflake","#bfe3ff", "Had a page in December 2026. Limited, kept forever.", 1],
-  ["newyear",   "Happy new year","sparkle","#ffd27a", "Was on dose in the first hour of a new year. Limited, kept forever.", 1],
-  ["halloween", "Halloween",    "pumpkin","#ff8a3d", "Was on dose on Halloween. Limited, kept forever.", 1],
-  ["valentine", "Valentine's",  "heart",  "#ff4d6d", "Was on dose on Valentine's Day. Limited, kept forever.", 1],
+  ["newyear",   "Happy new year","sparkle","#ffd27a", "Was here in the first hour of a new year. Limited, kept forever.", 1],
+  ["halloween", "Halloween",    "pumpkin","#ff8a3d", "Was here on Halloween. Limited, kept forever.", 1],
+  ["valentine", "Valentine's",  "heart",  "#ff4d6d", "Was here on Valentine's Day. Limited, kept forever.", 1],
   ["beta",      "Beta tester",  "bolt",   "#a98bff", "Tried a feature before everyone else. Handed out by the team.", 0],
   ["developer", "Developer",    "code",   "#7aa2ff", "Writes code people actually use. Handed out by the team.", 0],
   ["designer",  "Designer",     "brush",  "#ff7ad9", "Has an eye for it. Handed out by the team.", 0],
@@ -268,8 +268,8 @@ const SYSTEM_BADGES = [
   ["bughunter", "Bug hunter",   "bug",    "#7df0c8", "Found and reported a real bug.", 0],
 ];
 const insBadge = db.prepare("INSERT OR IGNORE INTO badges (slug,name,icon,color,system,description,auto) VALUES (?,?,?,?,1,?,?)");
-const updBadge = db.prepare("UPDATE badges SET name = CASE WHEN custom = 1 THEN name ELSE ? END, description = CASE WHEN custom = 1 THEN description ELSE ? END, auto = ? WHERE slug = ? AND system = 1");
-for (const b of SYSTEM_BADGES) { insBadge.run(...b); updBadge.run(b[1], b[4], b[5], b[0]); }
+const updBadge = db.prepare("UPDATE badges SET name = CASE WHEN custom = 1 THEN name ELSE ? END, icon = CASE WHEN custom = 1 THEN icon ELSE ? END, description = CASE WHEN custom = 1 THEN description ELSE ? END, auto = ? WHERE slug = ? AND system = 1");
+for (const b of SYSTEM_BADGES) { insBadge.run(...b); updBadge.run(b[1], b[2], b[4], b[5], b[0]); }
 
 const getSetting = (key, fallback) => {
   const r = db.prepare("SELECT value FROM settings WHERE key = ?").get(key);

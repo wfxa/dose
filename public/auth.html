@@ -49,7 +49,7 @@ form{display:flex;flex-direction:column;gap:12px}
     <a href="/signup" id="tSignup">Create account</a>
   </div>
   <div class="panel">
-    <div class="rxhead"><span class="rx">Rx</span><span id="rxwhat">refill your page</span></div>
+    <div class="rxhead"><span class="rx">Case</span><span id="rxwhat">reopen your case</span></div>
     <div id="discordBox" hidden><a class="btn discord" id="discordBtn" href="/auth/discord"></a><div class="or">or with a username</div></div>
     <div class="dnote" id="dnote" hidden></div>
     <form id="form" novalidate>
@@ -76,8 +76,8 @@ document.getElementById("host").textContent = location.host + "/";
 const u = document.getElementById("username"), pw = document.getElementById("password"), err = document.getElementById("err"), btn = document.getElementById("submit"), hint = document.getElementById("nameHint");
 if (signup) {
   document.title = "Create account · " + document.title.split("·")[1].trim();
-  btn.textContent = "Fill my prescription";
-  document.getElementById("rxwhat").textContent = "new patient";
+  btn.textContent = "Open my case";
+  document.getElementById("rxwhat").textContent = "new suspect";
   pw.autocomplete = "new-password"; pw.placeholder = "at least 8 characters";
   u.value = new URLSearchParams(location.search).get("name") || "";
   let t;

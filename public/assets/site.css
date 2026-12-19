@@ -60,22 +60,26 @@ kbd{font-size:.85em;padding:1px 6px;border-radius:6px;border:1px solid var(--lin
 .top nav a:not(.btn){text-decoration:none;color:var(--muted);font-size:13px;padding:7px 12px;border-radius:999px;transition:background .2s,color .2s}
 .top nav a:not(.btn):hover{color:var(--text);background:var(--glass-2)}
 
-/* ---------- pharmacy objects ---------- */
-.capsule{--w:60px;display:inline-block;width:var(--w);height:calc(var(--w) * .42);border-radius:999px;position:relative;
-  background:linear-gradient(90deg,var(--a,var(--accent)) 50%,var(--b,var(--cream)) 50%);
-  box-shadow:inset 0 calc(var(--w) * -.05) 0 rgba(0,0,0,.2),inset 0 calc(var(--w) * .04) 0 rgba(255,255,255,.4),0 calc(var(--w) * .12) calc(var(--w) * .3) rgba(0,0,0,.35)}
-.capsule::after{content:"";position:absolute;left:12%;top:18%;width:30%;height:16%;border-radius:99px;background:rgba(255,255,255,.5)}
-.tablet{--w:36px;display:inline-block;width:var(--w);height:var(--w);border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#fff,#e5ddd3);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 6px 14px rgba(0,0,0,.35)}
-.tablet::after{content:"";position:absolute;left:18%;right:18%;top:calc(50% - 1px);height:2px;border-radius:2px;background:rgba(0,0,0,.14)}
-.rx{font-family:var(--display);font-weight:800;font-style:italic;color:color-mix(in srgb,var(--accent) 70%,#0a3)}
-.label-rx .rx{color:#0b8f5a}
-.label-rx{background:var(--cream);color:#1d1418;border-radius:16px;padding:16px 18px;font-family:var(--mono);position:relative;box-shadow:0 30px 60px -24px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.4)}
-.label-rx header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #1d1418;padding-bottom:6px;margin-bottom:10px;font-family:var(--display);font-weight:800}
-.label-rx .ln{display:flex;justify-content:space-between;gap:10px;font-size:12px;border-bottom:1px dashed rgba(29,20,24,.25);padding:5px 0}
+/* ---------- crime-scene objects (the old pill class names are kept so every page picks them up) ---------- */
+/* .capsule: a short strip of police tape */
+.capsule{--w:60px;display:inline-block;width:var(--w);height:max(8px,calc(var(--w) * .26));border-radius:2px;position:relative;
+  background:repeating-linear-gradient(-45deg,#f5c518 0 6px,#111 6px 12px);box-shadow:0 calc(var(--w) * .06) calc(var(--w) * .2) rgba(0,0,0,.45)}
+.capsule::after{display:none}
+/* .tablet: a bullet hole */
+.tablet{--w:36px;display:inline-block;width:var(--w);height:var(--w);border-radius:50%;position:relative;
+  background:radial-gradient(circle,#000 0 22%,#2a2a2a 23% 30%,transparent 31%),conic-gradient(from 10deg,transparent 0 8%,rgba(255,255,255,.35) 8% 9%,transparent 9% 30%,rgba(255,255,255,.3) 30% 31%,transparent 31% 55%,rgba(255,255,255,.35) 55% 56%,transparent 56% 80%,rgba(255,255,255,.3) 80% 81%,transparent 81%)}
+.tablet::after{display:none}
+.rx{font-family:var(--display);font-weight:800;font-style:italic;color:#e0243f}
+.label-rx .rx{color:#c41d34}
+/* .label-rx: a manila case file */
+.label-rx{background:linear-gradient(180deg,#efe3c6,#e4d4ae);color:#231a12;border-radius:4px 14px 4px 4px;padding:16px 18px;font-family:var(--mono);position:relative;box-shadow:0 30px 60px -24px rgba(0,0,0,.8),inset 0 0 0 1px rgba(0,0,0,.08)}
+.label-rx::before{content:"";position:absolute;right:16px;top:-10px;width:70px;height:12px;border-radius:4px 4px 0 0;background:#e9dbb9}
+.label-rx header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #231a12;padding-bottom:6px;margin-bottom:10px;font-family:var(--display);font-weight:800}
+.label-rx .ln{display:flex;justify-content:space-between;gap:10px;font-size:12px;border-bottom:1px dashed rgba(35,26,18,.3);padding:5px 0}
 .label-rx .ln b{font-weight:600}
-.label-rx small{display:block;font-size:10.5px;color:#6b5e66;margin-top:8px}
+.label-rx small{display:block;font-size:10.5px;color:#6b5a44;margin-top:8px}
 .perf{height:0;border-top:2px dashed var(--line-2);margin:4px 0}
-.spinner{width:34px;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--accent) 50%,var(--cream) 50%);animation:spin 1s cubic-bezier(.6,.2,.4,.8) infinite}
+.spinner{width:34px;height:10px;border-radius:2px;background:repeating-linear-gradient(-45deg,#f5c518 0 5px,#111 5px 10px);animation:spin 1s cubic-bezier(.6,.2,.4,.8) infinite}
 @keyframes spin{to{rotate:1turn}}
 
 /* ---------- buttons: capsules ---------- */
@@ -162,12 +166,11 @@ input[type=range]:active::-webkit-slider-thumb{transform:scaleY(1.12)}
 .panel:hover{background:
     linear-gradient(180deg,rgba(24,30,34,.76),rgba(13,16,19,.76)) padding-box,
     linear-gradient(180deg,color-mix(in srgb,var(--accent) 35%,rgba(255,255,255,.2)),rgba(255,255,255,.06) 45%,rgba(255,255,255,.03)) border-box}
-/* a blister strip: a row of pill pockets, used as a divider */
-.blister-strip{display:flex;gap:10px;padding:10px 14px;border-radius:16px;background:linear-gradient(180deg,#d9dee3,#b8bfc6);box-shadow:inset 0 1px 0 #fff,0 10px 30px -14px rgba(0,0,0,.8);width:max-content}
-.blister-strip i{width:34px;height:16px;border-radius:99px;background:radial-gradient(ellipse at 30% 30%,rgba(255,255,255,.7),transparent 50%),linear-gradient(90deg,var(--c,var(--accent)) 50%,var(--cream) 50%);
-  box-shadow:0 0 0 4px rgba(255,255,255,.55),0 0 0 5px rgba(0,0,0,.08),0 3px 6px rgba(0,0,0,.25)}
-.blister-strip i.t{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e2dbd2)}
-.blister-strip i.empty{background:rgba(0,0,0,.06);box-shadow:0 0 0 4px rgba(255,255,255,.35),inset 0 2px 3px rgba(0,0,0,.2)}
+/* .blister-strip: a strip of police tape that reads POLICE LINE (old name kept) */
+.blister-strip{display:flex;align-items:center;justify-content:center;gap:0;padding:0 22px;height:30px;border-radius:2px;width:max-content;min-width:260px;
+  background:repeating-linear-gradient(-45deg,#f5c518 0 16px,#111 16px 32px);box-shadow:0 10px 30px -14px rgba(0,0,0,.9)}
+.blister-strip i{display:none}
+.blister-strip::before{content:"POLICE LINE · DO NOT CROSS";font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.2em;color:#f5c518;background:#111;padding:3px 10px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:var(--glass);cursor:pointer;font-size:12.5px;display:inline-flex;gap:6px;align-items:center;transition:all .2s cubic-bezier(.3,1.4,.5,1)}
 .chip:hover{border-color:rgba(255,255,255,.25);background:var(--glass-2)}
@@ -210,3 +213,23 @@ input[type=range]:active::-webkit-slider-thumb{transform:scaleY(1.12)}
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent),inset 0 1px 0 rgba(255,255,255,.12)}
 .itile svg{width:16px;height:16px;fill:currentColor}
 .itile.lg{width:46px;height:46px;border-radius:14px}.itile.lg svg{width:21px;height:21px}
+
+/* ---------- harm: black + red crime-scene theme for every page (home, dashboard and panel add more on top) ---------- */
+html:root{--accent:#e0243f;--accent-hi:#ff4d66;--accent-lo:#9e1028;--on-accent:#fff;--rx:#e0243f;--ink:#000;--ink-2:#0b0b0b;--ink-3:#141414;
+  --line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.12);--glass:#070707;--glass-2:#0e0e0e;--text:#ededed;--muted:#8a8a8a;--dim:#5c5c5c;--mint:#ffffff;--cream:#efe3c6}
+html{background:#000}
+body{background:transparent}
+.fxlayer .blobs,.fxlayer .dotgrid{display:none}
+.fxlayer .pillfx{opacity:.45}
+.logo i{border-radius:2px!important;background:repeating-linear-gradient(-45deg,#e0243f 0 4px,#111 4px 8px)!important;rotate:-12deg;box-shadow:0 0 10px rgba(224,36,63,.5)!important}
+.btn.primary{background:#fff;color:#000;border-color:#fff;box-shadow:0 0 24px rgba(255,255,255,.12)}
+.btn.primary:hover{background:#fff;box-shadow:0 0 40px rgba(255,255,255,.25)}
+.btn.primary::after{display:none}
+input:focus,select:focus,textarea:focus{border-color:rgba(224,36,63,.7);box-shadow:0 0 0 4px rgba(224,36,63,.12)}
+.top{background:rgba(0,0,0,.6)!important;border-color:rgba(255,255,255,.07)!important}
+.panel{background:#070707!important;border:1px solid #161616!important}
+::selection{background:#e0243f;color:#fff}
+/* logo mark: a red crosshair on every page */
+html .logo i{width:20px!important;height:20px!important;border-radius:50%!important;background:none!important;rotate:0deg!important;border:2px solid #e0243f;box-shadow:0 0 12px rgba(224,36,63,.55)!important;position:relative;display:inline-block;flex:none}
+html .logo i::before{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:linear-gradient(#e0243f 0 30%,transparent 30% 70%,#e0243f 70%)}
+html .logo i::after{content:"";position:absolute;top:50%;left:-5px;right:-5px;height:2px;margin-top:-1px;background:linear-gradient(90deg,#e0243f 0 30%,transparent 30% 70%,#e0243f 70%)}

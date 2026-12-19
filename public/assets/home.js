@@ -67,6 +67,17 @@
     else { raf = requestAnimationFrame(loop); document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(loop); }); }
   })();
 
+
+  // crosshair cursor over the hero; it tightens over anything clickable
+  if (!coarse) {
+    const xh = document.createElement("div"); xh.className = "xhair"; xh.setAttribute("aria-hidden", "true"); xh.innerHTML = "<i></i><i></i><i></i><i></i><b></b>"; document.body.appendChild(xh);
+    const hero = $(".hero");
+    if (hero) {
+      hero.addEventListener("pointermove", (e) => { xh.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; xh.classList.add("on"); xh.classList.toggle("lock", !!e.target.closest("a,button,input")); });
+      hero.addEventListener("pointerleave", () => xh.classList.remove("on"));
+    }
+  }
+
   if (reduce || !("IntersectionObserver" in window)) return;
 
   // headings rise in word by word as they scroll into view
@@ -109,7 +120,7 @@
   $$(".spark .line, .spark .area, .rbar i, .top i").forEach((el) => { el.style.animationPlayState = "paused"; sio.observe(el); });
 
   // hero: a spotlight follows the cursor across the display case, and the bottle tilts toward it
-  const cab = $(".cabinet"), bottle = $(".bottle");
+  const cab = $(".cabinet"), bottle = $(".photo") || $(".bottle");
   if (cab && !coarse) {
     cab.addEventListener("pointermove", (e) => {
       const r = cab.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -118,4 +129,82 @@
     });
     cab.addEventListener("pointerleave", () => { if (bottle) { bottle.style.setProperty("--ry", "0deg"); bottle.style.setProperty("--rx2", "0deg"); } });
   }
+})();
+
+// ===================== crime scene, round 2 =====================
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const cssUrl = (u) => `url("${String(u).replace(/["\\\n]/g, "")}")`;
+
+  // 16: chalk-outline loader, once per visit
+  const load = $("#chalkload");
+  if (load) {
+    let seen = false; try { seen = sessionStorage.getItem("harm-chalk") === "1"; sessionStorage.setItem("harm-chalk", "1"); } catch {}
+    if (seen || reduce) load.classList.add("skip"); else setTimeout(() => { load.classList.add("gone"); setTimeout(() => load.remove(), 700); }, 1800);
+  }
+
+  // 4: type text out like a typewriter
+  const typeOut = (el, speed = 28) => new Promise((res) => {
+    const full = el.textContent; if (reduce || !full) return res();
+    el.textContent = ""; el.classList.add("type-on"); let i = 0;
+    const step = () => { el.textContent = full.slice(0, ++i); if (i < full.length) setTimeout(step, speed + Math.random() * 30); else { el.classList.remove("type-on"); res(); } };
+    step();
+  });
+  const scene = $(".scene");
+  if (scene) {
+    const startTyping = async () => { for (const b of $$(".type-lines b", scene)) await typeOut(b, 22); const n = $(".note .type", scene); if (n) await typeOut(n, 34); };
+    setTimeout(startTyping, load && !load.classList.contains("skip") ? 1900 : 500);
+  }
+
+  // 5: flashlight. the cursor lights up the board (position comes from the hero script's --sx/--sy)
+  if (scene && !coarse && !reduce) {
+    scene.addEventListener("pointerenter", () => scene.classList.add("lit"));
+    scene.addEventListener("pointerleave", () => scene.classList.remove("lit"));
+  }
+
+  // 6: camera flash, and the polaroid develops
+  const photo = $(".scene .photo");
+  const flash = () => { const f = $(".scene .flash"); if (!f) return; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); if (photo) { photo.classList.add("dev"); requestAnimationFrame(() => requestAnimationFrame(() => photo.classList.remove("dev"))); } };
+
+  // 9: drag the evidence around the board
+  $$(".scene .drag").forEach((el) => {
+    let sx, sy, ox = 0, oy = 0, on = false;
+    el.addEventListener("pointerdown", (e) => { on = true; el.setPointerCapture(e.pointerId); el.classList.add("grab"); sx = e.clientX - ox; sy = e.clientY - oy; });
+    el.addEventListener("pointermove", (e) => { if (!on) return; ox = e.clientX - sx; oy = e.clientY - sy; el.style.translate = `${ox}px ${oy}px`; });
+    const up = () => { on = false; el.classList.remove("grab"); };
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+  });
+
+  // 3: case number counts up live
+  const nextRx = $("#nextRx");
+  const poll = () => api("/api/site").then((s) => { const v = String(s.members + 1).padStart(4, "0"); if (nextRx && nextRx.textContent !== v) { nextRx.textContent = v; nextRx.classList.remove("tick"); void nextRx.offsetWidth; nextRx.classList.add("tick"); } }).catch(() => {});
+  setInterval(() => { if (!document.hidden) poll(); }, 30000);
+
+  // 2, 10, 11: real suspects in the polaroid, wanted posters and the lineup
+  fetch("/api/leaderboard").then((r) => (r.ok ? r.json() : [])).then((top) => {
+    if (!Array.isArray(top) || !top.length) return;
+    const initials = (u) => esc((u.displayName || u.username).slice(0, 2));
+    const posters = $("#posters");
+    if (posters) posters.innerHTML = top.slice(0, 3).map((u) => `<a class="poster" href="/${esc(u.username)}"><b>WANTED</b><span class="dead">dead or alive</span>
+      <span class="pimg" style="${u.avatar ? `background-image:${esc(cssUrl(u.avatar))}` : ""}">${u.avatar ? "" : initials(u)}</span>
+      <span class="pname">${esc(u.displayName || u.username)}</span><span class="reward">reward · ${Number(u.views).toLocaleString()} visits</span></a>`).join("");
+    const lineup = $("#lineup");
+    const crew = top.slice(0, 7);
+    if (lineup) lineup.innerHTML = crew.map((u, i) => `<a class="suspect" href="/${esc(u.username)}" style="--h:${[0, 18, 8, 26, 4, 14, 22][i]}px"><span class="num">${i + 1}</span>
+      <span class="sav" style="${u.avatar ? `background-image:${esc(cssUrl(u.avatar))}` : ""}">${u.avatar ? "" : initials(u)}</span><span class="body"></span><span class="plate">${esc(u.username)} · #${u.memberNo}</span></a>`).join("");
+    // polaroid cycles through the suspects, with a camera flash each time
+    const av = $("#shotAv"), nm = $("#shotName"), cap = $("#shotCap");
+    let k = 0;
+    const show = () => { const u = top[k % Math.min(top.length, 6)]; k++;
+      if (av) { av.style.backgroundImage = u.avatar ? cssUrl(u.avatar) : ""; av.textContent = ""; }
+      if (nm) nm.textContent = u.displayName || u.username; if (cap) cap.textContent = `suspect #${u.memberNo} · /${u.username}`; flash(); };
+    show();
+    if (!reduce) setInterval(() => { if (!document.hidden) show(); }, 9000);
+  }).catch(() => {});
+
+  // 12: interrogation answers type out like a transcript
+  $$(".qa details").forEach((d) => d.addEventListener("toggle", () => { const p = $("p", d); if (d.open && p && !p.dataset.typed) { p.dataset.typed = 1; typeOut(p, 12); } }));
 })();

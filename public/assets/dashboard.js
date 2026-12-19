@@ -320,7 +320,7 @@
         F.color("colors.selection", "Highlight colour", { ph: "accent", hint: "when visitors select text" }),
       ], { adv: true }),
       P("Layout", "", [
-        F.chips("layout.arrangement", "Arrangement", pvOpts([["centered", "Stacked"], ["classic", "Side by side"], ["minimal", "Compact"], ["bento", "Bento grid"], ["rx", "Prescription"], ["terminal", "Terminal"]], PV.arr), { pv: true, rerender: true }),
+        F.chips("layout.arrangement", "Arrangement", pvOpts([["centered", "Stacked"], ["classic", "Side by side"], ["minimal", "Compact"], ["bento", "Bento grid"], ["rx", "Case file"], ["terminal", "Terminal"]], PV.arr), { pv: true, rerender: true }),
         ...(draft.layout.arrangement === "terminal" ? [F.chips("terminal.theme", "Terminal colour", [["green", "Green"], ["amber", "Amber"], ["accent", "My accent"], ["white", "White"]]),
           F.text("terminal.prompt", "Prompt", { ph: me.username + "@" + me.site + ":~$", max: 30 }), F.text("terminal.autorun", "Runs first", { ph: "neofetch", max: 60, hint: "a command typed by itself when the page opens" }),
           F.text("terminal.motd", "Welcome line", { ph: "welcome to " + me.site, max: 200, wide: true }), F.toggle("terminal.typing", "Typing animation"), F.toggle("terminal.sounds", "Keyboard sounds"),
@@ -403,7 +403,7 @@
     effects: { title: "Effects", icon: "bolt", lead: "The opening screen, atmosphere and motion.", panels: () => [
       P("Click to enter screen", "Visitors click through it before your page appears, which also lets your music play straight away.", [
         F.toggle("enter.show", "Show click to enter screen", { wide: true }),
-        F.chips("enter.type", "Style", [["fade", "Fade"], ["curtain", "Curtain"], ["aperture", "Aperture"], ["slice", "Slice"], ["shutter", "Shutter"], ["glitch", "Glitch"], ["boot", "Boot up"], ["zoom", "Zoom"], ["bottle", "Pill bottle"], ["hack", "Hacking"]], { rerender: true }),
+        F.chips("enter.type", "Style", [["fade", "Fade"], ["curtain", "Curtain"], ["aperture", "Aperture"], ["slice", "Slice"], ["shutter", "Shutter"], ["glitch", "Glitch"], ["boot", "Boot up"], ["zoom", "Zoom"], ["bottle", "Police tape"], ["hack", "Hacking"]], { rerender: true }),
         ...(draft.enter.type === "hack" ? [F.chips("enter.hackPreset", "Hack script", [["dose", "Dose"], ["breach", "Breach"], ["mainframe", "Mainframe"], ["custom", "Write my own"]], { rerender: true }),
           ...(draft.enter.hackPreset === "custom" ? [F.area("enter.hackLines", "Your lines", { rows: 5, max: 800, ph: "one line each\nbypassing firewall\nACCESS GRANTED" })] : [])] : []),
         F.text("enter.big", "Big word", { ph: "e.g. die", max: 30, hint: "optional · huge, above the text" }), F.text("enter.text", "Text", { ph: "click to enter", max: 40 }), F.text("enter.sub", "Small text", { ph: "turn your sound on", max: 80, hint: "optional" }),
@@ -433,7 +433,7 @@
         F.range("fx.intensity", "Effect strength", 0, 200, "%", { hint: "0 turns trails and atmosphere off" }),
         F.chips("fx.layer", "Effects sit", [["behind", "Behind the card"], ["front", "In front of the card"]]),
         F.toggle("fx.calmToggle", "Let visitors switch effects off", { hint: "a small \"effects on\" button in the corner" }),
-        F.chips("fx.soundTheme", "Sound theme", [["none", "Silent"], ["soft", "Soft"], ["arcade", "Arcade"], ["glass", "Glass"], ["pill", "Pill bottle"]], { hint: "hover, click, enter and leave sounds together" }),
+        F.chips("fx.soundTheme", "Sound theme", [["none", "Silent"], ["soft", "Soft"], ["arcade", "Arcade"], ["glass", "Glass"], ["pill", "Evidence bag"]], { hint: "hover, click, enter and leave sounds together" }),
         F.toggle("fx.visualizer", "Music visualiser", { hint: "big faint bars behind your card that move with the song" }),
         F.toggle("fx.streams", "Data streams", { hint: "scrolling hacker code down the sides" }),
         F.chips("scrollFx", "Sections appear", [["none", "Instantly"], ["fade", "Fade in"], ["slide", "Slide up"], ["zoom", "Zoom in"], ["tilt", "Tilt in"]]),
@@ -474,7 +474,7 @@
           F.chips("cursor.trailFade", "Ends by", [["fade", "Fading"], ["shrink", "Shrinking"]]), F.toggle("cursor.trailMusic", "Only while music plays")] : []),
       ]),
       P("Clicks", "", [
-        F.chips("cursor.click", "Effect", [["none", "Nothing"], ["burst", "Pop"], ["ripple", "Ring"], ["hearts", "Hearts"], ["confetti", "Confetti"], ["stars", "Stars"], ["pillpop", "Pill pop"], ["shockwave", "Shockwave"], ["textpop", "Text pop"], ["splat", "Ink splat"], ["firework", "Firework"], ["snowball", "Snowball"], ["pixelburst", "Pixel burst"]], { rerender: true }),
+        F.chips("cursor.click", "Effect", [["none", "Nothing"], ["burst", "Pop"], ["ripple", "Ring"], ["hearts", "Hearts"], ["confetti", "Confetti"], ["stars", "Stars"], ["pillpop", "Shell drop"], ["shockwave", "Shockwave"], ["textpop", "Text pop"], ["splat", "Ink splat"], ["firework", "Firework"], ["snowball", "Snowball"], ["pixelburst", "Pixel burst"]], { rerender: true }),
         ...(draft.cursor.click === "textpop" ? [F.text("cursor.clickText", "Text", { max: 16, ph: "+1" })] : []),
         F.chips("cursor.sound", "Sound", [["none", "Silent"], ["click", "Tick"], ["bubble", "Blip"], ["chime", "Bell"], ["pop", "Pop"], ["keyboard", "Keyboard"], ["coin", "Coin"], ["bubblewrap", "Bubble wrap"], ["shutter", "Camera"], ["rattle", "Pill bottle"], ["custom", "Upload my own"]], { rerender: true }),
         ...(draft.cursor.sound === "custom" ? [F.upload("cursor.soundFile", "sound", "Your click sound", { accept: "audio/*" })] : []),
@@ -507,7 +507,7 @@
       P("Extra screens", "Used when any section is on screen 2 or later.", [
         F.chips("scroll.transition", "Transition", [["snap", "Smooth snap"], ["free", "Free scroll"]]),
         F.toggle("scroll.hint", "Scroll hint", { hint: "a small arrow nudging people down" }), F.toggle("scroll.dots", "Screen dots", { hint: "a dot for each screen at the side" }),
-        F.chips("scroll.dotStyle", "Dot style", [["pill", "Glowing pill"], ["dots", "Dots"], ["lines", "Lines"], ["numbers", "Numbers"], ["bar", "Icon bar at the bottom"], ["book", "Book index (表紙 一 二 三)"]]),
+        F.chips("scroll.dotStyle", "Dot style", [["pill", "Glow bar"], ["dots", "Dots"], ["lines", "Lines"], ["numbers", "Numbers"], ["bar", "Icon bar at the bottom"], ["book", "Book index (表紙 一 二 三)"]]),
         F.toggle("scroll.turnButton", "\"Turn the page\" button", { hint: "a button at the bottom that goes to the next screen" }), F.text("scroll.turnText", "Button text", { ph: "めくる — turn the page", max: 40 }), F.chips("scroll.dotSide", "Side", [["right", "Right"], ["left", "Left"]]),
       ]),
       P("Chapters", "Manga-style screens: each chapter gets a full screen with a title and a big picture, after your other screens.", premium ? [
@@ -579,7 +579,7 @@
         F.toggle("live.progressRing", "Song progress ring on my picture"), F.toggle("live.artSpin", "Album art spins like a record"),
         F.toggle("live.songAnim", "Card flips when the song changes"), F.toggle("live.pausedCard", "Show \"paused\" instead of hiding", { hint: "for 15 minutes after you stop" }),
         F.toggle("live.recentWhenIdle", "Show my last song when I'm not listening"), F.toggle("live.upNext", "\"Up next\" guess", { hint: "your usual next song, from your history" }),
-        F.toggle("live.friends", "Show other dose users on the same song"),
+        F.toggle("live.friends", "Show other users on the same song"),
       ]),
       P("Games & apps", "", [
         F.toggle("live.gameArt", "Fill in missing game pictures"), F.toggle("live.gameRank", "Show my rank in the game card", { hint: "from your Valorant, Apex or game rank widget" }),
@@ -631,7 +631,7 @@
     ] },
   };
   const SIMPLE = {
-    home: { title: "Home", icon: "eye" }, formulas: { title: "Formulas", icon: "flame" }, badges: { title: "Badges", icon: "gem" }, stats: { title: "Stats", icon: "trophy" }, account: { title: "Account", icon: "shield" },
+    home: { title: "Home", icon: "eye" }, formulas: { title: "Disguises", icon: "flame" }, badges: { title: "Badges", icon: "gem" }, stats: { title: "Stats", icon: "trophy" }, account: { title: "Account", icon: "shield" },
   };
   // grouped by what you are doing: what is on the page, how it looks, how it is laid out, then you and your settings
   const NAV = [["", ["home"]], ["Content", ["profile", "links", "widgets", "music", "live"]], ["Look", ["formulas", "style", "text", "buttons", "media", "effects", "cursor"]], ["Layout", ["sections", "pages"]], ["You", ["badges", "stats"]], ["Settings", ["sharing", "account"]]];
@@ -645,7 +645,7 @@
       const open = !navShut.includes(g) || ids.includes(view);
       return `<div class="sgrp${open ? "" : " shut"}"><button class="grp" data-g="${g}" aria-expanded="${open}">${g}<i aria-hidden="true"></i></button><div class="sitems">${ids.map(item).join("")}</div></div>`;
     }).join("") + (isStaff ? `<div class="sgrp"><div class="grp">Site</div><div class="sitems"><button onclick="location.href='/admin'">${svgIcon("crown")}<span>Owner panel</span></button></div></div>` : "") + `</nav>` +
-      (premium ? "" : `<div class="upsell"><span class="capsule" style="--w:34px"></span><b>Extra strength</b><small>Manga chapters, video backgrounds, your own CSS, more songs and links.</small></div>`) +
+      (premium ? "" : `<div class="upsell"><span class="capsule" style="--w:34px"></span><b>Go felony</b><small>Manga chapters, video backgrounds, your own CSS, more songs and links.</small></div>`) +
       `<div class="me"><span class="av">${draft.avatar.src ? `<img src="${esc(draft.avatar.src)}" alt="">` : esc(me.username.slice(0, 2))}</span><span style="min-width:0;flex:1"><b>${esc(me.username)}</b><span class="muted">#${me.memberNo}${premium ? " · premium" : " · free"}</span></span></div>`;
     $$("[data-s]", side).forEach((b) => (b.onclick = () => show(b.dataset.s)));
     // fold a group away; remembered on this device
@@ -1089,23 +1089,23 @@
     home: () => `${me.announcement ? `<div class="banner-note">${svgIcon("bolt")}<span>${esc(me.announcement)}</span></div>` : ""}<div class="stack">
       <div class="welcome">
         <span class="wav">${draft.avatar.src ? `<img src="${esc(draft.avatar.src)}" alt="">` : esc((draft.displayName || me.username).slice(0, 2))}</span>
-        <div class="wtxt"><span class="tag-mono">${greet()} · patient #${me.memberNo}</span><h1>${esc(draft.displayName || me.username)}</h1>
+        <div class="wtxt"><span class="tag-mono">${greet()} · case #${me.memberNo}</span><h1>${esc(draft.displayName || me.username)}</h1>
           <div class="wbadges">${me.badges.slice(0, 6).map((b) => `<span class="itile" style="--c:${esc(b.color)};width:26px;height:26px;border-radius:8px" title="${esc(b.name)}">${svgIcon(b.icon)}</span>`).join("")}</div></div>
         <div class="wspark"><span class="tag-mono">visits · 7 days</span><b id="wk">–</b><svg id="spark" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true"></svg></div>
       </div>
       <div class="urlbox"><a href="/${esc(me.username)}" target="_blank" rel="noopener">${esc(url())}</a><button class="btn small" id="copyUrl">Copy link</button></div>
-      <div class="kpis"><div class="kpi"><small>visits, all time</small><b>${me.views.toLocaleString()}</b></div><div class="kpi"><small>patient no.</small><b>#${me.memberNo}</b></div>
-        <div class="kpi"><small>links on page</small><b>${draft.socials.length + draft.linkButtons.length}</b></div><div class="kpi"><small>strength</small><b style="color:${premium ? "var(--accent)" : "inherit"}">${premium ? "Extra" : "Regular"}</b>${me.premiumUntil ? `<small>until ${new Date(me.premiumUntil).toLocaleDateString("en-GB")}</small>` : ""}</div></div>
+      <div class="kpis"><div class="kpi"><small>visits, all time</small><b>${me.views.toLocaleString()}</b></div><div class="kpi"><small>case no.</small><b>#${me.memberNo}</b></div>
+        <div class="kpi"><small>links on page</small><b>${draft.socials.length + draft.linkButtons.length}</b></div><div class="kpi"><small>charge</small><b style="color:${premium ? "var(--accent)" : "inherit"}">${premium ? "Felony" : "Misdemeanor"}</b>${me.premiumUntil ? `<small>until ${new Date(me.premiumUntil).toLocaleDateString("en-GB")}</small>` : ""}</div></div>
       <div class="twocol">
-        <div class="panel"><h3>Prescription card</h3><p class="pdesc">Printed with your patient number, which never changes.</p>
-          <div class="label-rx rxcard"><header><span><span class="rx">Rx</span> ${esc(me.site)}</span><span style="font-size:11px">No. ${String(me.memberNo).padStart(4, "0")}</span></header>
-            <div class="ln"><span>patient</span><b>${esc(draft.displayName || me.username)}</b></div><div class="ln"><span>address</span><b>${esc(location.host)}/${esc(me.username)}</b></div>
-            <div class="ln"><span>filled</span><b>${new Date(me.joined).toLocaleDateString("en-GB")}</b></div><div class="ln"><span>strength</span><b>${premium ? "extra" : "regular"}</b></div>
-            <small>Take one daily. Refills: unlimited.</small></div><br><button class="btn small" id="dlCard">Download card</button></div>
+        <div class="panel"><h3>Case file</h3><p class="pdesc">Printed with your case number, which never changes.</p>
+          <div class="label-rx rxcard"><header><span><span class="rx">Case</span> ${esc(me.site)}</span><span style="font-size:11px">No. ${String(me.memberNo).padStart(4, "0")}</span></header>
+            <div class="ln"><span>suspect</span><b>${esc(draft.displayName || me.username)}</b></div><div class="ln"><span>address</span><b>${esc(location.host)}/${esc(me.username)}</b></div>
+            <div class="ln"><span>opened</span><b>${new Date(me.joined).toLocaleDateString("en-GB")}</b></div><div class="ln"><span>charge</span><b>${premium ? "felony" : "misdemeanor"}</b></div>
+            <small>Anything you post can be used as evidence.</small></div><br><button class="btn small" id="dlCard">Download card</button></div>
         <div class="panel"><h3>QR code</h3><p class="pdesc">Point a phone camera at it to open your page.</p><div style="display:flex;gap:14px;align-items:center"><div id="qr"></div><button class="btn small" id="dlQr">Download PNG</button></div></div>
       </div>
       <div class="panel"><h3>First steps</h3><ol style="padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--muted)">
-        <li>Try a ready-made look in <a href="#formulas" data-go="formulas">Formulas</a>.</li>
+        <li>Try a ready-made look in <a href="#formulas" data-go="formulas">Disguises</a>.</li>
         <li>Add a picture in <a href="#media" data-go="media">Media</a> and a bio in <a href="#profile" data-go="profile">Profile</a>.</li>
         <li>Put your accounts in <a href="#links" data-go="links">Links</a>.</li>
         <li>Press <kbd>Ctrl K</kbd> any time to search every setting.</li></ol></div></div>`,
@@ -1155,7 +1155,7 @@
     ["Blossom", "Pink petals, rounded type and a heartbeat frame.", ["#ff9ec7", "#160a12"], { colors: { accent: "#ff9ec7", theme: "pick" }, background: { type: "animated", animated: "gradient", color: "#160a12" }, overlay: "blossom", texture: "none", name: { effect: "float", gradient: true, from: "#ffffff", to: "#ff9ec7" }, cursor: { effect: "bubbles" }, card: { style: "glass", glow: true }, fonts: { body: "Outfit", name: "Pacifico" }, avatar: { decoration: "pulse" }, enter: { show: true, type: "zoom" } }],
     ["Storm", "Rain, flashes of lightning and a neon sign of a name.", ["#4dd2ff", "#05080d"], { colors: { accent: "#4dd2ff", theme: "pick" }, background: { type: "animated", animated: "mesh", color: "#05080d" }, overlay: "rain", texture: "grain", name: { effect: "neon", gradient: false }, cursor: { effect: "ribbon" }, card: { style: "glass", glow: true }, fonts: { body: "Inter", name: "Bebas Neue" }, enter: { show: true, type: "shutter" } }],
   ];
-  SIMPLE_VIEWS.formulas = () => `<h1>Formulas</h1><p class="lead">Ready-made mixes of colour, type and effects. Pick one, then tweak anything you like. Your words, links and pictures stay as they are.</p>
+  SIMPLE_VIEWS.formulas = () => `<h1>Disguises</h1><p class="lead">Ready-made mixes of colour, type and effects. Pick one, then tweak anything you like. Your words, links and pictures stay as they are.</p>
     <div class="formulas">${FORMULAS.map(([n, d, [c, bg]], i) => `<button class="formula" data-fi="${i}" style="--c:${c};--bg:${bg}"><span class="fprev"><span class="capsule" style="--w:46px;--a:${c}"></span><span class="fname">${n}</span></span><b>${n}</b><small>${d}</small></button>`).join("")}</div>`;
   const deepAssign = (a, b) => { for (const k of Object.keys(b)) { if (b[k] && typeof b[k] === "object" && !Array.isArray(b[k])) { a[k] = a[k] || {}; deepAssign(a[k], b[k]); } else a[k] = b[k]; } };
   /* badge row editor */
@@ -1207,10 +1207,10 @@
         x.fillStyle = "#1d1418"; x.font = "800 46px 'Bricolage Grotesque', sans-serif"; x.fillText(me.site, 140, 98);
         x.textAlign = "right"; x.font = "600 26px 'Geist Mono', monospace"; x.fillText("No. " + String(me.memberNo).padStart(4, "0"), 904, 96); x.textAlign = "left";
         x.fillRect(56, 128, 848, 5);
-        const rows = [["patient", draft.displayName || me.username], ["address", `${location.host}/${me.username}`], ["filled", new Date(me.joined).toLocaleDateString("en-GB")], ["strength", premium ? "extra" : "regular"]];
+        const rows = [["suspect", draft.displayName || me.username], ["address", `${location.host}/${me.username}`], ["opened", new Date(me.joined).toLocaleDateString("en-GB")], ["charge", premium ? "felony" : "misdemeanor"]];
         rows.forEach(([k, v], i) => { const y = 210 + i * 78; x.font = "26px 'Geist Mono', monospace"; x.fillStyle = "#6b5e66"; x.fillText(k, 56, y); x.textAlign = "right"; x.font = "600 30px 'Geist Mono', monospace"; x.fillStyle = "#1d1418"; x.fillText(v, 904, y); x.textAlign = "left";
           x.setLineDash([8, 8]); x.strokeStyle = "rgba(29,20,24,.3)"; x.lineWidth = 2; x.beginPath(); x.moveTo(56, y + 26); x.lineTo(904, y + 26); x.stroke(); x.setLineDash([]); });
-        x.font = "22px 'Geist Mono', monospace"; x.fillStyle = "#6b5e66"; x.fillText("Take one daily. Refills: unlimited.", 56, 560);
+        x.font = "22px 'Geist Mono', monospace"; x.fillStyle = "#6b5e66"; x.fillText("Anything you post can be used as evidence.", 56, 560);
         dl(cv.toDataURL("image/png"), `${me.username}-card.png`);
       };
     },
@@ -1316,7 +1316,7 @@
     const head = `<h3>Who viewed me <span class="pill">${v.week} this week</span></h3><p class="pdesc">Signed-in ${me.site} members who opened your page. People can choose to visit anonymously.</p>`;
     if (v.locked) {
       box.innerHTML = `${head}<div class="vlock">${Array.from({ length: Math.min(6, Math.max(3, v.total)) }, (_, i) => `<div class="vrow"><span class="vav"></span><span><b style="width:${60 + (i * 37) % 70}px"></b><small></small></span></div>`).join("")}
-        <div class="vlockmsg"><b>${v.total ? `${v.total} member${v.total === 1 ? "" : "s"} visited your page` : "Nobody signed in has visited yet"}</b><span>See who with Premium · Extra strength</span></div></div>`;
+        <div class="vlockmsg"><b>${v.total ? `${v.total} member${v.total === 1 ? "" : "s"} visited your page` : "Nobody signed in has visited yet"}</b><span>See who with Premium</span></div></div>`;
       return;
     }
     box.innerHTML = head + (v.viewers.length ? `<div class="vlist">${v.viewers.map((x) => `<a class="vrow" href="/${esc(x.username)}" target="_blank" rel="noopener"><span class="vav" style="${x.avatar ? `background-image:url('${esc(x.avatar)}')` : ""}">${x.avatar ? "" : esc((x.displayName || x.username).slice(0, 2))}</span>

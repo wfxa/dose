@@ -207,7 +207,7 @@
     const nameCls = ["name", `ne-${p.name.effect}`, p.name.uppercase && "upper", (p.name.gradient || p.name.preset !== "none") && !["chrome", "fire", "ice", "rainbow", "toxic", "stroke", "outline-glow"].includes(p.name.effect) && "grad", (p.name.preset !== "none" || (p.name.gradient && p.name.gradientMove)) && "gmove", p.name.shimmer && "gshim", p.name.shimmer && `gsh-${p.name.shimmerStyle || "sweep"}`, p.colors.nameGlow && p.name.effect !== "neon" && "nglow"].filter(Boolean).join(" ");
     return `
       ${p.banner ? `<div class="banner" style="background-image:url('${esc(p.banner)}')"></div>` : ""}
-      ${p.layout.arrangement === "rx" ? `<div class="rxtop"><b><i>Rx</i> ${esc(window.__SITE)}</b><span>No. ${String(d.memberNo).padStart(4, "0")}</span></div>` : ""}
+      ${p.layout.arrangement === "rx" ? `<div class="rxtop"><b><i>Case</i> ${esc(window.__SITE)}</b><span>No. ${String(d.memberNo).padStart(4, "0")}</span></div>` : ""}
       ${bpos === "corner" ? badgesHtml(p, d, "bpos-corner") : ""}
       <div class="head ${p.banner ? "has-banner" : ""}">
         ${p.avatar.hidden ? "" : `<div class="avatar dec-${p.avatar.decoration}${p.avatar.shine ? " ashine" : ""}">
@@ -417,7 +417,7 @@
       .filter((b) => !b.hide).sort((a, b) => pos(a) - pos(b));
   }
   function firstScreen(p, d, secs) {
-    const rxfoot = p.layout.arrangement === "rx" ? `<div class="rxfoot"><div class="rxrows"><span>filled</span><b>${new Date(d.joined).toLocaleDateString("en-GB")}</b><span>refills</span><b>unlimited</b></div><p>Take one daily. Share freely. Keep out of reach of boredom.</p><div class="barcode" aria-hidden="true"></div></div>` : "";
+    const rxfoot = p.layout.arrangement === "rx" ? `<div class="rxfoot"><div class="rxrows"><span>opened</span><b>${new Date(d.joined).toLocaleDateString("en-GB")}</b><span>status</span><b>open</b></div><p>Anything posted here can be used as evidence.</p><div class="barcode" aria-hidden="true"></div></div>` : "";
     const tail = `${rxfoot}${playerHtml(p)}${votesHtml(p)}<p class="foot"><a href="/">${esc(window.__SITE)}</a> · #${d.memberNo}${d.demo ? "" : ` · <button class="rep" type="button">report</button>`}</p>`;
     if (p.card.oneCard) return `<div class="card ${p.motion.glint ? "glint" : ""}">${spot(p)}${headHtml(p, d)}${secs.map((s) => sectionHtml(s, p, d)).join("")}${tail}</div>`;
     return `<div class="card ${p.motion.glint ? "glint" : ""}">${spot(p)}${headHtml(p, d)}${tail}</div>` + secs.map((s) => `<div class="card">${spot(p)}${sectionHtml(s, p, d)}</div>`).join("");
@@ -1462,13 +1462,13 @@
     const meName = p.displayName || d.username, meAv = p.avatar && p.avatar.src;
     const me = en.showMe ? `<span class="eme"><span class="eav">${meAv ? `<img src="${esc(meAv)}" alt="">` : esc(meName.slice(0, 2))}</span><b class="enm">${esc(meName)}</b></span>` : "";
     const sub = en.sub ? `<small class="esub">${esc(en.sub)}</small>` : "";
-    el.innerHTML = en.type === "hack" ? `<div class="hk"><div class="hkbar"><span>root@${esc(window.__SITE)}:~</span><i></i><i></i><i></i></div><pre class="hklog"></pre><div class="hkprog"><i></i><span>0%</span></div><div class="hkgo" hidden>${esc(en.text)}</div>${warn ? `<div class="hkwarn">${warn}</div>` : ""}</div>` : en.type === "boot" ? `<pre></pre>` : en.type === "bottle" ? `<div class="bottle"><div class="cap"><i></i></div><div class="neck"></div><div class="jar"><div class="blabel"><b><i>Rx</i> ${esc(d.displayName || p.displayName || d.username)}</b><span>${esc(en.text)}</span><small>No. ${String(d.memberNo).padStart(4, "0")} · take one</small></div></div>${Array.from({ length: 10 }, (_, i) => `<em class="pl" style="--dx:${Math.round((Math.random() - 0.5) * 70)}vw;--dy:${Math.round(-20 - Math.random() * 60)}vh;--r:${Math.round(Math.random() * 720 - 360)}deg;--d:${(i * 0.03).toFixed(2)}s;--c:${["var(--accent)", "#fff", "#ffd27a", "#9ad8ff"][i % 4]}"></em>`).join("")}</div>${warn ? `<span class="label" style="position:absolute;bottom:8vh">${warn}</span>` : ""}` : Array.from({ length: panes }, (_, i) => `<span class="pane" style="${en.type === "shutter" ? `top:${i * 12.5}%;transition-delay:${i * 0.04}s` : ""}"></span>`).join("") + `<span class="label">${me}${en.big ? `<b class="ebig">${esc(en.big)}</b>` : ""}<span class="etx">${esc(en.text)}</span>${sub}${warn}</span>`;
+    el.innerHTML = en.type === "hack" ? `<div class="hk"><div class="hkbar"><span>root@${esc(window.__SITE)}:~</span><i></i><i></i><i></i></div><pre class="hklog"></pre><div class="hkprog"><i></i><span>0%</span></div><div class="hkgo" hidden>${esc(en.text)}</div>${warn ? `<div class="hkwarn">${warn}</div>` : ""}</div>` : en.type === "boot" ? `<pre></pre>` : en.type === "bottle" ? `<div class="ptape"><div class="pt pt1"><span>${"police line · do not cross · ".repeat(8)}</span></div><div class="pt pt2"><span>${"crime scene · do not cross · ".repeat(8)}</span></div><div class="etag"><span class="etop">evidence</span><b>${esc(d.displayName || p.displayName || d.username)}</b><span class="etx">${esc(en.text)}</span><small>case no. ${String(d.memberNo).padStart(4, "0")}</small></div></div>${warn ? `<span class="label" style="position:absolute;bottom:8vh">${warn}</span>` : ""}` : Array.from({ length: panes }, (_, i) => `<span class="pane" style="${en.type === "shutter" ? `top:${i * 12.5}%;transition-delay:${i * 0.04}s` : ""}"></span>`).join("") + `<span class="label">${me}${en.big ? `<b class="ebig">${esc(en.big)}</b>` : ""}<span class="etx">${esc(en.text)}</span>${sub}${warn}</span>`;
     document.body.appendChild(el);
     let ready = en.type !== "boot" && en.type !== "hack";
     if (en.type === "hack") {
       const who = p.displayName || d.username, no = String(d.memberNo).padStart(4, "0");
       const PRE = {
-        dose: [`connecting to ${window.__SITE}.network`, `locating patient #${no}`, "decrypting prescription", "bypassing the pharmacist", `loading ${d.badges.length} badge(s)`, "dispensing page", "ACCESS GRANTED"],
+        dose: [`connecting to ${window.__SITE}.network`, `pulling case file #${no}`, "decrypting the evidence", "bypassing the detectives", `loading ${d.badges.length} badge(s)`, "dispensing page", "ACCESS GRANTED"],
         breach: ["scanning ports 1-65535", "port 443 open", "injecting payload", "bypassing firewall", "escalating privileges", "dumping /etc/shadow… just kidding", "ACCESS GRANTED"],
         mainframe: ["initialising uplink", "routing through 7 proxies", "cracking 256-bit encryption", "hacking the mainframe", `downloading ${who}.exe`, "covering tracks", "ACCESS GRANTED"],
       };

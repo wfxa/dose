@@ -692,7 +692,7 @@ async function route(req, res) {
       // no key, or the key is refused (Pro only, bad, suspended, unreachable): read the public profile pages instead
       const viaPages = async (why0) => { try { const b = await lastfmPages(fm, L.period); if (b.note) { fmNote = b.note; delete b.note; } return b; } catch (e) { throw Object.assign(new Error("lastfm"), { fm: (e && e.fm) || why0 || "Couldn't reach Last.fm right now." }); } };
       try {
-        if (!key) { body = await viaPages(); if (!body.now && !(body.recent || []).length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "dose read your Last.fm page but found no tracks on it. Send a screenshot of this note to get it fixed." }); throw "done"; }
+        if (!key) { body = await viaPages(); if (!body.now && !(body.recent || []).length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "Read your Last.fm page but found no tracks on it. Send a screenshot of this note to get it fixed." }); throw "done"; }
         const api = (m, extra) => fetch(`https://ws.audioscrobbler.com/2.0/?method=${m}&user=${encodeURIComponent(fm)}&api_key=${key}&format=json${extra}`, { signal: AbortSignal.timeout(7000) }).then((r) => r.json());
         const [rt, ta] = await Promise.all([api("user.getrecenttracks", "&limit=31").catch(() => ({ error: -1 })), api("user.gettopartists", `&limit=10&period=${encodeURIComponent(L.period || "1month")}`).catch(() => ({ error: -1 }))]);
         // Last.fm answers errors with { error, message }: wrong name (6), bad key (10), private history (17), too many requests (29), Pro only (33).
@@ -704,7 +704,7 @@ async function route(req, res) {
         const nowT = tracks.find((t) => t["@attr"] && t["@attr"].nowplaying);
         const recentOk = !rt.error, topOk = !ta.error;
         const refused = (e) => [10, 26, 33, -1].includes(e.error);
-        if ((!recentOk && refused(rt)) || (!topOk && refused(ta))) { body = await viaPages(why(rt.error ? rt : ta)); if (!body.now && !(body.recent || []).length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "dose read your Last.fm page but found no tracks on it. Send a screenshot of this note to get it fixed." }); throw "done"; }
+        if ((!recentOk && refused(rt)) || (!topOk && refused(ta))) { body = await viaPages(why(rt.error ? rt : ta)); if (!body.now && !(body.recent || []).length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "Read your Last.fm page but found no tracks on it. Send a screenshot of this note to get it fixed." }); throw "done"; }
         if (!recentOk && !topOk) throw Object.assign(new Error("lastfm"), { fm: why(rt) });
         body = { source: "lastfm", user: fm, now: nowT ? pick(nowT) : null, recent: recentOk ? tracks.filter((t) => t !== nowT).slice(0, 30).map(pick) : null,
           top: topOk ? ((ta.topartists && ta.topartists.artist) || []).map((a) => ({ name: a.name, plays: Number(a.playcount) || 0, url: a.url || "" })) : null };
@@ -1591,7 +1591,7 @@ async function route(req, res) {
     const prof = Profile.DEFAULTS(); prof.displayName = "you"; prof.aboveName = "hi, it's"; prof.details.location = "anywhere";
     prof.socials = ["discord", "spotify", "instagram", "tiktok"].map((x, i) => ({ id: "d" + i, platform: x, url: "https://example.com" }));
     prof.linkButtons = [{ id: "b1", label: "my music", url: "https://example.com", icon: "" }];
-    prof.taglines = ["this could be your page", "one dose a day"]; prof.bioEffect = "typewriter";
+    prof.taglines = ["this could be your page", "handle with care"]; prof.bioEffect = "typewriter";
     const data = { username: "you", memberNo: (db.prepare("SELECT MAX(member_no) m FROM users").get().m || 0) + 1, premium: true, role: "user", joined: now(), badges: [], views: 0, profile: prof, demo: true };
     const html = template("profile.html").replace("{{TITLE}}", "demo").replaceAll("{{DESC}}", "").replaceAll("{{OG_TITLE}}", "").replace("{{OG_IMAGE}}", "")
       .replace("{{URL}}", "").replace("{{COLOR}}", "#ff2e4d").replace("{{ROBOTS}}", '<meta name="robots" content="noindex">').replace("{{ICON}}", "/assets/favicon.svg")

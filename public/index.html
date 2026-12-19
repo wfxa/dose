@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{SITE}} · everything you are, in one dose</title>
-<meta name="description" content="Fill one prescription and get a page for your links, music and Discord, styled your way. Free.">
+<title>{{SITE}} · everyone's a suspect</title>
+<meta name="description" content="One page for your links, music and Discord, styled your way. Leave your mark. Free.">
 <meta property="og:title" content="{{SITE}}">
-<meta property="og:description" content="Everything you are, in one dose. Links, music and live Discord on one page.">
+<meta property="og:description" content="Leave your mark. Links, music and live Discord on one page.">
 <meta name="theme-color" content="var(--accent)">
 <link rel="icon" href="/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <style>
-/* Layout: prescription hero → shake-the-bottle demo → facts label → shelf → dosage → pharmacist → footer. */
+/* Layout: case-file hero → recreate-the-scene demo → evidence → most wanted → charges → interrogation → footer. */
 .announce{background:var(--accent);color:var(--on-accent);text-align:center;font-size:12.5px;font-weight:600;padding:8px 16px}
 .wrap{width:min(1120px,100% - 32px);margin:0 auto}
 section{padding:40px 0 0}
@@ -39,7 +39,7 @@ h2{font-size:clamp(34px,5vw,56px)}
 .vitals b{display:block;font-family:var(--display);font-size:30px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .vitals span{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 
-/* the cabinet: bottle, syringe and loose pills */
+/* the display case (now an evidence scene, styled in home.css) */
 .cabinet{position:relative;min-height:540px;border-radius:32px;border:1px solid var(--line-2);overflow:hidden;
   background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),repeating-linear-gradient(0deg,transparent 0 158px,rgba(255,255,255,.06) 158px 161px);backdrop-filter:blur(14px)}
 .cabinet::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 75% 15%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 50%),radial-gradient(circle at 10% 95%,rgba(185,167,255,.16),transparent 45%)}
@@ -61,7 +61,7 @@ h2{font-size:clamp(34px,5vw,56px)}
 .organizer .gc{width:12px;height:8px;border-radius:50%;background:radial-gradient(ellipse at 35% 30%,#ffe9a8,#e39a2a)}
 .strip-a{position:absolute;top:24px;left:50%;translate:-50% 0;rotate:4deg;z-index:2;scale:.8}
 
-/* shake the bottle */
+/* recreate the scene */
 .mix{border:1px solid transparent;border-radius:28px;background:linear-gradient(180deg,rgba(22,27,31,.7),rgba(12,15,18,.7)) padding-box,linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.04)) border-box;backdrop-filter:blur(18px);padding:12px;display:grid;grid-template-columns:1fr 300px;gap:12px}
 .mix iframe{width:100%;height:600px;border:0;border-radius:20px;background:#000}
 .mix aside{display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:600px;padding-right:2px}
@@ -174,61 +174,42 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
 <link rel="stylesheet" href="/assets/home.css">
 </head>
 <body>
+<div class="chalkload" id="chalkload" aria-hidden="true"><svg viewBox="20 10 250 235"><path class="outline" pathLength="1" d="M128 77 C131.7 78.2 139.7 81.2 150 84 C160.3 86.8 177.3 90.3 190 94 C202.7 97.7 218.7 102.7 226 106 C233.3 109.3 233.7 111.3 234 114 C234.3 116.7 235.3 122.7 228 122 C220.7 121.3 201.3 113.0 190 110 C178.7 107.0 165.7 100.3 160 104 C154.3 107.7 157.3 123.3 156 132 C154.7 140.7 147.0 150.3 152 156 C157.0 161.7 174.3 163.7 186 166 C197.7 168.3 211.0 168.7 222 170 C233.0 171.3 246.3 171.7 252 174 C257.7 176.3 261.3 182.0 256 184 C250.7 186.0 232.3 186.0 220 186 C207.7 186.0 194.3 184.7 182 184 C169.7 183.3 154.3 179.3 146 182 C137.7 184.7 135.7 193.3 132 200 C128.3 206.7 127.3 216.0 124 222 C120.7 228.0 116.7 234.0 112 236 C107.3 238.0 97.7 236.7 96 234 C94.3 231.3 99.7 226.0 102 220 C104.3 214.0 108.0 206.3 110 198 C112.0 189.7 114.0 179.7 114 170 C114.0 160.3 111.3 150.0 110 140 C108.7 130.0 111.3 113.3 106 110 C100.7 106.7 88.0 115.7 78 120 C68.0 124.3 53.3 133.0 46 136 C38.7 139.0 36.0 139.3 34 138 C32.0 136.7 27.7 133.3 34 128 C40.3 122.7 61.0 112.7 72 106 C83.0 99.3 93.7 92.5 100 88 C106.3 83.5 108.3 80.5 110 79 A21 21 0 1 1 128 77 Z" fill="none" stroke-linejoin="round"/><path class="face" d="M107 51 l6 6 M113 51 l-6 6 M123 51 l6 6 M129 51 l-6 6 M110 70 Q118 62 126 70" fill="none" stroke-linecap="round"/><g class="mk" transform="translate(170 22) rotate(6)"><path d="M0 24 L9 0 H19 L28 24 Z"/><text x="14" y="19">1</text></g><rect class="sh" x="196" y="40" width="9" height="4" rx="1.5" transform="rotate(-20 196 40)"/><g class="mk" transform="translate(196 196) rotate(-4)"><path d="M0 24 L9 0 H19 L28 24 Z"/><text x="14" y="19">2</text></g><rect class="sh" x="226" y="214" width="9" height="4" rx="1.5" transform="rotate(15 226 214)"/><g class="mk" transform="translate(40 150) rotate(-8)"><path d="M0 24 L9 0 H19 L28 24 Z"/><text x="14" y="19">3</text></g><rect class="sh" x="62" y="182" width="9" height="4" rx="1.5" transform="rotate(30 62 182)"/></svg><b>{{SITE}}</b></div>
 <div id="announce"></div>
+<div class="siren" aria-hidden="true"></div>
 <header class="top">
   <a class="logo" href="/"><i></i>{{SITE}}</a>
   <nav>
     <a href="#formula">Features</a>
-    <a href="#mix">Mix one</a>
-    <a href="#facts">Ingredients</a>
-    <a href="#dosage">Dosage</a>
-    <a href="/leaderboard">Top shelf</a>
+    <a href="#mix">Recreate</a>
+    <a href="#facts">Evidence</a>
+    <a href="#dosage">Charges</a>
+    <a href="#wanted">Most wanted</a>
     <span id="authNav"><a class="btn small" href="/login">Sign in</a></span>
   </nav>
 </header>
 
 <main class="wrap">
-  <div class="hero">
+  <div class="hero"><svg class="fprint" viewBox="0 0 200 240" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M92 131.2 C92 120.8 108 120.8 108 131.2 S104.8 157.2 101.6 201.6"/><path d="M85 132.25 C85 112.75 115 112.75 115 132.25"/><path d="M78 133.3 C78 104.7 122 104.7 122 133.3 S113.2 169.8 104.4 204.4"/><path d="M71 134.35 C71 96.65 129 96.65 129 134.35 S117.4 176.1 105.8 205.8"/><path d="M64 135.4 C64 88.6 136 88.6 136 135.4"/><path d="M57 136.45 C57 80.55000000000001 143 80.55000000000001 143 136.45 S125.8 188.7 108.6 208.6"/><path d="M50 137.5 C50 72.5 150 72.5 150 137.5 S130.0 195.0 110.0 210.0"/><path d="M43 138.55 C43 64.45 157 64.45 157 138.55"/><path d="M36 139.6 C36 56.400000000000006 164 56.400000000000006 164 139.6 S138.4 207.6 112.8 212.8"/><path d="M29 140.65 C29 48.35000000000001 171 48.35000000000001 171 140.65 S142.6 213.9 114.2 214.2"/><path d="M22 141.7 C22 40.30000000000001 178 40.30000000000001 178 141.7"/><path d="M15 142.75 C15 32.250000000000014 185 32.250000000000014 185 142.75 S151.0 226.5 117.0 217.0"/><path d="M8 143.8 C8 24.200000000000003 192 24.200000000000003 192 143.8 S155.2 232.8 118.4 218.4"/></g></svg>
     <div>
-      <span class="kicker tag-mono"><span class="capsule" style="--w:22px"></span> Rx · one page · no appointment</span>
-      <h1 class="words"><span class="w">Everything</span> <span class="w">you</span> <span class="w">are,</span> <span class="w">in</span> <span class="hl"><span class="w">one</span> <span class="w">dose.</span></span></h1>
-      <p class="lead">Fill one prescription and get a page that holds your links, your songs and your Discord, styled exactly how you like it. Free to fill, refills forever.</p>
+      <span class="kicker tag-mono warnk"><span class="capsule" style="--w:22px"></span> case open · may cause harm</span>
+      <h1 class="words glitchy" data-g="a suspect."><span class="w">Everyone's</span> <span class="hl"><span class="w">a</span> <span class="w">suspect.</span></span></h1>
+      <p class="lead">One page for your links, your songs and your Discord, styled exactly how you like it. Every page leaves <span class="redact" tabindex="0">evidence</span>. Free, <span class="redact" tabindex="0">forever</span>.</p>
       <form class="label-rx claim" id="claim">
-        <header><span><span class="rx">Rx</span> new prescription</span><span style="font-size:11px;font-weight:600">No. <span id="nextRx">0001</span></span></header>
+        <header><span><span class="rx">Case</span> file · new suspect</span><span style="font-size:11px;font-weight:600">No. <span id="nextRx">0001</span></span></header>
         <div class="claim-line"><span class="pre" id="host">{{SITE}}/</span><input id="claimName" type="text" placeholder="yourname" maxlength="20" autocomplete="off" aria-label="Choose your name" spellcheck="false"><button class="btn primary" type="submit">Fill it</button></div>
         <div class="claim-status" id="claimStatus"></div>
-        <small>Take as needed. Share with everyone. Refill whenever you feel like it.</small>
+        <small>Put it in your bio. Share it everywhere. Anything you post can be used as evidence.</small>
       </form>
-      <div class="vitals"><div><b id="sMembers">0</b><span>patients</span></div><div><b id="sViews">0</b><span>visits filled</span></div><div><b id="sNext">#1</b><span>next number</span></div></div>
+      <div class="vitals"><div><b id="sMembers">0</b><span>suspects</span></div><div><b id="sViews">0</b><span>witnesses</span></div><div><b id="sNext">#1</b><span>next case</span></div></div>
     </div>
-    <div class="cabinet" aria-hidden="true">
-      <span class="capsule fl" style="--w:108px;top:14%;left:6%;rotate:-28deg"></span>
-      <span class="capsule fl" style="--w:58px;--a:var(--amber);top:58%;left:7%;rotate:38deg;animation-delay:-2s"></span>
-      <span class="capsule fl" style="--w:52px;--a:var(--violet);top:20%;right:8%;rotate:64deg;animation-delay:-4s"></span>
-      <span class="capsule fl" style="--w:44px;--a:var(--sky);--b:var(--amber);top:50%;right:6%;rotate:-50deg;animation-delay:-6s"></span>
-      <span class="tablet fl" style="top:47%;left:5%;animation-delay:-3s"></span>
-      <span class="tablet fl" style="--w:28px;top:7%;right:36%;animation-delay:-5s"></span>
-      <svg class="syr" viewBox="0 0 260 40" aria-hidden="true">
-        <rect x="2" y="17" width="34" height="6" rx="2" fill="#efeaf2"/><rect x="0" y="8" width="6" height="24" rx="2" fill="#efeaf2"/>
-        <rect x="36" y="4" width="5" height="32" rx="2" fill="#d9d3dc"/>
-        <rect x="41" y="10" width="140" height="20" rx="4" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.8)" stroke-width="1.5"/>
-        <rect x="76" y="12.5" width="103" height="15" rx="2" style="fill:var(--accent);opacity:.9"/>
-        <g stroke="rgba(255,255,255,.7)" stroke-width="1.2"><line x1="60" y1="10" x2="60" y2="17"/><line x1="80" y1="10" x2="80" y2="17"/><line x1="100" y1="10" x2="100" y2="17"/><line x1="120" y1="10" x2="120" y2="17"/><line x1="140" y1="10" x2="140" y2="17"/><line x1="160" y1="10" x2="160" y2="17"/></g>
-        <rect x="181" y="15" width="12" height="10" rx="2" fill="#d9d3dc"/><line x1="193" y1="20" x2="258" y2="20" stroke="#dcdce6" stroke-width="2"/>
-      </svg>
-      <div class="organizer" aria-hidden="true"><div class="cell"><span class="lid" style="--lc:#5ef2b0">M</span><span class="pills"><i class="cp" style="--c:#e0243f"></i><i class="tb"></i></span></div><div class="cell"><span class="lid" style="--lc:#b9a7ff">T</span><span class="pills"><i class="cp" style="--c:#e0243f"></i></span></div><div class="cell"><span class="lid" style="--lc:#7cc8ff">W</span><span class="pills"><i class="tb"></i><i class="gc"></i></span></div><div class="cell"><span class="lid" style="--lc:#ffc35c">T</span><span class="pills"><i class="cp" style="--c:#e0243f"></i><i class="tb"></i></span></div><div class="cell"><span class="lid" style="--lc:#ff8fb1">F</span><span class="pills"><i class="gc"></i><i class="cp" style="--c:#e0243f"></i></span></div><div class="cell"><span class="lid" style="--lc:#c6ff5e">S</span><span class="pills"><i class="tb"></i></span></div><div class="cell"><span class="lid" style="--lc:#f6f2ea">S</span><span class="pills"><i class="cp" style="--c:#e0243f"></i></span></div></div>
-      <div class="blister-strip strip-a"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="empty"></i><i style="--c:#e0243f"></i></div>
-      <div class="bottle">
-        <div class="cap"></div>
-        <div class="body"><div class="label-rx">
-          <header><span>{{SITE}}<span class="rx">.</span></span><span style="font-size:10px">Rx 0001</span></header>
-          <div class="ln"><span>patient</span><b>you</b></div>
-          <div class="ln"><span>contains</span><b>links · songs · status</b></div>
-          <div class="ln"><span>discord</span><b><i></i>online</b></div>
-          <div class="ln"><span>refills</span><b>unlimited</b></div>
-          <small>Shake well. Share daily. Side effects may include compliments.</small>
-        </div></div>
-      </div>
+    <div class="cabinet scene" aria-hidden="true"><div class="torch"></div><div class="flash"></div><div class="sweep"></div><svg class="bhole h1" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-linecap="round"><path stroke-width="1.2" d="M60 60 L100 30 M60 60 L112 70 M60 60 L82 112 M60 60 L22 100 M60 60 L8 50 M60 60 L40 6 M60 60 L78 8"/><path stroke-width=".7" stroke="rgba(255,255,255,.28)" d="M80 45 L96 52 M84 80 L100 96 M42 82 L30 70 M38 40 L24 30 M70 30 L90 22"/><circle cx="60" cy="60" r="16" stroke-width=".8" stroke="rgba(255,255,255,.3)"/></g><circle cx="60" cy="60" r="7" fill="#000" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/><circle cx="60" cy="60" r="10" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="3"/></svg><svg class="bhole h2" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-linecap="round"><path stroke-width="1.2" d="M60 60 L100 30 M60 60 L112 70 M60 60 L82 112 M60 60 L22 100 M60 60 L8 50 M60 60 L40 6 M60 60 L78 8"/><path stroke-width=".7" stroke="rgba(255,255,255,.28)" d="M80 45 L96 52 M84 80 L100 96 M42 82 L30 70 M38 40 L24 30 M70 30 L90 22"/><circle cx="60" cy="60" r="16" stroke-width=".8" stroke="rgba(255,255,255,.3)"/></g><circle cx="60" cy="60" r="7" fill="#000" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/><circle cx="60" cy="60" r="10" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="3"/></svg><svg class="crack" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.1" stroke-linecap="round"><path d="M300 0 L230 60 L200 52 L150 110 L120 104 L70 170"/><path d="M230 60 L245 120 L210 160"/><path d="M200 52 L190 10"/><path d="M150 110 L170 150 L160 200"/><path d="M120 104 L80 90 L40 100"/><path d="M245 120 L300 140"/></g><g fill="none" stroke="rgba(255,255,255,.12)" stroke-width=".8"><path d="M230 60 L270 30"/><path d="M150 110 L110 140 L90 200"/><path d="M200 52 L160 40"/></g></svg>
+      <svg class="string" viewBox="0 0 500 540" preserveAspectRatio="none"><path pathLength="1" d="M150 120 Q 260 200 360 210" fill="none" stroke="#e0243f" stroke-width="2"/><path pathLength="1" d="M150 120 Q 170 300 120 420" fill="none" stroke="#e0243f" stroke-width="2"/><path pathLength="1" d="M360 210 Q 300 330 140 430" fill="none" stroke="#e0243f" stroke-width="1.6"/></svg>
+      <div class="photo drag"><span class="pin"></span><div class="shot" id="shot"><span class="av" id="shotAv"></span><b id="shotName"></b><i></i><i></i><i></i></div><span class="cap" id="shotCap">suspect · last seen online</span></div>
+      <div class="bag drag"><span class="pin"></span><div class="bagtop">evidence</div><div class="baglines type-lines"><div><span>case</span><b>#0001</b></div><div><span>item</span><b>links · songs · status</b></div><div><span>found on</span><b>discord</b></div><div><span>collected</span><b>by you</b></div></div><div class="seal">sealed</div></div>
+      <div class="note drag"><span class="pin"></span><span class="type">motive: looking good online</span></div>
+      <span class="tent" style="left:12%;bottom:10%">1</span><span class="tent" style="left:30%;bottom:6%">2</span><span class="tent" style="left:64%;bottom:9%">3</span>
+      <i class="shell" style="--x:22%;--y:470px;--r:-30deg"></i><i class="shell" style="--x:50%;--y:488px;--r:50deg"></i><i class="shell" style="--x:76%;--y:462px;--r:100deg"></i>
     </div>
   </div>
 
@@ -238,51 +219,52 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
   </div>
 
 
+  <div class="tapes" aria-hidden="true"><i class="shell" style="--x:12%;--y:138px;--r:-20deg"></i><i class="shell" style="--x:18%;--y:150px;--r:35deg"></i><i class="shell" style="--x:47%;--y:142px;--r:80deg"></i><i class="shell" style="--x:71%;--y:148px;--r:-55deg"></i><i class="shell" style="--x:78%;--y:136px;--r:15deg"></i><i class="shell" style="--x:90%;--y:152px;--r:110deg"></i><div class="tape t1"><span>⚠ caution · may cause harm · handle with care · keep out of reach · </span><span>⚠ caution · may cause harm · handle with care · keep out of reach · </span></div><div class="tape t2"><span>crime scene · do not cross · police line · crime scene · do not cross · </span><span>crime scene · do not cross · police line · crime scene · do not cross · </span></div></div>
   <section id="formula" class="showcase"><span class="secno" aria-hidden="true">00</span>
-    <span class="kicker tag-mono">the full formula</span>
-    <h2>Everything it actually does.</h2>
+    <span class="kicker tag-mono">exhibits</span>
+    <h2>The damage it does.</h2>
     <p class="sub">Not a link list. A whole page that's alive: your music, your Discord, your stats and badges, all moving in real time.</p>
     <div class="bento">
-      <div class="tile t-discord">
+      <div class="tile t-discord"><span class="exhibit" aria-hidden="true">exhibit A</span>
         <span class="tl">live discord</span>
         <div class="dc"><div class="dcav"><i></i></div><div><b>yourname</b><small>online · listening to Spotify</small></div></div>
         <div class="dcgame"><div class="dcart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a2.5 2.5 0 0 1-4.4 1.1L15 16H9l-1.7 2.1A2.5 2.5 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7z" fill="currentColor"/></svg></div><div><b>Playing Valorant</b><small>ranked · <span class="tick" data-start="4320">1:12:00</span> elapsed</small></div></div>
         <p>Status, game, server tag and Discord badges, updating every few seconds.</p>
       </div>
-      <div class="tile t-lyrics">
+      <div class="tile t-lyrics"><span class="exhibit" aria-hidden="true">exhibit B</span>
         <span class="tl">synced lyrics</span>
         <div class="lyr" aria-hidden="true"><div class="lyrin"><p>the night is young and so are we</p><p>every word lights up in time</p><p>right when the song gets there</p><p>no scrolling, no searching</p><p>it just knows the line</p><p>the night is young and so are we</p></div></div>
         <p>Words light up as your song plays, from your playlist or what you're playing on Spotify.</p>
       </div>
-      <div class="tile t-badges">
+      <div class="tile t-badges"><span class="exhibit" aria-hidden="true">exhibit C</span>
         <span class="tl">badges</span>
-        <div class="bdg"><span class="b b1">overdose · 5k</span><span class="b b2">pharmacist</span><span class="b b3">winter '26</span><span class="b b4">long-term</span></div>
-        <div class="rare"><span>controlled · 10k</span><span class="rbar"><i></i></span><small>52% there · held by 3%</small></div>
+        <div class="bdg"><span class="b b1">wanted · 5k</span><span class="b b2">informant</span><span class="b b3">winter '26</span><span class="b b4">long-term</span></div>
+        <div class="rare"><span>most wanted · 10k</span><span class="rbar"><i></i></span><small>52% there · held by 3%</small></div>
         <p>Earned, never bought. Progress bars, rarity and a popup when one unlocks.</p>
       </div>
-      <div class="tile t-stats">
+      <div class="tile t-stats"><span class="exhibit" aria-hidden="true">exhibit D</span>
         <span class="tl">your visitors</span>
         <div class="stn"><b>12,408</b><small>views · 30 days <em>+38%</em></small></div>
         <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0243f" stop-opacity=".35"/><stop offset="1" stop-color="#e0243f" stop-opacity="0"/></linearGradient></defs><path class="area" d="M0 60 L30 52 L60 56 L90 40 L120 44 L150 30 L180 34 L210 20 L240 24 L270 10 L300 14 L300 70 L0 70Z" fill="url(#sg)"/><path class="line" d="M0 60 L30 52 L60 56 L90 40 L120 44 L150 30 L180 34 L210 20 L240 24 L270 10 L300 14" fill="none" stroke="#e0243f" stroke-width="2"/></svg>
         <div class="ctry"><span>UK <i style="--w:78%"></i></span><span>US <i style="--w:54%"></i></span><span>DE <i style="--w:22%"></i></span></div>
       </div>
-      <div class="tile t-open">
+      <div class="tile t-open"><span class="exhibit" aria-hidden="true">exhibit E</span>
         <span class="tl">openings</span>
         <div class="opn" aria-hidden="true"><div class="cur l"></div><div class="cur r"></div><span class="ot">click to enter</span></div>
-        <p>Curtains, shutters, a pill bottle that bursts, a hacker boot-up. Your song starts when they click.</p>
+        <p>Curtains, shutters, police tape that tears away, a hacker boot-up. Your song starts when they click.</p>
       </div>
-      <div class="tile t-listen">
+      <div class="tile t-listen"><span class="exhibit" aria-hidden="true">exhibit F</span>
         <span class="tl">listening · last.fm</span>
         <div class="np"><div class="npart"><span class="eq"><i></i><i></i><i></i><i></i></span></div><div><b>now playing</b><small>whatever you're on, live</small></div></div>
         <div class="lsttop"><span>1 <b>your #1 artist</b><i style="--w:100%"></i></span><span>2 <b>runner-up</b><i style="--w:64%"></i></span><span>3 <b>on repeat</b><i style="--w:43%"></i></span></div>
       </div>
-      <div class="tile t-music">
+      <div class="tile t-music"><span class="exhibit" aria-hidden="true">exhibit G</span>
         <span class="tl">music</span>
         <div class="srcs"><span class="s sp">spotify</span><span class="s sc">soundcloud</span><span class="s up">mp3</span></div>
         <div class="mp"><span class="mpb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></span><div class="mpbar"><i></i></div></div>
         <p>Paste a link or upload songs. Cover art fills in, and it plays the moment they enter.</p>
       </div>
-      <div class="tile t-tpl">
+      <div class="tile t-tpl"><span class="exhibit" aria-hidden="true">exhibit H</span>
         <span class="tl">templates & saved looks</span>
         <div class="fan" aria-hidden="true"><span class="c1"></span><span class="c2"></span><span class="c3"></span></div>
         <p>Start from a template in one click, save your page as a look and switch back any time.</p>
@@ -292,27 +274,27 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
 
   <section id="mix"><span class="secno" aria-hidden="true">01</span>
     <span class="kicker tag-mono"><span class="capsule" style="--w:22px;--a:var(--mint)"></span> no account needed</span>
-    <h2>Shake the bottle.</h2>
-    <p class="sub">A working {{SITE}} page sits below. Mix the ingredients on the right and it changes in front of you.</p>
+    <h2>Recreate the scene.</h2>
+    <p class="sub">A working {{SITE}} page sits below. Change the evidence on the right and watch it change.</p>
     <div class="mix">
       <iframe id="demo" src="/demo?preview=1" title="A sample page you can restyle"></iframe>
       <aside id="ctrls">
-        <div class="grp"><span class="tag-mono">Formula</span><div class="chips" id="formulas"></div></div>
+        <div class="grp"><span class="tag-mono">Look</span><div class="chips" id="formulas"></div></div>
       </aside>
     </div>
     <div class="mixbar"><code>{{SITE}}/<b>you</b></code><button class="btn small" id="replay" style="margin-left:auto">Play the opening again</button></div>
   </section>
 
   <div class="divider" aria-hidden="true"><div class="blister-strip"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="empty"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i></div></div>
-  <section id="facts"><span class="secno" aria-hidden="true">02</span>
-    <span class="kicker tag-mono"><span class="capsule" style="--w:22px;--a:var(--amber)"></span> read the label</span>
-    <h2>What's in the bottle.</h2>
-    <p class="sub">Every page comes with the full formula. Nothing to unlock for the basics, nothing to install.</p>
+  <section id="facts" class="folder" data-stamp="exhibit"><span class="secno" aria-hidden="true">02</span>
+    <span class="kicker tag-mono"><span class="capsule" style="--w:22px;--a:var(--amber)"></span> evidence log</span>
+    <h2>The evidence.</h2>
+    <p class="sub">Every page comes with all of it. Nothing to unlock for the basics, nothing to install.</p>
     <div class="facts-wrap">
-      <div class="facts" aria-label="What every page includes">
-        <h3>Page Facts</h3>
-        <div class="serv">Serving size 1 page · Servings per patient: unlimited</div>
-        <div class="hd"><span>Amount per page</span><span>Daily value</span></div>
+      <div class="facts" aria-label="What every page includes"><span class="stamp" aria-hidden="true">evidence</span>
+        <h3>Case Facts</h3>
+        <div class="serv">Case size 1 page · Pages per suspect: unlimited</div>
+        <div class="hd"><span>Evidence per page</span><span>Count</span></div>
         <div class="r thick"><b>Opening screens</b><em>8</em></div>
         <div class="r"><span>Name styles</span><em>16</em></div>
         <div class="r"><span>Typefaces</span><em>20</em></div>
@@ -323,64 +305,72 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
         <div class="r"><b>Live Discord status</b><em>100%</em></div>
         <div class="r"><b>Synced lyrics</b><em>100%</em></div>
         <div class="r"><b>Visitor stats</b><em>100%</em></div>
-        <small>* Percent daily value is based on a 2,000-click diet. Not evaluated by any authority. Keep within reach of friends.</small>
+        <small>* All evidence collected lawfully. Not reviewed by any court. Keep out of reach of normies.</small>
       </div>
       <div class="ingredients" id="ingredients" data-reveal></div>
     </div>
   </section>
 
   <div class="divider" aria-hidden="true"><div class="blister-strip"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="empty"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i></div></div>
-  <section id="shelf"><span class="secno" aria-hidden="true">03</span>
-    <span class="kicker tag-mono"><span class="capsule" style="--w:22px;--a:var(--violet)"></span> staff picks</span>
-    <h2>On the shelf.</h2>
-    <p class="sub">Pages the pharmacy is proud of. Tap one to see it in full.</p>
-    <div class="shelf" id="featured"><div class="empty-shelf">The shelf is being stocked. Check back soon.</div></div>
+  <section id="wanted" class="folder" data-stamp="classified"><span class="secno" aria-hidden="true">03</span>
+    <span class="kicker tag-mono">most wanted</span>
+    <h2>Most wanted.</h2>
+    <p class="sub">The pages people can't stop visiting. Reward paid in visits.</p>
+    <div class="posters" id="posters"><div class="poster ghost"><b>WANTED</b><span class="pimg"></span><i>no suspects yet</i></div></div>
+    <div class="lineup-wrap"><div class="lineup" id="lineup"></div><p class="lnote tag-mono">the lineup · hover a suspect · tap to see their page</p></div>
+  </section>
+
+  <section id="shelf"><svg class="chalk" viewBox="20 10 250 235" aria-hidden="true"><path class="outline" pathLength="1" d="M128 77 C131.7 78.2 139.7 81.2 150 84 C160.3 86.8 177.3 90.3 190 94 C202.7 97.7 218.7 102.7 226 106 C233.3 109.3 233.7 111.3 234 114 C234.3 116.7 235.3 122.7 228 122 C220.7 121.3 201.3 113.0 190 110 C178.7 107.0 165.7 100.3 160 104 C154.3 107.7 157.3 123.3 156 132 C154.7 140.7 147.0 150.3 152 156 C157.0 161.7 174.3 163.7 186 166 C197.7 168.3 211.0 168.7 222 170 C233.0 171.3 246.3 171.7 252 174 C257.7 176.3 261.3 182.0 256 184 C250.7 186.0 232.3 186.0 220 186 C207.7 186.0 194.3 184.7 182 184 C169.7 183.3 154.3 179.3 146 182 C137.7 184.7 135.7 193.3 132 200 C128.3 206.7 127.3 216.0 124 222 C120.7 228.0 116.7 234.0 112 236 C107.3 238.0 97.7 236.7 96 234 C94.3 231.3 99.7 226.0 102 220 C104.3 214.0 108.0 206.3 110 198 C112.0 189.7 114.0 179.7 114 170 C114.0 160.3 111.3 150.0 110 140 C108.7 130.0 111.3 113.3 106 110 C100.7 106.7 88.0 115.7 78 120 C68.0 124.3 53.3 133.0 46 136 C38.7 139.0 36.0 139.3 34 138 C32.0 136.7 27.7 133.3 34 128 C40.3 122.7 61.0 112.7 72 106 C83.0 99.3 93.7 92.5 100 88 C106.3 83.5 108.3 80.5 110 79 A21 21 0 1 1 128 77 Z" fill="none" stroke-linejoin="round"/><path class="face" d="M107 51 l6 6 M113 51 l-6 6 M123 51 l6 6 M129 51 l-6 6 M110 70 Q118 62 126 70" fill="none" stroke-linecap="round"/><g class="mk" transform="translate(170 22) rotate(6)"><path d="M0 24 L9 0 H19 L28 24 Z"/><text x="14" y="19">1</text></g><rect class="sh" x="196" y="40" width="9" height="4" rx="1.5" transform="rotate(-20 196 40)"/><g class="mk" transform="translate(196 196) rotate(-4)"><path d="M0 24 L9 0 H19 L28 24 Z"/><text x="14" y="19">2</text></g><rect class="sh" x="226" y="214" width="9" height="4" rx="1.5" transform="rotate(15 226 214)"/><g class="mk" transform="translate(40 150) rotate(-8)"><path d="M0 24 L9 0 H19 L28 24 Z"/><text x="14" y="19">3</text></g><rect class="sh" x="62" y="182" width="9" height="4" rx="1.5" transform="rotate(30 62 182)"/></svg><span class="secno" aria-hidden="true">04</span>
+    <span class="kicker tag-mono"><span class="capsule" style="--w:22px;--a:var(--violet)"></span> persons of interest</span>
+    <h2>Recent casualties.</h2>
+    <p class="sub">Pages that got hit hardest. Tap one to see the damage.</p>
+    <div class="shelf" id="featured"><div class="empty-shelf">No one's on the wall yet. Check back soon.</div></div>
   </section>
 
   <div class="divider" aria-hidden="true"><div class="blister-strip"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="empty"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i></div></div>
-  <section id="dosage"><span class="secno" aria-hidden="true">04</span>
-    <span class="kicker tag-mono"><span class="capsule" style="--w:22px"></span> pick a strength</span>
-    <h2>Dosage.</h2>
-    <p class="sub">Regular strength does everything most people need. Extra strength is for heavy users.</p>
+  <section id="dosage" class="folder" data-stamp="filed"><span class="secno" aria-hidden="true">05</span>
+    <span class="kicker tag-mono"><span class="capsule" style="--w:22px"></span> pick your charge</span>
+    <h2>Pick your poison.</h2>
+    <p class="sub">A misdemeanor covers what most people need. Go felony for everything.</p>
     <div class="plans" data-reveal>
-      <div class="carton reg"><div class="strip"><span>regular strength</span><span>0 mg · free</span></div>
-        <h3>Free</h3><span class="mg">for everyone, forever</span>
+      <div class="carton reg"><div class="strip"><span>misdemeanor</span><span>free</span></div>
+        <h3>Free</h3><span class="mg">for every suspect, forever</span>
         <ul><li>Your own {{SITE}}/name and one spare name</li><li>All 8 openings and 16 name styles</li><li>Image, colour and animated backgrounds</li><li>3-song playlist with lyrics</li><li>Live Discord, Spotify and games</li><li>Up to 15 icons and 10 buttons</li><li>Stats with countries, devices and sources</li></ul>
-        <a class="btn" href="/signup">Start regular</a></div>
-      <div class="carton xs"><div class="strip"><span>extra strength</span><span>premium</span></div>
-        <h3>Premium</h3><span class="mg">everything in regular, plus</span>
+        <a class="btn" href="/signup">Start free</a></div>
+      <div class="carton xs"><div class="strip"><span>felony</span><span>premium</span></div>
+        <h3>Premium</h3><span class="mg">everything in free, plus</span>
         <ul><li>Video backgrounds</li><li>Northern lights, fog and storm</li><li>Your own CSS</li><li>15-song playlist, 30 icons, 25 buttons</li><li>3 extra pages and 3 spare names</li><li>Animated card border</li><li>Bigger uploads and a Premium badge</li></ul>
-        <a class="btn primary" href="/signup">Start extra strength</a></div>
+        <a class="btn primary" href="/signup">Go felony</a></div>
     </div>
   </section>
 
-  <section id="ask"><span class="secno" aria-hidden="true">05</span>
+  <section id="ask" class="interro"><div class="lamp" aria-hidden="true"><i class="cord"></i><i class="shade"></i><i class="beam"></i></div><span class="secno" aria-hidden="true">06</span>
     <span class="kicker tag-mono"><span class="capsule" style="--w:22px;--a:var(--mint)"></span> questions</span>
-    <h2>Ask the pharmacist.</h2>
+    <h2>Interrogation.</h2>
     <div class="qa" data-reveal style="margin-top:28px">
       <details><summary>What does it cost?</summary><p>Nothing. Making a page, styling it and reading your stats are all free. Premium only adds heavier extras.</p></details>
       <details><summary>Any side effects?</summary><p>Mild cases of people asking where you got your page. In rare cases, rearranging your sections at 3am.</p></details>
       <details><summary>How does the Discord part work?</summary><p>Join the Lanyard server on Discord and add your user ID in your dashboard, or simply sign in with Discord. Your status, game and song then show on your page and update every few seconds.</p></details>
       <details><summary>Can I change my name later?</summary><p>Yes, any time. Your old name rests for 24 hours before anyone else can take it, and you can keep spare names that point to your page.</p></details>
-      <details><summary>What's my number?</summary><p>Every patient gets a number in the order they joined. It's printed on your prescription card and it never changes.</p></details>
+      <details><summary>What's my number?</summary><p>Every suspect gets a case number in the order they joined. It's printed on your case file and it never changes.</p></details>
       <details><summary>Something on a page isn't okay.</summary><p>Every page has a small report link at the bottom. The team reads every report.</p></details>
     </div>
   </section>
 
   <section class="cta">
-    <div class="cta-box">
+    <div class="cta-box"><svg class="bhole h3" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.55)" stroke-linecap="round"><path stroke-width="1.2" d="M60 60 L100 30 M60 60 L112 70 M60 60 L82 112 M60 60 L22 100 M60 60 L8 50 M60 60 L40 6 M60 60 L78 8"/><path stroke-width=".7" stroke="rgba(255,255,255,.28)" d="M80 45 L96 52 M84 80 L100 96 M42 82 L30 70 M38 40 L24 30 M70 30 L90 22"/><circle cx="60" cy="60" r="16" stroke-width=".8" stroke="rgba(255,255,255,.3)"/></g><circle cx="60" cy="60" r="7" fill="#000" stroke="rgba(255,255,255,.7)" stroke-width="1.5"/><circle cx="60" cy="60" r="10" fill="none" stroke="rgba(0,0,0,.6)" stroke-width="3"/></svg>
       <div class="blister-strip" aria-hidden="true"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i></div>
-      <h2>Your page is one name away.</h2>
-      <p class="muted">Pick a name, fill the prescription, and make it yours in a few minutes.</p>
-      <a class="btn primary" href="/signup">Fill my prescription</a>
+      <h2>Do some harm.</h2>
+      <p class="muted">You were seen here. Pick a name and make it yours in a few minutes. No questions asked.</p>
+      <a class="btn primary" href="/signup">Claim your name</a>
     </div>
   </section>
   <footer>
-    <div class="fcol"><a class="logo" href="/"><i></i>{{SITE}}</a><span>Everything you are, in one dose.</span><span class="barcode"></span></div>
-    <div class="fcol"><span class="tag-mono">pharmacy</span><a href="#mix">Mix one</a><a href="#facts">Ingredients</a><a href="#dosage">Dosage</a><a href="/leaderboard">Top shelf</a></div>
-    <div class="fcol"><span class="tag-mono">patients</span><a href="/signup">New prescription</a><a href="/login">Sign in</a><a href="/dashboard">Dashboard</a></div>
+    <div class="fcol"><a class="logo" href="/"><i></i>{{SITE}}</a><span>Every page leaves evidence.</span><span class="barcode"></span></div>
+    <div class="fcol"><span class="tag-mono">precinct</span><a href="#mix">Recreate</a><a href="#facts">Evidence</a><a href="#dosage">Charges</a><a href="/leaderboard">Most wanted</a></div>
+    <div class="fcol"><span class="tag-mono">suspects</span><a href="/signup">Open a case</a><a href="/login">Sign in</a><a href="/dashboard">Dashboard</a></div>
     <div class="fbig" aria-hidden="true">{{SITE}}</div>
-    <div class="fbottom"><span>© <span id="yr"></span> {{SITE}} · dispensed with care</span><span>keep within reach of friends</span></div>
+    <div class="fbottom"><span>© <span id="yr"></span> {{SITE}} · case open</span><span>keep out of reach of normies</span></div>
   </footer>
 </main>
 
@@ -398,12 +388,12 @@ const ING = [
   ["#ff8fb1", "Screens to scroll", "Move any section to a second or third screen and visitors scroll down into it."],
   ["#c6ff5e", "Spare names", "Keep extra names that lead to your page, plus extra pages like /you/setup."],
   ["#5ef2b0", "Know your visitors", "Visits and unique visitors against the previous period, plus your top links, devices and countries."],
-  ["#b9a7ff", "Formulas", "One-tap style mixes to start from, then change any ingredient yourself."],
+  ["#b9a7ff", "Formulas", "One-tap looks to start from, then change anything yourself."],
 ];
 const ING_ICONS = ["bolt", "discord", "star", "heart", "repo", "website", "eye", "flame"];
 document.getElementById("ingredients").innerHTML = ING.map(([c, t, d], i) => `<div class="ing" style="--c:${c}"><span class="itile lg" style="--c:${c}">${svgIcon(ING_ICONS[i])}</span><div><b>${t}</b><p>${d}</p></div></div>`).join("");
 
-/* shake the bottle: restyle the demo page through the same live preview the dashboard uses */
+/* recreate the scene: restyle the demo page through the same live preview the dashboard uses */
 const demo = document.getElementById("demo");
 let demoData = null;
 const GROUPS = [
@@ -466,7 +456,7 @@ api("/api/site").then((s) => {
   if (s.featured.length) document.getElementById("featured").innerHTML = s.featured.map((f) => `<a class="box3d" href="/${esc(f.username)}" style="--c:${esc(f.accent || "var(--accent)")}">
     <span class="av">${f.avatar ? `<img src="${esc(f.avatar)}" alt="">` : esc((f.displayName || f.username).slice(0, 2))}</span>
     <b>${esc(f.displayName || f.username)}</b><p>${esc(f.bio || "")}</p>
-    <span class="meta"><span>Rx #${f.memberNo}</span><span>${f.views.toLocaleString()} visits</span></span></a>`).join("");
+    <span class="meta"><span>Case #${f.memberNo}</span><span>${f.views.toLocaleString()} visits</span></span></a>`).join("");
   if (s.inviteOnly) document.getElementById("claimStatus").innerHTML = `<span style="color:#6b5e66">Sign-ups are invite-only right now. You'll need a code.</span>`;
 }).catch(() => {});
 
@@ -484,7 +474,6 @@ input.addEventListener("input", () => {
 });
 document.getElementById("claim").addEventListener("submit", (e) => { e.preventDefault(); location.href = "/signup" + (input.value ? "?name=" + encodeURIComponent(input.value) : ""); });
 </script>
-<script>window.__PILL_THEME = { colors: [["#e0243f", "#f6f2ea"], ["#e0243f", "#f6f2ea"], ["#b3122b", "#f6f2ea"], ["#e0243f", "#1a1a1a"], ["#f6f2ea", "#f6f2ea"], ["#ff4d66", "#f6f2ea"]], tablets: ["#f6f2ea", "#f6f2ea", "#ffd6dc", "#e8e8e8"] };</script>
 <script src="/assets/fx.js"></script>
 <script src="/assets/home.js"></script>
 </body>
