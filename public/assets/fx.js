@@ -73,8 +73,9 @@
   // drifting capsules
   const cv = layer.querySelector(".pillfx"); let ctx = cv.getContext("2d");
   cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
-  const COLORS = [["#5ef2b0", "#f6f2ea"], ["#b9a7ff", "#f6f2ea"], ["#7cc8ff", "#f6f2ea"], ["#ffc35c", "#f6f2ea"], ["#ff8fb1", "#f6f2ea"], ["#5ef2b0", "#b9a7ff"], ["#7cc8ff", "#ffc35c"], ["#c6ff5e", "#f6f2ea"]];
-  const TABLETS = ["#f6f2ea", "#f6f2ea", "#ffd9e6", "#d8f8ea", "#e6e0ff", "#fff1c9", "#d7ecff"];
+  const PT = window.__PILL_THEME || {};
+  const COLORS = PT.colors || [["#5ef2b0", "#f6f2ea"], ["#b9a7ff", "#f6f2ea"], ["#7cc8ff", "#f6f2ea"], ["#ffc35c", "#f6f2ea"], ["#ff8fb1", "#f6f2ea"], ["#5ef2b0", "#b9a7ff"], ["#7cc8ff", "#ffc35c"], ["#c6ff5e", "#f6f2ea"]];
+  const TABLETS = PT.tablets || ["#f6f2ea", "#f6f2ea", "#ffd9e6", "#d8f8ea", "#e6e0ff", "#fff1c9", "#d7ecff"];
   let W, H, dpr = Math.min(1.25, devicePixelRatio || 1), pills = [], mx = 0, my = 0, raf, last = 0;
   const lowPower = (navigator.hardwareConcurrency || 8) <= 4;
   const rand = (a, b) => a + Math.random() * (b - a);

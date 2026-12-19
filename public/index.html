@@ -171,12 +171,14 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
 
 @media (max-width:960px){footer{grid-template-columns:1fr 1fr}.secno{display:none}.fresh{border-radius:22px;flex-direction:column;align-items:stretch}.hero,.facts-wrap{grid-template-columns:1fr}.mix{grid-template-columns:1fr}.mix aside{max-height:none}.cabinet{min-height:420px}.ingredients,.qa,.plans{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/assets/home.css">
 </head>
 <body>
 <div id="announce"></div>
 <header class="top">
   <a class="logo" href="/"><i></i>{{SITE}}</a>
   <nav>
+    <a href="#formula">Features</a>
     <a href="#mix">Mix one</a>
     <a href="#facts">Ingredients</a>
     <a href="#dosage">Dosage</a>
@@ -214,8 +216,8 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
         <g stroke="rgba(255,255,255,.7)" stroke-width="1.2"><line x1="60" y1="10" x2="60" y2="17"/><line x1="80" y1="10" x2="80" y2="17"/><line x1="100" y1="10" x2="100" y2="17"/><line x1="120" y1="10" x2="120" y2="17"/><line x1="140" y1="10" x2="140" y2="17"/><line x1="160" y1="10" x2="160" y2="17"/></g>
         <rect x="181" y="15" width="12" height="10" rx="2" fill="#d9d3dc"/><line x1="193" y1="20" x2="258" y2="20" stroke="#dcdce6" stroke-width="2"/>
       </svg>
-      <div class="organizer" aria-hidden="true"><div class="cell"><span class="lid" style="--lc:#5ef2b0">M</span><span class="pills"><i class="cp" style="--c:#5ef2b0"></i><i class="tb"></i></span></div><div class="cell"><span class="lid" style="--lc:#b9a7ff">T</span><span class="pills"><i class="cp" style="--c:#b9a7ff"></i></span></div><div class="cell"><span class="lid" style="--lc:#7cc8ff">W</span><span class="pills"><i class="tb"></i><i class="gc"></i></span></div><div class="cell"><span class="lid" style="--lc:#ffc35c">T</span><span class="pills"><i class="cp" style="--c:#ffc35c"></i><i class="tb"></i></span></div><div class="cell"><span class="lid" style="--lc:#ff8fb1">F</span><span class="pills"><i class="gc"></i><i class="cp" style="--c:#ff8fb1"></i></span></div><div class="cell"><span class="lid" style="--lc:#c6ff5e">S</span><span class="pills"><i class="tb"></i></span></div><div class="cell"><span class="lid" style="--lc:#f6f2ea">S</span><span class="pills"><i class="cp" style="--c:#7cc8ff"></i></span></div></div>
-      <div class="blister-strip strip-a"><i style="--c:#b9a7ff"></i><i class="t"></i><i style="--c:#ffc35c"></i><i class="empty"></i><i style="--c:#7cc8ff"></i></div>
+      <div class="organizer" aria-hidden="true"><div class="cell"><span class="lid" style="--lc:#5ef2b0">M</span><span class="pills"><i class="cp" style="--c:#e0243f"></i><i class="tb"></i></span></div><div class="cell"><span class="lid" style="--lc:#b9a7ff">T</span><span class="pills"><i class="cp" style="--c:#e0243f"></i></span></div><div class="cell"><span class="lid" style="--lc:#7cc8ff">W</span><span class="pills"><i class="tb"></i><i class="gc"></i></span></div><div class="cell"><span class="lid" style="--lc:#ffc35c">T</span><span class="pills"><i class="cp" style="--c:#e0243f"></i><i class="tb"></i></span></div><div class="cell"><span class="lid" style="--lc:#ff8fb1">F</span><span class="pills"><i class="gc"></i><i class="cp" style="--c:#e0243f"></i></span></div><div class="cell"><span class="lid" style="--lc:#c6ff5e">S</span><span class="pills"><i class="tb"></i></span></div><div class="cell"><span class="lid" style="--lc:#f6f2ea">S</span><span class="pills"><i class="cp" style="--c:#e0243f"></i></span></div></div>
+      <div class="blister-strip strip-a"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="empty"></i><i style="--c:#e0243f"></i></div>
       <div class="bottle">
         <div class="cap"></div>
         <div class="body"><div class="label-rx">
@@ -235,20 +237,73 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
     <div class="fresh-track"><div class="fresh-row" id="freshRow"></div></div>
   </div>
 
+
+  <section id="formula" class="showcase"><span class="secno" aria-hidden="true">00</span>
+    <span class="kicker tag-mono">the full formula</span>
+    <h2>Everything it actually does.</h2>
+    <p class="sub">Not a link list. A whole page that's alive: your music, your Discord, your stats and badges, all moving in real time.</p>
+    <div class="bento">
+      <div class="tile t-discord">
+        <span class="tl">live discord</span>
+        <div class="dc"><div class="dcav"><i></i></div><div><b>yourname</b><small>online · listening to Spotify</small></div></div>
+        <div class="dcgame"><div class="dcart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a2.5 2.5 0 0 1-4.4 1.1L15 16H9l-1.7 2.1A2.5 2.5 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7z" fill="currentColor"/></svg></div><div><b>Playing Valorant</b><small>ranked · <span class="tick" data-start="4320">1:12:00</span> elapsed</small></div></div>
+        <p>Status, game, server tag and Discord badges, updating every few seconds.</p>
+      </div>
+      <div class="tile t-lyrics">
+        <span class="tl">synced lyrics</span>
+        <div class="lyr" aria-hidden="true"><div class="lyrin"><p>the night is young and so are we</p><p>every word lights up in time</p><p>right when the song gets there</p><p>no scrolling, no searching</p><p>it just knows the line</p><p>the night is young and so are we</p></div></div>
+        <p>Words light up as your song plays, from your playlist or what you're playing on Spotify.</p>
+      </div>
+      <div class="tile t-badges">
+        <span class="tl">badges</span>
+        <div class="bdg"><span class="b b1">overdose · 5k</span><span class="b b2">pharmacist</span><span class="b b3">winter '26</span><span class="b b4">long-term</span></div>
+        <div class="rare"><span>controlled · 10k</span><span class="rbar"><i></i></span><small>52% there · held by 3%</small></div>
+        <p>Earned, never bought. Progress bars, rarity and a popup when one unlocks.</p>
+      </div>
+      <div class="tile t-stats">
+        <span class="tl">your visitors</span>
+        <div class="stn"><b>12,408</b><small>views · 30 days <em>+38%</em></small></div>
+        <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0243f" stop-opacity=".35"/><stop offset="1" stop-color="#e0243f" stop-opacity="0"/></linearGradient></defs><path class="area" d="M0 60 L30 52 L60 56 L90 40 L120 44 L150 30 L180 34 L210 20 L240 24 L270 10 L300 14 L300 70 L0 70Z" fill="url(#sg)"/><path class="line" d="M0 60 L30 52 L60 56 L90 40 L120 44 L150 30 L180 34 L210 20 L240 24 L270 10 L300 14" fill="none" stroke="#e0243f" stroke-width="2"/></svg>
+        <div class="ctry"><span>UK <i style="--w:78%"></i></span><span>US <i style="--w:54%"></i></span><span>DE <i style="--w:22%"></i></span></div>
+      </div>
+      <div class="tile t-open">
+        <span class="tl">openings</span>
+        <div class="opn" aria-hidden="true"><div class="cur l"></div><div class="cur r"></div><span class="ot">click to enter</span></div>
+        <p>Curtains, shutters, a pill bottle that bursts, a hacker boot-up. Your song starts when they click.</p>
+      </div>
+      <div class="tile t-listen">
+        <span class="tl">listening · last.fm</span>
+        <div class="np"><div class="npart"><span class="eq"><i></i><i></i><i></i><i></i></span></div><div><b>now playing</b><small>whatever you're on, live</small></div></div>
+        <div class="lsttop"><span>1 <b>your #1 artist</b><i style="--w:100%"></i></span><span>2 <b>runner-up</b><i style="--w:64%"></i></span><span>3 <b>on repeat</b><i style="--w:43%"></i></span></div>
+      </div>
+      <div class="tile t-music">
+        <span class="tl">music</span>
+        <div class="srcs"><span class="s sp">spotify</span><span class="s sc">soundcloud</span><span class="s up">mp3</span></div>
+        <div class="mp"><span class="mpb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg></span><div class="mpbar"><i></i></div></div>
+        <p>Paste a link or upload songs. Cover art fills in, and it plays the moment they enter.</p>
+      </div>
+      <div class="tile t-tpl">
+        <span class="tl">templates & saved looks</span>
+        <div class="fan" aria-hidden="true"><span class="c1"></span><span class="c2"></span><span class="c3"></span></div>
+        <p>Start from a template in one click, save your page as a look and switch back any time.</p>
+      </div>
+    </div>
+  </section>
+
   <section id="mix"><span class="secno" aria-hidden="true">01</span>
     <span class="kicker tag-mono"><span class="capsule" style="--w:22px;--a:var(--mint)"></span> no account needed</span>
     <h2>Shake the bottle.</h2>
-    <p class="sub">A working {{SITE}} page sits below. Mix the ingredients on the right and it changes in front of you.</p>
+    <p class="sub">A real {{SITE}} page sits below. Mix the ingredients on the right and watch it change. Nothing you try here is saved.</p>
     <div class="mix">
       <iframe id="demo" src="/demo?preview=1" title="A sample page you can restyle"></iframe>
       <aside id="ctrls">
         <div class="grp"><span class="tag-mono">Formula</span><div class="chips" id="formulas"></div></div>
       </aside>
     </div>
-    <div class="mixbar"><code>{{SITE}}/<b>you</b></code><button class="btn small" id="replay" style="margin-left:auto">Play the opening again</button></div>
+    <div class="mixbar"><a id="demoLink" href="#" style="text-decoration:none"><code>{{SITE}}/<b id="demoName">you</b></code></a><button class="btn small" id="replay" style="margin-left:auto">Play the opening again</button></div>
   </section>
 
-  <div class="divider" aria-hidden="true"><div class="blister-strip"><i style="--c:#5ef2b0"></i><i class="t"></i><i style="--c:#b9a7ff"></i><i class="t"></i><i style="--c:#ffc35c"></i><i class="empty"></i><i style="--c:#7cc8ff"></i><i class="t"></i><i style="--c:#ff8fb1"></i></div></div>
+  <div class="divider" aria-hidden="true"><div class="blister-strip"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="empty"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i></div></div>
   <section id="facts"><span class="secno" aria-hidden="true">02</span>
     <span class="kicker tag-mono"><span class="capsule" style="--w:22px;--a:var(--amber)"></span> read the label</span>
     <h2>What's in the bottle.</h2>
@@ -274,7 +329,7 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
     </div>
   </section>
 
-  <div class="divider" aria-hidden="true"><div class="blister-strip"><i style="--c:#5ef2b0"></i><i class="t"></i><i style="--c:#b9a7ff"></i><i class="t"></i><i style="--c:#ffc35c"></i><i class="empty"></i><i style="--c:#7cc8ff"></i><i class="t"></i><i style="--c:#ff8fb1"></i></div></div>
+  <div class="divider" aria-hidden="true"><div class="blister-strip"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="empty"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i></div></div>
   <section id="shelf"><span class="secno" aria-hidden="true">03</span>
     <span class="kicker tag-mono"><span class="capsule" style="--w:22px;--a:var(--violet)"></span> staff picks</span>
     <h2>On the shelf.</h2>
@@ -282,7 +337,7 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
     <div class="shelf" id="featured"><div class="empty-shelf">The shelf is being stocked. Check back soon.</div></div>
   </section>
 
-  <div class="divider" aria-hidden="true"><div class="blister-strip"><i style="--c:#5ef2b0"></i><i class="t"></i><i style="--c:#b9a7ff"></i><i class="t"></i><i style="--c:#ffc35c"></i><i class="empty"></i><i style="--c:#7cc8ff"></i><i class="t"></i><i style="--c:#ff8fb1"></i></div></div>
+  <div class="divider" aria-hidden="true"><div class="blister-strip"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="empty"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i></div></div>
   <section id="dosage"><span class="secno" aria-hidden="true">04</span>
     <span class="kicker tag-mono"><span class="capsule" style="--w:22px"></span> pick a strength</span>
     <h2>Dosage.</h2>
@@ -314,7 +369,7 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
 
   <section class="cta">
     <div class="cta-box">
-      <div class="blister-strip" aria-hidden="true"><i style="--c:#5ef2b0"></i><i class="t"></i><i style="--c:#b9a7ff"></i><i style="--c:#ffc35c"></i><i class="t"></i><i style="--c:#7cc8ff"></i></div>
+      <div class="blister-strip" aria-hidden="true"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i></div>
       <h2>Your page is one name away.</h2>
       <p class="muted">Pick a name, fill the prescription, and make it yours in a few minutes.</p>
       <a class="btn primary" href="/signup">Fill my prescription</a>
@@ -368,7 +423,7 @@ const merge = (a, b) => { for (const k of Object.keys(b)) { if (b[k] && typeof b
 const setPath = (o, path, v) => { const ks = path.split("."); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
 const getPath = (o, path) => path.split(".").reduce((a, k) => a && a[k], o);
 const ctrls = document.getElementById("ctrls");
-document.getElementById("formulas").innerHTML = Object.keys(FORMULAS).map((n, i) => `<button class="chip" data-f="${n}" aria-pressed="${i === 0}">${n}</button>`).join("");
+document.getElementById("formulas").innerHTML = `<button class="chip" data-f="__orig" aria-pressed="true">As it is</button>` + Object.keys(FORMULAS).map((n) => `<button class="chip" data-f="${n}" aria-pressed="false">${n}</button>`).join("");
 ctrls.insertAdjacentHTML("beforeend", GROUPS.map(([t, k, opts]) => `<div class="grp"><span class="tag-mono">${t}</span><div class="chips">${opts.map(([v, l]) => `<button class="chip" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div></div>`).join(""));
 const syncChips = () => document.querySelectorAll("[data-k]").forEach((b) => {
   const cur = b.dataset.k === "enter.type" ? (demoData.profile.enter.show ? demoData.profile.enter.type : "off") : getPath(demoData.profile, b.dataset.k);
@@ -377,12 +432,15 @@ const syncChips = () => document.querySelectorAll("[data-k]").forEach((b) => {
 const send = (enter) => { try { demo.contentWindow.postMessage({ type: "dose-preview", data: { ...demoData, __enter: enter } }, location.origin); } catch {} };
 demo.addEventListener("load", () => {
   try { demoData = JSON.parse(JSON.stringify(demo.contentWindow.__DATA)); } catch { return; }
-  const p = demoData.profile; p.enter.show = true; p.enter.type = "curtain"; p.underName.style = "plain";
-  merge(p, FORMULAS["Night shift"]); send(false); syncChips();
+  // the real page as it is; formulas and chips only change it once the visitor clicks one
+  if (demoData.username && demoData.username !== "you") { document.getElementById("demoName").textContent = demoData.username; document.getElementById("demoLink").href = "/" + demoData.username; }
+  demoData.__orig = JSON.parse(JSON.stringify(demoData.profile));
+  document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.f === "__orig"));
+  syncChips();
 });
 ctrls.addEventListener("click", (e) => {
   const f = e.target.closest("[data-f]");
-  if (f && demoData) { document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x === f)); merge(demoData.profile, JSON.parse(JSON.stringify(FORMULAS[f.dataset.f]))); send(false); syncChips(); return; }
+  if (f && demoData) { document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x === f)); if (f.dataset.f === "__orig") demoData.profile = JSON.parse(JSON.stringify(demoData.__orig)); else merge(demoData.profile, JSON.parse(JSON.stringify(FORMULAS[f.dataset.f]))); send(false); syncChips(); return; }
   const b = e.target.closest("[data-k]"); if (!b || !demoData) return;
   if (b.dataset.k === "enter.type") { demoData.profile.enter.show = b.dataset.v !== "off"; if (b.dataset.v !== "off") demoData.profile.enter.type = b.dataset.v; syncChips(); send(demoData.profile.enter.show); return; }
   setPath(demoData.profile, b.dataset.k, b.dataset.v); syncChips(); send(false);
@@ -429,6 +487,8 @@ input.addEventListener("input", () => {
 });
 document.getElementById("claim").addEventListener("submit", (e) => { e.preventDefault(); location.href = "/signup" + (input.value ? "?name=" + encodeURIComponent(input.value) : ""); });
 </script>
+<script>window.__PILL_THEME = { colors: [["#e0243f", "#f6f2ea"], ["#e0243f", "#f6f2ea"], ["#b3122b", "#f6f2ea"], ["#e0243f", "#1a1a1a"], ["#f6f2ea", "#f6f2ea"], ["#ff4d66", "#f6f2ea"]], tablets: ["#f6f2ea", "#f6f2ea", "#ffd6dc", "#e8e8e8"] };</script>
 <script src="/assets/fx.js"></script>
+<script src="/assets/home.js"></script>
 </body>
 </html>
