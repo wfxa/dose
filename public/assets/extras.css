@@ -606,13 +606,15 @@ body .name.grad.gshim .ch{background-image:var(--band),linear-gradient(90deg,var
 body .name.grad.gmove.gshim .ch{background-image:var(--band),linear-gradient(90deg,var(--g1),var(--g2),var(--g3),var(--g1))!important;background-size:calc(var(--nw,240px) * 3) 100%,calc(var(--nw,240px) * 3) 100%!important;background-repeat:no-repeat,repeat-x!important;background-position:var(--bandpos),calc(var(--cx,0px) * -1 - var(--gp) * var(--nw,240px) * 3) 0!important}
 @media (prefers-reduced-motion:reduce){.namewrap:has(> .name.gshim .ch){animation:none}}
 /* ===== badge shimmer: light runs across each badge, one after another ===== */
-:is(.bdsh-sweep,.bdsh-glass) .badges .badge{position:relative;overflow:hidden;isolation:isolate}
-:is(.bdsh-sweep,.bdsh-glass) .badges .badge::after{content:"";position:absolute;top:-30%;bottom:-30%;width:60%;left:-120%;transform:skewX(-25deg);pointer-events:none;z-index:2}
-.bdsh-sweep .badges .badge::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:bdsweep 3.2s ease-in-out infinite;animation-delay:calc(var(--bi,0) * .12s)}
-@keyframes bdsweep{0%,55%{left:-120%}85%,100%{left:160%}}
-.bdsh-glass .badges .badge::after{width:55%;background:linear-gradient(to right,rgba(255,255,255,.13) 0%,rgba(255,255,255,.13) 77%,rgba(255,255,255,.55) 92%,rgba(255,255,255,0) 100%);animation:bdglass 4s ease-in-out infinite alternate;animation-delay:calc(var(--bi,0) * .15s)}
-@keyframes bdglass{0%{left:-120%}100%{left:160%}}
-@media (prefers-reduced-motion:reduce){:is(.bdsh-sweep,.bdsh-glass) .badges .badge::after{animation:none;display:none}}
+/* shimmer lives in ::before and stays inside the badge, so ::after is free for the hover label */
+:is(.bdsh-sweep,.bdsh-glass) .badges .badge{position:relative}
+:is(.bdsh-sweep,.bdsh-glass) .badges .badge::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background-repeat:no-repeat;background-size:300% 100%;background-position:150% 0}
+.bdsh-sweep .badges .badge::before{background-image:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.75) 50%,transparent 58%);animation:bdsweep 3.2s ease-in-out infinite;animation-delay:calc(var(--bi,0) * .12s)}
+@keyframes bdsweep{0%,55%{background-position:150% 0}85%,100%{background-position:-50% 0}}
+.bdsh-glass .badges .badge::before{background-image:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.13) 31%,rgba(255,255,255,.13) 46%,rgba(255,255,255,.55) 50%,transparent 52%);animation:bdglass 4s ease-in-out infinite alternate;animation-delay:calc(var(--bi,0) * .15s)}
+@keyframes bdglass{0%{background-position:150% 0}100%{background-position:-50% 0}}
+:is(.bdsh-sweep,.bdsh-glass) .badges .badge:hover::after,:is(.bdsh-sweep,.bdsh-glass) .badges .badge:focus-visible::after{z-index:6}
+@media (prefers-reduced-motion:reduce){:is(.bdsh-sweep,.bdsh-glass) .badges .badge::before{animation:none;display:none}}
 .lsn-note{margin:0;padding:8px 12px;border-radius:10px;font-size:12px;background:rgba(255,190,90,.1);border:1px solid rgba(255,190,90,.35);color:#ffd48a;text-align:center}.lsn-note small{opacity:.7}
 /* "… is editing their page" */
 .editing-now{position:fixed;top:16px;left:50%;translate:-50% -14px;z-index:55;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 11px;border-radius:99px;background:rgba(14,14,18,.72);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--text);font-size:12.5px;opacity:0;transition:opacity .35s,translate .35s;pointer-events:none}
