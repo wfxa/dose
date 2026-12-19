@@ -628,16 +628,28 @@
   const SIMPLE = {
     home: { title: "Home", icon: "eye" }, formulas: { title: "Formulas", icon: "flame" }, badges: { title: "Badges", icon: "gem" }, stats: { title: "Stats", icon: "trophy" }, account: { title: "Account", icon: "shield" },
   };
-  const NAV = [["", ["home", "formulas"]], ["Edit page", ["profile", "media", "style", "effects", "cursor", "links", "widgets", "sections", "music", "live", "sharing", "pages"]], ["You", ["badges", "stats", "account"]]];
+  // grouped by what you are doing: what is on the page, how it looks, how it is laid out, then you and your settings
+  const NAV = [["", ["home"]], ["Content", ["profile", "links", "widgets", "music", "live"]], ["Look", ["formulas", "style", "media", "effects", "cursor"]], ["Layout", ["sections", "pages"]], ["You", ["badges", "stats"]], ["Settings", ["sharing", "account"]]];
+  const navShut = (() => { try { return JSON.parse(localStorage.getItem("dose-nav-shut") || "[]"); } catch { return []; } })();
 
   /* ================= rendering ================= */
   function renderSide() {
-    side.innerHTML = `<a class="logo" href="/"><i></i>${esc(me.site)}</a>` + NAV.map(([g, ids]) => (g ? `<div class="grp">${g}</div>` : "") + ids.map((id) => {
-      const v = VIEWS[id] || SIMPLE[id]; return `<button data-s="${id}" aria-current="${id === view}">${svgIcon(v.icon)}${v.title}</button>`;
-    }).join("")).join("") + (isStaff ? `<div class="grp">Site</div><button onclick="location.href='/admin'">${svgIcon("crown")}Owner panel</button>` : "") +
+    const item = (id) => { const v = VIEWS[id] || SIMPLE[id]; return v ? `<button data-s="${id}" aria-current="${id === view}">${svgIcon(v.icon)}<span>${v.title}</span></button>` : ""; };
+    side.innerHTML = `<a class="logo" href="/"><i></i>${esc(me.site)}</a><nav class="snav" aria-label="Dashboard">` + NAV.map(([g, ids]) => {
+      if (!g) return ids.map(item).join("");
+      const open = !navShut.includes(g) || ids.includes(view);
+      return `<div class="sgrp${open ? "" : " shut"}"><button class="grp" data-g="${g}" aria-expanded="${open}">${g}<i aria-hidden="true"></i></button><div class="sitems">${ids.map(item).join("")}</div></div>`;
+    }).join("") + (isStaff ? `<div class="sgrp"><div class="grp">Site</div><div class="sitems"><button onclick="location.href='/admin'">${svgIcon("crown")}<span>Owner panel</span></button></div></div>` : "") + `</nav>` +
       (premium ? "" : `<div class="upsell"><span class="capsule" style="--w:34px"></span><b>Extra strength</b><small>Manga chapters, video backgrounds, your own CSS, more songs and links.</small></div>`) +
       `<div class="me"><span class="av">${draft.avatar.src ? `<img src="${esc(draft.avatar.src)}" alt="">` : esc(me.username.slice(0, 2))}</span><span style="min-width:0;flex:1"><b>${esc(me.username)}</b><span class="muted">#${me.memberNo}${premium ? " · premium" : " · free"}</span></span></div>`;
     $$("[data-s]", side).forEach((b) => (b.onclick = () => show(b.dataset.s)));
+    // fold a group away; remembered on this device
+    $$("[data-g]", side).forEach((b) => (b.onclick = () => {
+      const g = b.dataset.g, box = b.parentElement, shut = !box.classList.contains("shut");
+      box.classList.toggle("shut", shut); b.setAttribute("aria-expanded", !shut);
+      const i = navShut.indexOf(g); if (shut && i < 0) navShut.push(g); if (!shut && i >= 0) navShut.splice(i, 1);
+      try { localStorage.setItem("dose-nav-shut", JSON.stringify(navShut)); } catch {}
+    }));
   }
   function show(id, keep) {
     pvAccent();
@@ -1346,4 +1358,46 @@
   const dq = new URLSearchParams(location.search).get("discord");
   if (dq) { window.history.replaceState(null, "", location.pathname + location.hash); toast(dq === "linked" ? "Discord linked. Your live status is on." : "That Discord account is already linked to another page.", dq !== "linked"); }
   renderSide(); show(view); histBtns();
+})();
+
+// Starfield background (shared by the dashboard): twinkling stars that drift with the scroll, and now and then a shooting star with a red tail.
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // background: twinkling stars that drift with the scroll, and now and then a shooting star with a red tail
+  (() => {
+    const cv = document.createElement("canvas"); cv.className = "home-stars"; cv.setAttribute("aria-hidden", "true"); document.body.prepend(cv);
+    const g = cv.getContext("2d"); let W, H, dpr, stars = [], shoot = null, nextShot = performance.now() + 3000, raf;
+    const size = () => {
+      dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.min(220, Math.round((W * H) / 7000));
+      stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H * 3, r: Math.random() < 0.08 ? 1.3 + Math.random() * 0.6 : 0.3 + Math.random() * 0.9, d: 0.15 + Math.random() * 0.85, t: Math.random() * 6.28, s: 0.4 + Math.random() * 1.6 }));
+    };
+    const draw = (now) => {
+      g.clearRect(0, 0, W, H);
+      const sy = scrollY;
+      for (const st of stars) {
+        // far stars (small d) move less with the scroll than near ones
+        const y = (((st.y - sy * st.d * 0.25) % (H * 3)) + H * 3) % (H * 3); if (y > H) continue;
+        const a = reduce ? 0.6 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(st.t + now * 0.001 * st.s));
+        g.globalAlpha = a * (0.4 + st.d * 0.6); g.fillStyle = "#fff"; g.beginPath(); g.arc(st.x, y, st.r, 0, 6.283); g.fill();
+        if (st.r > 1.3) { g.globalAlpha = a * 0.15; g.beginPath(); g.arc(st.x, y, st.r * 4, 0, 6.283); g.fill(); }
+      }
+      if (!reduce) {
+        if (!shoot && now > nextShot) { const fromLeft = Math.random() < 0.5; shoot = { x: fromLeft ? Math.random() * W * 0.5 : W * 0.5 + Math.random() * W * 0.5, y: Math.random() * H * 0.4, vx: (fromLeft ? 1 : -1) * (7 + Math.random() * 4), vy: 2.5 + Math.random() * 2, life: 0 }; }
+        if (shoot) {
+          shoot.life++; shoot.x += shoot.vx; shoot.y += shoot.vy;
+          const tail = 14, fade = Math.min(1, shoot.life / 8) * Math.max(0, 1 - shoot.life / 70);
+          const grd = g.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx * tail, shoot.y - shoot.vy * tail);
+          grd.addColorStop(0, `rgba(255,255,255,${fade})`); grd.addColorStop(0.3, `rgba(224,36,63,${fade * 0.7})`); grd.addColorStop(1, "rgba(224,36,63,0)");
+          g.globalAlpha = 1; g.strokeStyle = grd; g.lineWidth = 1.6; g.lineCap = "round"; g.beginPath(); g.moveTo(shoot.x, shoot.y); g.lineTo(shoot.x - shoot.vx * tail, shoot.y - shoot.vy * tail); g.stroke();
+          if (shoot.life > 70 || shoot.x < -200 || shoot.x > W + 200 || shoot.y > H + 100) { shoot = null; nextShot = now + 5000 + Math.random() * 9000; }
+        }
+      }
+      g.globalAlpha = 1;
+    };
+    const loop = (now) => { draw(now); raf = requestAnimationFrame(loop); };
+    size(); addEventListener("resize", size);
+    if (reduce) { draw(0); addEventListener("scroll", () => draw(0), { passive: true }); addEventListener("resize", () => draw(0)); }
+    else { raf = requestAnimationFrame(loop); document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(loop); }); }
+  })();
 })();

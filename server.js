@@ -1587,19 +1587,7 @@ async function route(req, res) {
   if (p === "/admin") return me && !me.imp_by && permsFor(me).size > 0 ? send(res, 200, template("admin.html"), { "Cache-Control": "no-store" }) : redirect(res, me ? "/dashboard" : "/login");
   if (p === "/leaderboard") return send(res, 200, template("leaderboard.html"));
   if (p === "/demo") {
-    // The "try it" builder on the home page shows a real page: DEMO_USER if set, else the site owner's.
-    // Visitors' changes only happen in their own browser; nothing is saved, and views/clicks aren't counted.
-    const showcase = process.env.DEMO_USER
-      ? db.prepare("SELECT * FROM users WHERE username = ? COLLATE NOCASE AND banned = 0").get(process.env.DEMO_USER)
-      : db.prepare("SELECT * FROM users WHERE role = 'owner' AND banned = 0 ORDER BY member_no LIMIT 1").get();
-    if (showcase) {
-      const data = { ...publicUser(showcase), demo: true };
-      const html = template("profile.html").replace("{{TITLE}}", "demo").replaceAll("{{DESC}}", "").replaceAll("{{OG_TITLE}}", "").replace("{{OG_IMAGE}}", "")
-        .replace("{{URL}}", "").replace("{{COLOR}}", data.profile.colors.accent || "#ff2e4d").replace("{{ROBOTS}}", '<meta name="robots" content="noindex">').replace("{{ICON}}", "/assets/favicon.svg")
-        .replace("{{CUSTOM_CSS}}", () => data.profile.customCss || "").replace("{{DATA}}", () => JSON.stringify(data).replace(/</g, "\\u003c"));
-      return send(res, 200, html, { "Cache-Control": "no-store" });
-    }
-    // no owner yet: a pretend page
+    // A pretend page for the "try it" builder on the home page.
     const prof = Profile.DEFAULTS(); prof.displayName = "you"; prof.aboveName = "hi, it's"; prof.details.location = "anywhere";
     prof.socials = ["discord", "spotify", "instagram", "tiktok"].map((x, i) => ({ id: "d" + i, platform: x, url: "https://example.com" }));
     prof.linkButtons = [{ id: "b1", label: "my music", url: "https://example.com", icon: "" }];

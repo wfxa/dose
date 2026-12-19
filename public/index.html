@@ -293,14 +293,14 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
   <section id="mix"><span class="secno" aria-hidden="true">01</span>
     <span class="kicker tag-mono"><span class="capsule" style="--w:22px;--a:var(--mint)"></span> no account needed</span>
     <h2>Shake the bottle.</h2>
-    <p class="sub">A real {{SITE}} page sits below. Mix the ingredients on the right and watch it change. Nothing you try here is saved.</p>
+    <p class="sub">A working {{SITE}} page sits below. Mix the ingredients on the right and it changes in front of you.</p>
     <div class="mix">
       <iframe id="demo" src="/demo?preview=1" title="A sample page you can restyle"></iframe>
       <aside id="ctrls">
         <div class="grp"><span class="tag-mono">Formula</span><div class="chips" id="formulas"></div></div>
       </aside>
     </div>
-    <div class="mixbar"><a id="demoLink" href="#" style="text-decoration:none"><code>{{SITE}}/<b id="demoName">you</b></code></a><button class="btn small" id="replay" style="margin-left:auto">Play the opening again</button></div>
+    <div class="mixbar"><code>{{SITE}}/<b>you</b></code><button class="btn small" id="replay" style="margin-left:auto">Play the opening again</button></div>
   </section>
 
   <div class="divider" aria-hidden="true"><div class="blister-strip"><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i><i class="empty"></i><i style="--c:#e0243f"></i><i class="t"></i><i style="--c:#e0243f"></i></div></div>
@@ -423,7 +423,7 @@ const merge = (a, b) => { for (const k of Object.keys(b)) { if (b[k] && typeof b
 const setPath = (o, path, v) => { const ks = path.split("."); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; };
 const getPath = (o, path) => path.split(".").reduce((a, k) => a && a[k], o);
 const ctrls = document.getElementById("ctrls");
-document.getElementById("formulas").innerHTML = `<button class="chip" data-f="__orig" aria-pressed="true">As it is</button>` + Object.keys(FORMULAS).map((n) => `<button class="chip" data-f="${n}" aria-pressed="false">${n}</button>`).join("");
+document.getElementById("formulas").innerHTML = Object.keys(FORMULAS).map((n, i) => `<button class="chip" data-f="${n}" aria-pressed="${i === 0}">${n}</button>`).join("");
 ctrls.insertAdjacentHTML("beforeend", GROUPS.map(([t, k, opts]) => `<div class="grp"><span class="tag-mono">${t}</span><div class="chips">${opts.map(([v, l]) => `<button class="chip" data-k="${k}" data-v="${v}">${l}</button>`).join("")}</div></div>`).join(""));
 const syncChips = () => document.querySelectorAll("[data-k]").forEach((b) => {
   const cur = b.dataset.k === "enter.type" ? (demoData.profile.enter.show ? demoData.profile.enter.type : "off") : getPath(demoData.profile, b.dataset.k);
@@ -432,15 +432,12 @@ const syncChips = () => document.querySelectorAll("[data-k]").forEach((b) => {
 const send = (enter) => { try { demo.contentWindow.postMessage({ type: "dose-preview", data: { ...demoData, __enter: enter } }, location.origin); } catch {} };
 demo.addEventListener("load", () => {
   try { demoData = JSON.parse(JSON.stringify(demo.contentWindow.__DATA)); } catch { return; }
-  // the real page as it is; formulas and chips only change it once the visitor clicks one
-  if (demoData.username && demoData.username !== "you") { document.getElementById("demoName").textContent = demoData.username; document.getElementById("demoLink").href = "/" + demoData.username; }
-  demoData.__orig = JSON.parse(JSON.stringify(demoData.profile));
-  document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.f === "__orig"));
-  syncChips();
+  const p = demoData.profile; p.enter.show = true; p.enter.type = "curtain"; p.underName.style = "plain";
+  merge(p, FORMULAS["Night shift"]); send(false); syncChips();
 });
 ctrls.addEventListener("click", (e) => {
   const f = e.target.closest("[data-f]");
-  if (f && demoData) { document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x === f)); if (f.dataset.f === "__orig") demoData.profile = JSON.parse(JSON.stringify(demoData.__orig)); else merge(demoData.profile, JSON.parse(JSON.stringify(FORMULAS[f.dataset.f]))); send(false); syncChips(); return; }
+  if (f && demoData) { document.querySelectorAll("[data-f]").forEach((x) => x.setAttribute("aria-pressed", x === f)); merge(demoData.profile, JSON.parse(JSON.stringify(FORMULAS[f.dataset.f]))); send(false); syncChips(); return; }
   const b = e.target.closest("[data-k]"); if (!b || !demoData) return;
   if (b.dataset.k === "enter.type") { demoData.profile.enter.show = b.dataset.v !== "off"; if (b.dataset.v !== "off") demoData.profile.enter.type = b.dataset.v; syncChips(); send(demoData.profile.enter.show); return; }
   setPath(demoData.profile, b.dataset.k, b.dataset.v); syncChips(); send(false);
