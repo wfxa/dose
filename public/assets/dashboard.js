@@ -1086,29 +1086,42 @@
   const url = () => `${location.origin}/${me.username}`;
   const greet = () => { const h = new Date().getHours(); return h < 5 ? "up late" : h < 12 ? "good morning" : h < 18 ? "good afternoon" : "good evening"; };
   const SIMPLE_VIEWS = {
-    home: () => `${me.announcement ? `<div class="banner-note">${svgIcon("bolt")}<span>${esc(me.announcement)}</span></div>` : ""}<div class="stack">
-      <div class="welcome">
-        <span class="wav">${draft.avatar.src ? `<img src="${esc(draft.avatar.src)}" alt="">` : esc((draft.displayName || me.username).slice(0, 2))}</span>
-        <div class="wtxt"><span class="tag-mono">${greet()} · case #${me.memberNo}</span><h1>${esc(draft.displayName || me.username)}</h1>
-          <div class="wbadges">${me.badges.slice(0, 6).map((b) => `<span class="itile" style="--c:${esc(b.color)};width:26px;height:26px;border-radius:8px" title="${esc(b.name)}">${svgIcon(b.icon)}</span>`).join("")}</div></div>
-        <div class="wspark"><span class="tag-mono">visits · 7 days</span><b id="wk">–</b><svg id="spark" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-      </div>
-      <div class="urlbox"><a href="/${esc(me.username)}" target="_blank" rel="noopener">${esc(url())}</a><button class="btn small" id="copyUrl">Copy link</button></div>
-      <div class="kpis"><div class="kpi"><small>visits, all time</small><b>${me.views.toLocaleString()}</b></div><div class="kpi"><small>case no.</small><b>#${me.memberNo}</b></div>
-        <div class="kpi"><small>links on page</small><b>${draft.socials.length + draft.linkButtons.length}</b></div><div class="kpi"><small>charge</small><b style="color:${premium ? "var(--accent)" : "inherit"}">${premium ? "Felony" : "Misdemeanor"}</b>${me.premiumUntil ? `<small>until ${new Date(me.premiumUntil).toLocaleDateString("en-GB")}</small>` : ""}</div></div>
-      <div class="twocol">
-        <div class="panel"><h3>Case file</h3><p class="pdesc">Printed with your case number, which never changes.</p>
-          <div class="label-rx rxcard"><header><span><span class="rx">Case</span> ${esc(me.site)}</span><span style="font-size:11px">No. ${String(me.memberNo).padStart(4, "0")}</span></header>
-            <div class="ln"><span>suspect</span><b>${esc(draft.displayName || me.username)}</b></div><div class="ln"><span>address</span><b>${esc(location.host)}/${esc(me.username)}</b></div>
-            <div class="ln"><span>opened</span><b>${new Date(me.joined).toLocaleDateString("en-GB")}</b></div><div class="ln"><span>charge</span><b>${premium ? "felony" : "misdemeanor"}</b></div>
-            <small>Anything you post can be used as evidence.</small></div><br><button class="btn small" id="dlCard">Download card</button></div>
-        <div class="panel"><h3>QR code</h3><p class="pdesc">Point a phone camera at it to open your page.</p><div style="display:flex;gap:14px;align-items:center"><div id="qr"></div><button class="btn small" id="dlQr">Download PNG</button></div></div>
-      </div>
-      <div class="panel"><h3>First steps</h3><ol style="padding-left:18px;display:flex;flex-direction:column;gap:6px;color:var(--muted)">
-        <li>Try a ready-made look in <a href="#formulas" data-go="formulas">Disguises</a>.</li>
-        <li>Add a picture in <a href="#media" data-go="media">Media</a> and a bio in <a href="#profile" data-go="profile">Profile</a>.</li>
-        <li>Put your accounts in <a href="#links" data-go="links">Links</a>.</li>
-        <li>Press <kbd>Ctrl K</kbd> any time to search every setting.</li></ol></div></div>`,
+    home: () => {
+      const nm = esc(draft.displayName || me.username), no = String(me.memberNo).padStart(4, "0"), links = draft.socials.length + draft.linkButtons.length;
+      const leads = [["Add a picture", "media", !!draft.avatar.src], ["Write a bio", "profile", !!(draft.bio || "").trim()], ["Add your links", "links", links > 0], ["Try a disguise", "formulas", false], ["Get your first visitor", "sharing", me.views > 0]];
+      const solved = leads.filter((l) => l[2]).length;
+      return `${me.announcement ? `<div class="banner-note">${svgIcon("bolt")}<span>${esc(me.announcement)}</span></div>` : ""}<div class="hq">
+      <section class="hq-top">
+        <div class="hq-tape"><span>CRIME SCENE · DO NOT CROSS · CRIME SCENE · DO NOT CROSS · CRIME SCENE · DO NOT CROSS · CRIME SCENE · DO NOT CROSS ·</span></div>
+        <div class="hq-mug"><div class="hq-chart"><i>6'</i><i>5'</i><i>4'</i></div>
+          <span class="hq-av">${draft.avatar.src ? `<img src="${esc(draft.avatar.src)}" alt="">` : esc((draft.displayName || me.username).slice(0, 2))}</span>
+          <span class="hq-plate">${esc(me.site).toUpperCase()} PD<b>${no}</b></span></div>
+        <div class="hq-who"><span class="hq-k">${greet()} · case #${no}</span><h1>${nm}</h1>
+          <div class="wbadges hq-badges">${me.badges.map((b) => `<span class="itile hq-b" tabindex="0" style="--c:${esc(b.color)}">${svgIcon(b.icon)}<span class="hq-tip2"><b>${esc(b.name)}</b>${b.description ? `<small>${esc(b.description)}</small>` : ""}</span></span>`).join("")}</div>
+          <div class="hq-url"><span class="hq-k">address on file</span><a href="/${esc(me.username)}" target="_blank" rel="noopener">${esc(location.host)}/<b>${esc(me.username)}</b></a><button class="btn small" id="copyUrl">Copy</button></div></div>
+        <div class="hq-date"><span class="hq-k">today</span><b id="hqDay">–</b><span id="hqDate">–</span><span class="hq-clock" id="hqClock">--:--:--</span><span class="hq-stamp">case open</span></div>
+      </section>
+      <section class="hq-ex">
+        <div class="hq-tag"><i>A</i><small>visits · all time</small><b>${me.views.toLocaleString()}</b></div>
+        <div class="hq-tag hq-sv"><i>B</i><small>visits · last 7 days</small><b id="wk">–</b><svg id="spark" viewBox="0 0 160 44" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+        <div class="hq-tag"><i>C</i><small>links on page</small><b>${links}</b></div>
+        <div class="hq-tag ${premium ? "hot" : ""}"><i>D</i><small>charge</small><b>${premium ? "Felony" : "Misdemeanor"}</b>${me.premiumUntil ? `<small>until ${new Date(me.premiumUntil).toLocaleDateString("en-GB")}</small>` : ""}</div>
+      </section>
+      <section class="hq-grid">
+        <div class="hq-card hq-file"><div class="hq-h"><h3>Case file</h3><button class="btn small" id="dlCard">Download</button></div>
+          <div class="hq-doc"><header><span><em>CASE</em> ${esc(me.site)}</span><span>No. ${no}</span></header>
+            <div class="ln"><span>suspect</span><b>${nm}</b></div><div class="ln"><span>address</span><b>${esc(location.host)}/${esc(me.username)}</b></div>
+            <div class="ln"><span>opened</span><b>${new Date(me.joined).toLocaleDateString("en-GB")}</b></div><div class="ln"><span>printed</span><b id="hqPrinted">–</b></div>
+            <div class="ln"><span>charge</span><b>${premium ? "felony" : "misdemeanor"}</b></div>
+            <small>Anything you post can be used as evidence.</small><span class="hq-filed">filed</span></div></div>
+        <div class="hq-card hq-qr"><div class="hq-h"><h3>Evidence tag</h3><button class="btn small" id="dlQr">Download</button></div>
+          <div class="hq-qrbox"><div id="qr"></div><div><span class="hq-k">scan to open</span><b>${esc(location.host)}/${esc(me.username)}</b><p>Point a phone camera at it.</p></div></div></div>
+        <div class="hq-card hq-leads"><div class="hq-h"><h3>Leads</h3><span class="hq-k">${solved} / ${leads.length} solved</span></div>
+          <div class="hq-bar"><i style="width:${(solved / leads.length) * 100}%"></i></div>
+          ${leads.map(([t, go, ok]) => `<a href="#${go}" data-go="${go}" class="hq-lead ${ok ? "ok" : ""}"><span class="hq-box">${ok ? "✓" : ""}</span>${t}<span class="hq-go">→</span></a>`).join("")}
+          <p class="hq-tip">Press <kbd>Ctrl K</kbd> to search every setting.</p></div>
+      </section></div>`;
+    },
     badges: () => {
       const owned = new Set(me.badges.map((b) => b.slug));
       // lower view badges you've passed count as done (only the highest one shows on your page)
@@ -1189,6 +1202,10 @@
       }));
     },
     home() {
+      const tick = () => { const c = $("#hqClock"); if (!c) return clearInterval(window.__hqT); const t = new Date();
+        c.textContent = t.toLocaleTimeString("en-GB"); $("#hqDay").textContent = t.toLocaleDateString("en-GB", { weekday: "long" });
+        $("#hqDate").textContent = t.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); $("#hqPrinted").textContent = t.toLocaleDateString("en-GB"); };
+      clearInterval(window.__hqT); tick(); window.__hqT = setInterval(tick, 1000);
       api("/api/me/analytics?days=7").then((d) => {
         const v = d.series.map((x) => x.views), max = Math.max(1, ...v), pts = v.map((n, i) => [(i / (v.length - 1)) * 160, 40 - (n / max) * 34]);
         const line = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("");
@@ -1197,7 +1214,7 @@
       }).catch(() => {});
       $$("[data-go]", main).forEach((a) => (a.onclick = (e) => { e.preventDefault(); show(a.dataset.go); }));
       $("#copyUrl").onclick = () => navigator.clipboard.writeText(url()).then(() => toast("Link copied.")).catch(() => toast("Couldn't copy. Select the link and copy it.", true));
-      if (window.QRCode) { new QRCode($("#qr"), { text: url(), width: 232, height: 232, colorDark: "#0a090c", colorLight: "#ffffff" });
+      if (window.QRCode) { new QRCode($("#qr"), { text: url(), width: 240, height: 240, colorDark: "#0a090c", colorLight: "#ffffff" });
         $("#dlQr").onclick = () => { const c = $("#qr canvas"); if (c) dl(c.toDataURL("image/png"), `${me.username}-qr.png`); }; }
       else { $("#qr").textContent = "QR unavailable"; $("#dlQr").remove(); }
       $("#dlCard").onclick = () => {
@@ -1208,8 +1225,8 @@
         x.fillStyle = "#fff"; x.fillText(me.site, 56 + x.measureText("CASE ").width, 98);
         x.fillStyle = "#fff"; x.textAlign = "right"; x.font = "600 26px 'Geist Mono', monospace"; x.fillText("No. " + String(me.memberNo).padStart(4, "0"), 904, 96); x.textAlign = "left";
         x.fillStyle = "#e11d34"; x.fillRect(56, 128, 848, 5);
-        const rows = [["suspect", draft.displayName || me.username], ["address", `${location.host}/${me.username}`], ["opened", new Date(me.joined).toLocaleDateString("en-GB")], ["charge", premium ? "felony" : "misdemeanor"]];
-        rows.forEach(([k, v], i) => { const y = 210 + i * 78; x.font = "26px 'Geist Mono', monospace"; x.fillStyle = "#8a7f80"; x.fillText(k, 56, y); x.textAlign = "right"; x.font = "600 30px 'Geist Mono', monospace"; x.fillStyle = "#fff"; x.fillText(v, 904, y); x.textAlign = "left";
+        const rows = [["suspect", draft.displayName || me.username], ["address", `${location.host}/${me.username}`], ["opened", new Date(me.joined).toLocaleDateString("en-GB")], ["printed", new Date().toLocaleDateString("en-GB")], ["charge", premium ? "felony" : "misdemeanor"]];
+        rows.forEach(([k, v], i) => { const y = 196 + i * 68; x.font = "26px 'Geist Mono', monospace"; x.fillStyle = "#8a7f80"; x.fillText(k, 56, y); x.textAlign = "right"; x.font = "600 30px 'Geist Mono', monospace"; x.fillStyle = "#fff"; x.fillText(v, 904, y); x.textAlign = "left";
           x.setLineDash([8, 8]); x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 2; x.beginPath(); x.moveTo(56, y + 26); x.lineTo(904, y + 26); x.stroke(); x.setLineDash([]); });
         x.font = "22px 'Geist Mono', monospace"; x.fillStyle = "#8a7f80"; x.fillText("Anything you post can be used as evidence.", 56, 560);
         dl(cv.toDataURL("image/png"), `${me.username}-card.png`);
