@@ -233,3 +233,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(224,36,63,.7);box-shad
 html .logo i{width:20px!important;height:20px!important;border-radius:50%!important;background:none!important;rotate:0deg!important;border:2px solid #e0243f;box-shadow:0 0 12px rgba(224,36,63,.55)!important;position:relative;display:inline-block;flex:none}
 html .logo i::before{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:linear-gradient(#e0243f 0 30%,transparent 30% 70%,#e0243f 70%)}
 html .logo i::after{content:"";position:absolute;top:50%;left:-5px;right:-5px;height:2px;margin-top:-1px;background:linear-gradient(90deg,#e0243f 0 30%,transparent 30% 70%,#e0243f 70%)}
+
+/* ===== pure black everywhere ===== */
+html:root{--ink:#000;--ink-2:#000;--ink-3:#0a0a0a;--glass:#000;--glass-2:#060606;--v1:#000;--v2:#050505;--bg:#000}
+html,body{background:#000!important}

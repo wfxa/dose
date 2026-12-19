@@ -1138,7 +1138,7 @@
         <div class="panel"><h3>Still to earn · ${others.length}</h3><div class="badgelist">${others.map((b) => row(b, true)).join("")}</div></div>
 </div>`;
     },
-    stats: () => `<h1>Stats</h1><p class="lead">Opens, unique visitors and taps. Chat-app previews and quick reloads aren't counted.</p><div class="stack" style="max-width:980px" id="stats"><p class="muted">Loading…</p></div>`,
+    stats: () => `<h1>Stats</h1><p class="lead">Who's been looking at your page. Hover over the graph for each day. Bots, chat-app link previews and quick refreshes aren't counted.</p><div class="stack" style="max-width:980px" id="stats"><p class="muted">Loading…</p></div>`,
     account: () => `<h1>Account</h1><p class="lead">Your name, sign-in, backups and account.</p><div class="stack">
       <div class="panel"><h3>Spare names</h3><p class="pdesc">Extra names that send people to your page. You can have ${me.aliasLimit}${premium ? "" : " (3 with Premium)"}.</p>
         <div class="list" id="aliases">${me.aliases.map((a) => `<div class="row" style="grid-template-columns:1fr auto"><span>${esc(location.host)}/<b>${esc(a)}</b> → /${esc(me.username)}</span><button class="btn small" data-unalias="${esc(a)}">Remove</button></div>`).join("") || `<p class="muted" style="font-size:12.5px">None yet.</p>`}</div>
@@ -1289,42 +1289,104 @@
   async function loadStats(days, metric) {
     const box = $("#stats"); if (!box) return;
     let d; try { d = await api(`/api/me/analytics?days=${days}`); } catch (e) { box.innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
-    const chg = (a, b) => { if (!b) return a ? `<span class="chg up">new</span>` : `<span class="chg">–</span>`; const p = Math.round(((a - b) / b) * 100); return `<span class="chg ${p > 0 ? "up" : p < 0 ? "down" : ""}">${p > 0 ? "+" : ""}${p}%</span>`; };
-    const rate = (c, v) => (v ? (c / v) * 100 : 0);
-    const k = [["views", "Opens", "times your page loaded"], ["visitors", "Visitors", "unique people per day"], ["clicks", "Taps", "on icons and buttons"], ["rate", "Tap rate", "taps per 100 opens"]];
-    const val = (key, o) => key === "rate" ? rate(o.clicks, o.views).toFixed(1) + "%" : o[key].toLocaleString();
-    const cur = d.series.map((s) => s[metric === "visitors" ? "visitors" : "views"]), prev = d.prev.map((s) => s[metric === "visitors" ? "visitors" : "views"]);
-    const max = Math.max(1, ...cur, ...prev), W = 900, H = 220, padL = 28, padB = 22, n = cur.length;
-    const x = (i) => padL + (n === 1 ? (W - padL) / 2 : (i / (n - 1)) * (W - padL - 4)), y = (v) => H - padB - (v / max) * (H - padB - 12);
-    const path = (arr) => arr.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
-    const ticks = [0, Math.round(max / 2), max];
-    const lblIdx = n <= 7 ? [...Array(n).keys()] : [0, Math.floor(n / 3), Math.floor((2 * n) / 3), n - 1];
-    const fmtDay = (s) => new Date(s + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-    const table = (rows, label, icon) => { const m = Math.max(1, ...rows.map((r) => r.n)); return rows.length ? `<table class="tbl">${rows.map((r) => `<tr><td class="barcell">${icon ? `<span style="display:inline-flex;width:14px;vertical-align:-2px;margin-right:6px">${svgIcon(r.icon || "website").replace("<svg", '<svg width="13" height="13" fill="currentColor"')}</span>` : ""}${esc(r.name)}<i style="width:${(r.n / m) * 100}%"></i></td><td>${r.n}</td></tr>`).join("")}</table>` : `<p class="muted" style="font-size:12px">No ${label} yet.</p>`; };
+    if (!["views", "visitors", "clicks"].includes(metric)) metric = "views";
+    const N = (n) => Number(n || 0).toLocaleString("en-GB");
+    const range = days === 1 ? "yesterday" : `previous ${days} days`;
+    const chg = (a, b) => {
+      if (!a && !b) return `<span class="st-chg">no activity yet</span>`;
+      if (!b) return `<span class="st-chg up">▲ up from 0 (${range})</span>`;
+      const pct = Math.round(((a - b) / b) * 100);
+      return `<span class="st-chg ${pct > 0 ? "up" : pct < 0 ? "down" : ""}">${pct > 0 ? "▲" : pct < 0 ? "▼" : "•"} ${Math.abs(pct)}% vs ${range} (${N(b)})</span>`;
+    };
+    const rate = (o) => (o.views ? (o.clicks / o.views) * 100 : 0);
+    const K = [["views", "Opens", "Times your page was opened. Refreshes within 30 minutes count once."],
+      ["visitors", "Visitors", days === 1 ? "Different people today." : `Different people across these ${days} days.`],
+      ["clicks", "Taps", "Taps on your icons and buttons."], ["rate", "Tap rate", "How many opens ended in a tap."]];
+    // hourly buckets for "today", in your own time zone
+    const hourly = days === 1;
+    let pts;
+    if (hourly) {
+      const nowH = new Date(); nowH.setMinutes(0, 0, 0);
+      pts = [...Array(24)].map((_, i) => { const t = new Date(nowH.getTime() - (23 - i) * 3600000); return { t, label: t.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }), visitors: 0, views: 0, clicks: 0 }; });
+      const bucket = (ts) => { const i = 23 - Math.floor((nowH.getTime() + 3600000 - 1 - ts) / 3600000); return i >= 0 && i < 24 ? pts[i] : null; };
+      d.times.forEach((ts) => { const b = bucket(ts); if (b) { b.visitors++; b.views++; } });
+      (d.clickTimes || []).forEach((ts) => { const b = bucket(ts); if (b) b.clicks++; });
+    } else pts = d.series.map((s, i) => ({ ...s, label: new Date(s.day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }), prev: d.prev[i] }));
+    const busiest = pts.reduce((m, p) => (p[metric] > (m ? m[metric] : -1) ? p : m), null);
+    const avg = pts.reduce((a, p) => a + p[metric], 0) / pts.length;
+    const mName = { views: "opens", visitors: "visitors", clicks: "taps" }[metric];
+    // when people visit: weekday x hour (local)
+    const heat = [...Array(7)].map(() => Array(24).fill(0)); d.times.forEach((ts) => { const t = new Date(ts); heat[(t.getDay() + 6) % 7][t.getHours()]++; });
+    const hMax = Math.max(1, ...heat.flat()), hourTot = Array(24).fill(0); heat.forEach((r) => r.forEach((v, h) => (hourTot[h] += v)));
+    const peakH = d.times.length ? hourTot.indexOf(Math.max(...hourTot)) : -1;
+    const hName = (h) => new Date(2020, 0, 1, h).toLocaleTimeString("en-GB", { hour: "numeric", hour12: true }).replace(" ", "");
+    let dn; try { dn = new Intl.DisplayNames(["en"], { type: "region" }); } catch {}
+    const flag = (c) => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map((x) => 127397 + x.charCodeAt(0))) + " " + ((dn && dn.of(c)) || c) : c === "unknown" ? "Unknown" : c;
+    const list = (rows, empty, fmt = (r) => esc(r.name), icon) => { const tot = rows.reduce((a, r) => a + r.n, 0) || 1; return rows.length ? `<div class="st-list">${rows.map((r) => `<div class="st-row"><span class="st-bar" style="width:${(r.n / tot) * 100}%"></span><span class="st-name">${icon ? `<span class="st-ic">${svgIcon(r.icon || "website")}</span>` : ""}${fmt(r)}</span><span class="st-n">${N(r.n)}</span><span class="st-pct">${Math.round((r.n / tot) * 100)}%</span></div>`).join("")}</div>` : `<p class="st-empty">${empty}</p>`; };
+    const devIcon = { desktop: "🖥", mobile: "📱", tablet: "📟" };
     box.innerHTML = `
-      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-        <label class="toggle" style="gap:10px;padding:6px 12px;border:1px solid var(--line);border-radius:10px"><input type="checkbox" id="countOwn" ${d.countOwn ? "checked" : ""}><span style="font-size:12.5px">Include my visits</span></label>
-        <div class="seg">${[[1, "Today"], [7, "7 days"], [30, "30 days"], [90, "90 days"]].map(([n2, l]) => `<button data-days="${n2}" aria-pressed="${n2 === days}">${l}</button>`).join("")}</div></div>
-      <div class="kpis">${k.map(([key, label, desc]) => `<div class="kpi ${metric === key ? "sel" : ""}"><button data-metric="${key}"><small>${label}</small><b>${val(key, d.cur)}${key === "rate" ? "" : chg(d.cur[key], d.old[key])}</b><small>${desc}</small></button></div>`).join("")}</div>
-      <div class="panel"><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${metric === "visitors" ? "Visitors" : "Views"} per day">
-        ${ticks.map((t) => `<line x1="${padL}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="0" y="${y(t) + 3}">${t}</text>`).join("")}
-        <path d="${path(prev)}" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".6"/>
-        <path d="${path(cur)} L${x(n - 1)},${H - padB} L${x(0)},${H - padB}Z" fill="var(--accent)" opacity=".08"/>
-        <path d="${path(cur)}" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
-        <circle cx="${x(n - 1)}" cy="${y(cur[n - 1])}" r="4" fill="var(--accent)"/>
-        ${lblIdx.map((i, j) => `<text x="${x(i)}" y="${H - 4}" text-anchor="${j === 0 ? "start" : j === lblIdx.length - 1 ? "end" : "middle"}">${fmtDay(d.series[i].day)}</text>`).join("")}
-      </svg><div class="legend"><span><i></i>${days === 1 ? "today" : `last ${days} days`}</span><span><i class="dash"></i>previous ${days === 1 ? "day" : `${days} days`}</span></div></div>
-      <div class="grid4">
-        <div class="panel"><h3>Top links</h3>${table(d.clicks, "clicks", true)}</div>
-        <div class="panel"><h3>Came from</h3>${table(d.referrers, "visits")}</div>
-        <div class="panel"><h3>Countries</h3>${table(d.countries, "visits")}${d.countries.length && d.countries.every((c) => c.name === "unknown") ? `<small class="muted">Countries show when your site runs behind Cloudflare.</small>` : ""}</div>
-        <div class="panel"><h3>Devices</h3>${table(d.devices, "visits")}</div></div>
-      <div class="panel" id="viewers"><h3>Who viewed me</h3><p class="muted" style="font-size:12.5px">Loading…</p></div>`;
+      <div class="st-top"><div class="seg">${[[1, "Today"], [7, "7 days"], [30, "30 days"], [90, "90 days"]].map(([n2, l]) => `<button data-days="${n2}" aria-pressed="${n2 === days}">${l}</button>`).join("")}</div>
+        <label class="toggle st-own"><input type="checkbox" id="countOwn" ${d.countOwn ? "checked" : ""}><span>Count my own visits</span></label>
+        <span class="st-total">all-time opens <b>${N(d.total)}</b></span></div>
+      <div class="st-kpis">${K.map(([key, label, help]) => `<button class="st-kpi ${metric === key ? "sel" : ""} ${key === "rate" ? "norate" : ""}" ${key !== "rate" ? `data-metric="${key}"` : ""} title="${esc(help)}">
+        <small>${label}</small><b>${key === "rate" ? rate(d.cur).toFixed(1) + "%" : N(d.cur[key])}</b>${key === "rate" ? `<span class="st-chg">${N(d.cur.clicks)} taps from ${N(d.cur.views)} opens</span>` : chg(d.cur[key], d.old[key])}<em>${help}</em></button>`).join("")}</div>
+      <div class="st-card st-chartcard">
+        <div class="st-chead"><div><h3>${{ views: "Opens", visitors: "Visitors", clicks: "Taps" }[metric]} ${hourly ? "per hour · last 24 hours" : "per day"}</h3>
+          <p>${busiest && busiest[metric] ? `Busiest ${hourly ? "hour" : "day"}: <b>${esc(busiest.label)}</b> with ${N(busiest[metric])} ${mName} · average ${avg.toFixed(1)} a ${hourly ? "hour" : "day"}` : `No ${mName} in this period yet.`}</p></div>
+          <div class="legend"><span><i></i>${hourly ? "last 24 hours" : `last ${days} days`}</span>${hourly ? "" : `<span><i class="dash"></i>${range}</span>`}</div></div>
+        <div class="st-chart" id="stChart"><div class="st-tip" id="stTip" hidden></div></div>
+        ${hourly ? `<p class="st-note">Hourly view counts each visitor once per day, so opens and visitors match here.</p>` : ""}</div>
+      <div class="st-grid">
+        <div class="st-card"><h3>Top links</h3>${list(d.clicks, "Nobody has tapped a link yet.", undefined, true)}</div>
+        <div class="st-card"><h3>Where they came from</h3>${list(d.referrers, "No visits yet.", (r) => r.name === "direct" ? "Direct / typed in" : esc(r.name))}</div>
+        <div class="st-card"><h3>Countries</h3>${list(d.countries, "No visits yet.", (r) => esc(flag(r.name)))}${!d.countries_on && d.countries.length ? `<p class="st-note">Countries need Cloudflare's proxy. In Cloudflare → DNS, click the grey cloud next to your harm.how record so it turns orange.</p>` : ""}</div>
+        <div class="st-card"><h3>Devices</h3>${list(d.devices, "No visits yet.", (r) => `${devIcon[r.name] || ""} ${esc(r.name[0].toUpperCase() + r.name.slice(1))}`)}</div>
+      </div>
+      ${hourly ? "" : `<div class="st-card"><div class="st-chead"><div><h3>When people visit</h3><p>${peakH >= 0 ? `Most visits around <b>${hName(peakH)}</b> (your time).` : "Shows up once you've had some visits."}</p></div></div>
+        <div class="st-heat"><span></span>${[0, 3, 6, 9, 12, 15, 18, 21].map((h) => `<small style="grid-column:span 3">${hName(h)}</small>`).join("")}
+        ${heat.map((r, di) => `<small>${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][di]}</small>${r.map((v, h) => `<i style="--a:${v ? 0.15 + (v / hMax) * 0.85 : 0}" title="${["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][di]} ${hName(h)}: ${v} visit${v === 1 ? "" : "s"}"></i>`).join("")}`).join("")}</div></div>`}
+      <div class="st-card" id="viewers"><h3>Who viewed me</h3><p class="st-empty">Loading…</p></div>`;
+    // chart: drawn at real size, with hover
+    const el = $("#stChart"), tip = $("#stTip");
+    const draw = () => {
+      if (!el.isConnected) return window.removeEventListener("resize", draw);
+      const W = el.clientWidth, H = 240, L = 34, R = 10, T = 14, B = 26, n = pts.length;
+      const cur = pts.map((p) => p[metric]), prv = hourly ? [] : pts.map((p) => p.prev[metric]);
+      const raw = Math.max(1, ...cur, ...prv), step = raw <= 5 ? 1 : Math.pow(10, Math.floor(Math.log10(raw))) * ([1, 2, 5, 10].find((m) => raw / (Math.pow(10, Math.floor(Math.log10(raw))) * m) <= 5) || 10);
+      const max = Math.ceil(raw / step) * step, X = (i) => L + (n === 1 ? (W - L - R) / 2 : (i / (n - 1)) * (W - L - R)), Y = (v) => T + (1 - v / max) * (H - T - B);
+      const line = (arr) => arr.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+      const ticks = []; for (let v = 0; v <= max; v += step) ticks.push(v);
+      const every = Math.ceil(n / Math.max(2, Math.floor((W - L) / 70)));
+      el.querySelector("svg")?.remove();
+      el.insertAdjacentHTML("afterbegin", `<svg width="${W}" height="${H}" aria-label="${mName} chart">
+        <defs><linearGradient id="stg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e11d34" stop-opacity=".35"/><stop offset="1" stop-color="#e11d34" stop-opacity="0"/></linearGradient></defs>
+        ${ticks.map((t) => `<line x1="${L}" x2="${W - R}" y1="${Y(t)}" y2="${Y(t)}" class="g"/><text x="${L - 8}" y="${Y(t) + 4}" text-anchor="end">${N(t)}</text>`).join("")}
+        ${pts.map((p, i) => i % every === 0 || i === n - 1 ? `<text x="${X(i)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}">${esc(hourly ? p.label : p.label.replace(/^\w+ /, ""))}</text>` : "").join("")}
+        ${prv.length ? `<path d="${line(prv)}" class="pv"/>` : ""}
+        <path d="${line(cur)} L${X(n - 1)},${Y(0)} L${X(0)},${Y(0)}Z" fill="url(#stg)"/><path d="${line(cur)}" class="ln"/>
+        ${cur.map((v, i) => v ? `<circle cx="${X(i)}" cy="${Y(v)}" r="${n > 40 ? 1.8 : 3}" class="dt"/>` : "").join("")}
+        <g id="stH" style="display:none"><line id="stX" class="xh" y1="${T}" y2="${Y(0)}"/><circle id="stD" r="5.5" class="hd"/></g></svg>`);
+      const svg = el.querySelector("svg");
+      const move = (e) => {
+        const r = svg.getBoundingClientRect(), cx = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+        const i = Math.max(0, Math.min(n - 1, Math.round(((cx - L) / (W - L - R)) * (n - 1)))), p = pts[i];
+        svg.querySelector("#stX").setAttribute("x1", X(i)); svg.querySelector("#stX").setAttribute("x2", X(i));
+        svg.querySelector("#stD").setAttribute("cx", X(i)); svg.querySelector("#stD").setAttribute("cy", Y(cur[i]));
+        tip.hidden = false; svg.querySelector("#stH").style.display = "";
+        tip.innerHTML = `<b>${esc(hourly ? p.t.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + " · " + p.label : p.label)}</b>
+          <div><i class="c1"></i>Opens<span>${N(p.views)}</span></div><div><i class="c2"></i>Visitors<span>${N(p.visitors)}</span></div><div><i class="c3"></i>Taps<span>${N(p.clicks)}</span></div>
+          ${p.prev ? `<small>Same day last period (${esc(new Date(p.prev.day + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" }))}): ${N(p.prev[metric])} ${mName}</small>` : ""}`;
+        const tw = tip.offsetWidth; tip.style.left = Math.min(W - tw - 4, Math.max(4, X(i) - tw / 2)) + "px"; tip.style.top = Math.max(0, Y(cur[i]) - tip.offsetHeight - 14) + "px";
+      };
+      svg.addEventListener("mousemove", move); svg.addEventListener("touchmove", move, { passive: true }); svg.addEventListener("touchstart", move, { passive: true });
+      svg.addEventListener("mouseleave", () => { tip.hidden = true; svg.querySelector("#stH").style.display = "none"; });
+    };
+    draw(); window.removeEventListener("resize", window.__stDraw || (() => {})); window.__stDraw = draw; window.addEventListener("resize", draw);
     loadViewers();
     $$("[data-days]", box).forEach((b) => (b.onclick = () => loadStats(Number(b.dataset.days), metric)));
-    $$("[data-metric]", box).forEach((b) => (b.onclick = () => loadStats(days, b.dataset.metric === "visitors" ? "visitors" : "views")));
+    $$("[data-metric]", box).forEach((b) => (b.onclick = () => loadStats(days, b.dataset.metric)));
     $("#countOwn").onchange = async (e) => { draft.visibility.countOwn = e.target.checked; saved.visibility.countOwn = e.target.checked;
-      try { await api("/api/me/profile", { method: "PUT", body: { profile: { ...saved } } }); toast(e.target.checked ? "Your own visits will count." : "Your own visits won't count."); } catch (x) { toast(x.message, true); } };
+      try { await api("/api/me/profile", { method: "PUT", body: { profile: { ...saved } } }); toast(e.target.checked ? "Your own visits will count from now on." : "Your own visits won't count from now on."); } catch (x) { toast(x.message, true); } };
   }
 
   const agoTxt = (ts) => { const s = (Date.now() - ts) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + "m ago" : s < 86400 ? Math.floor(s / 3600) + "h ago" : Math.floor(s / 86400) + "d ago"; };

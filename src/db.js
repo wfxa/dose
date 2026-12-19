@@ -89,6 +89,9 @@ if (!bcols.includes("auto")) db.exec("ALTER TABLE badges ADD COLUMN auto INTEGER
 
 const vcols = db.prepare("PRAGMA table_info(views)").all().map((c) => c.name);
 if (!vcols.includes("device")) db.exec("ALTER TABLE views ADD COLUMN device TEXT");
+if (!vcols.includes("uid")) db.exec("ALTER TABLE views ADD COLUMN uid TEXT"); // same visitor across days (for unique visitors over a range)
+db.exec("CREATE INDEX IF NOT EXISTS views_user_ts ON views(user_id, ts)");
+db.exec("CREATE INDEX IF NOT EXISTS clicks_user_ts ON clicks(user_id, ts)");
 db.exec(`
 CREATE TABLE IF NOT EXISTS hits (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

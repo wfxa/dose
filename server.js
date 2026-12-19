@@ -770,8 +770,8 @@ async function route(req, res) {
     if (me && me.id !== u.id && !me.banned && !Profile.load(me.profile, { premium: !!me.premium }).visibility.anonymousVisits) {
       db.prepare("INSERT INTO page_visitors (page_id, viewer_id, ts) VALUES (?,?,?) ON CONFLICT(page_id, viewer_id) DO UPDATE SET ts = excluded.ts, visits = visits + 1").run(u.id, me.id, now());
     }
-    db.prepare("INSERT OR IGNORE INTO views (user_id,visitor,day,referrer,country,device,ts) VALUES (?,?,?,?,?,?,?)")
-      .run(u.id, visitor, day, refHost(String(ref || ""), req.headers.host), country, device, now());
+    db.prepare("INSERT OR IGNORE INTO views (user_id,visitor,day,referrer,country,device,ts,uid) VALUES (?,?,?,?,?,?,?,?)")
+      .run(u.id, visitor, day, refHost(String(ref || ""), req.headers.host), country, device, now(), visitorHash(req, "page" + u.id));
     return send(res, 200, { views: totalViews(u.id) });
   }
   if (p === "/api/track/click" && method === "POST") {
@@ -1098,30 +1098,33 @@ async function route(req, res) {
     if (p === "/api/me/analytics" && method === "GET") {
       const days = [1, 7, 30, 90].includes(Number(url.searchParams.get("days"))) ? Number(url.searchParams.get("days")) : 30;
       const dayStr = (offset) => new Date(now() - offset * DAY).toISOString().slice(0, 10);
-      const from = dayStr(days - 1), prevFrom = dayStr(days * 2 - 1), prevTo = dayStr(days);
+      const from = dayStr(days - 1), prevFrom = dayStr(days * 2 - 1);
       const sinceTs = new Date(from + "T00:00:00Z").getTime(), prevTs = new Date(prevFrom + "T00:00:00Z").getTime();
       const hitRows = db.prepare("SELECT day, n FROM hits WHERE user_id = ? AND day >= ?").all(me.id, prevFrom);
       const visRows = db.prepare("SELECT day, COUNT(*) n FROM views WHERE user_id = ? AND day >= ? GROUP BY day").all(me.id, prevFrom);
+      const clkRows = db.prepare("SELECT ts FROM clicks WHERE user_id = ? AND ts >= ?").all(me.id, prevTs);
+      const clkDay = {}; for (const c of clkRows) { const k = new Date(c.ts).toISOString().slice(0, 10); clkDay[k] = (clkDay[k] || 0) + 1; }
       const get = (rows, d) => (rows.find((r) => r.day === d) || { n: 0 }).n;
+      const row = (d) => ({ day: d, views: Math.max(get(hitRows, d), get(visRows, d)), visitors: get(visRows, d), clicks: clkDay[d] || 0 });
       const series = [], prev = [];
-      for (let i = days - 1; i >= 0; i--) {
-        const d = dayStr(i), pd = dayStr(i + days);
-        series.push({ day: d, views: Math.max(get(hitRows, d), get(visRows, d)), visitors: get(visRows, d) });
-        prev.push({ day: pd, views: Math.max(get(hitRows, pd), get(visRows, pd)), visitors: get(visRows, pd) });
-      }
+      for (let i = days - 1; i >= 0; i--) { series.push(row(dayStr(i))); prev.push(row(dayStr(i + days))); }
       const sum = (arr, k) => arr.reduce((a, b) => a + b[k], 0);
-      const clickCount = (a, b) => db.prepare("SELECT COUNT(*) n FROM clicks WHERE user_id = ? AND ts >= ? AND ts < ?").get(me.id, a, b).n;
+      // unique people across the whole range (old rows without a cross-day id count once per day)
+      const uniq = (a, b) => db.prepare("SELECT COUNT(DISTINCT uid) + SUM(CASE WHEN uid IS NULL THEN 1 ELSE 0 END) n FROM views WHERE user_id = ? AND ts >= ? AND ts < ?").get(me.id, a, b).n || 0;
       const prof = Profile.load(me.profile, { premium: !!me.premium });
       const all = [...prof.socials, ...prof.linkButtons];
       const clicks = db.prepare("SELECT link_id, COUNT(*) n FROM clicks WHERE user_id = ? AND ts >= ? GROUP BY link_id ORDER BY n DESC LIMIT 10").all(me.id, sinceTs)
         .map((c) => { const l = all.find((x) => x.id === c.link_id); return { name: l ? (l.label || l.platform) : "removed link", icon: l ? (l.platform || l.icon || "website") : "website", n: c.n }; });
       const group = (col) => db.prepare(`SELECT COALESCE(${col},'unknown') name, COUNT(*) n FROM views WHERE user_id = ? AND ts >= ? GROUP BY name ORDER BY n DESC LIMIT 10`).all(me.id, sinceTs);
-      const cur = { views: sum(series, "views"), visitors: sum(series, "visitors"), clicks: clickCount(sinceTs, now() + 1) };
-      const old = { views: sum(prev, "views"), visitors: sum(prev, "visitors"), clicks: clickCount(prevTs, sinceTs) };
+      const cur = { views: sum(series, "views"), visitors: uniq(sinceTs, now() + 1), clicks: sum(series, "clicks") };
+      const old = { views: sum(prev, "views"), visitors: uniq(prevTs, sinceTs), clicks: sum(prev, "clicks") };
+      // times of each visit in range, so the browser can bucket them by its own local hour
+      const times = db.prepare("SELECT ts FROM views WHERE user_id = ? AND ts >= ? ORDER BY ts DESC LIMIT 20000").all(me.id, days === 1 ? now() - DAY : sinceTs).map((r) => r.ts);
+      const clickTimes = days === 1 ? clkRows.filter((c) => c.ts >= now() - DAY).map((c) => c.ts) : [];
       return send(res, 200, {
-        days, series, prev, cur, old, total: totalViews(me.id), clicks,
+        days, series, prev, cur, old, total: totalViews(me.id), clicks, times, clickTimes,
         referrers: group("referrer"), countries: group("country"), devices: group("device"),
-        countOwn: prof.visibility.countOwn,
+        countOwn: prof.visibility.countOwn, countries_on: !!db.prepare("SELECT 1 FROM views WHERE user_id = ? AND country IS NOT NULL LIMIT 1").get(me.id),
       });
     }
     return fail(res, 404, "Not found");
