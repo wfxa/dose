@@ -640,19 +640,52 @@ async function route(req, res) {
     const t = u && editingNow.get(u.id);
     return send(res, 200, { editing: !!(on && t && now() - t < 60000) }, { "Cache-Control": "no-store" });
   }
+  /* Last.fm without an API key: read the public profile pages (the same ones anyone can open in a browser).
+     Unofficial, so it's only used when the API refuses (no key, a Pro-only key, or Last.fm unreachable). */
+  async function lastfmPages(user, period) {
+    const base = `https://www.last.fm/user/${encodeURIComponent(user)}`;
+    const get = (u) => fetch(u, { headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36", "Accept-Language": "en-GB,en;q=0.9" }, signal: AbortSignal.timeout(8000) })
+      .then(async (r) => { if (r.status === 404) throw Object.assign(new Error("nf"), { fm: "Last.fm can't find that username." }); if (!r.ok) throw new Error(String(r.status)); return r.text(); });
+    const dec = (t) => String(t || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).trim();
+    const rows = (html) => html.split(/<tr\b[^>]*class="chartlist-row/).slice(1).map((c) => c.split("</tr>")[0] + (c.match(/^[^>]*>/) || [""])[0]);
+    const cell = (row, cls) => { const m = row.match(new RegExp(`class="${cls}[^"]*"[\\s\\S]*?<a\\b([^>]*)>([\\s\\S]*?)</a>`)); if (!m) return null; const t = m[1].match(/title="([^"]*)"/), h = m[1].match(/href="([^"]*)"/); return { text: dec(t ? t[1] : m[2].replace(/<[^>]+>/g, "")), href: h ? dec(h[1]) : "" }; };
+    const MON = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+    const when = (row) => {
+      const t = row.match(/class="chartlist-timestamp[^"]*"[\s\S]*?<span[^>]*title="([^"]+)"[^>]*>([^<]*)</);
+      const m = t && t[1].match(/(\d{1,2}) (\w{3})\w* (\d{4}),? (\d{1,2}):(\d{2})\s*(am|pm)?/i);
+      if (m) { let h = Number(m[4]) % 12; if ((m[6] || "").toLowerCase() === "pm") h += 12; else if (!m[6]) h = Number(m[4]); return Date.UTC(Number(m[3]), MON[m[2].toLowerCase()] ?? 0, Number(m[1]), h, Number(m[5])); }
+      const r = t && t[2].match(/(\d+|an?) (second|minute|hour|day)s? ago/i);
+      if (r) return now() - (/^an?$/i.test(r[1]) ? 1 : Number(r[1])) * { second: 1e3, minute: 6e4, hour: 36e5, day: 864e5 }[r[2].toLowerCase()];
+      return now();
+    };
+    const art = (row) => { const m = row.match(/<img[^>]+src="([^"]+)"/); const u = m ? dec(m[1]) : ""; return !u || /2a96cbd8b46e442fc41c2b86b821562f|4128a6eb29f94943c9d206c08e625904|c6f59c1e5e7240a4c0d427abd71f3dbb/.test(u) ? "" : u.replace(/\/(?:64s|avatar70s|70s|34s)\//, "/300x300/"); };
+    const preset = { "7day": "LAST_7_DAYS", "1month": "LAST_30_DAYS", "3month": "LAST_90_DAYS", "6month": "LAST_180_DAYS", "12month": "LAST_365_DAYS", overall: "ALL" }[period] || "LAST_30_DAYS";
+    const [lib, top] = await Promise.all([get(`${base}/library`), get(`${base}/library/artists?date_preset=${preset}`).catch(() => "")]);
+    const tracks = rows(lib).map((row) => {
+      const name = cell(row, "chartlist-name"), artist = cell(row, "chartlist-artist"); if (!name) return null;
+      return { song: name.text, artist: artist ? artist.text : "", art: art(row), url: name.href ? "https://www.last.fm" + name.href.replace(/^https?:\/\/www\.last\.fm/, "") : "", at: when(row), np: /now-scrobbling|Scrobbling now/i.test(row) };
+    }).filter(Boolean);
+    const nowT = tracks.find((t) => t.np) || null, clean = ({ np, ...t }) => t;
+    const artists = rows(top).map((row) => { const n = cell(row, "chartlist-name"); const c = row.match(/chartlist-count-bar-value[^>]*>\s*([\d,]+)/); return n ? { name: n.text, plays: c ? Number(c[1].replace(/,/g, "")) : 0, url: n.href ? "https://www.last.fm" + n.href.replace(/^https?:\/\/www\.last\.fm/, "") : "" } : null; }).filter(Boolean).slice(0, 10);
+    if (!tracks.length && !artists.length && /hidden|private/i.test(lib) && /recent/i.test(lib)) throw Object.assign(new Error("priv"), { fm: "This Last.fm profile hides its recent listening. Turn that off on last.fm under Settings → Privacy." });
+    return { source: "lastfm", user, now: nowT ? { ...clean(nowT), at: now() } : null, recent: tracks.filter((t) => t !== nowT).slice(0, 30).map(clean), top: artists };
+  }
   const lsm = p.match(/^\/api\/listening\/([a-z0-9_.]{1,20})$/i);
   if (lsm && method === "GET") {
     const u = db.prepare("SELECT id, profile, premium FROM users WHERE username = ? AND banned = 0").get(lsm[1]);
     if (!u) return fail(res, 404, "Not found");
     let pr = {}; try { pr = Profile.load(u.profile || "{}", { premium: !!u.premium }) || {}; } catch {}
     const L = pr.listening || {}, fm = (L.lastfm || "").trim(), key = process.env.LASTFM_API_KEY;
-    const want = L.source || "auto", useFm = fm && key && want !== "dose";
+    const want = L.source || "auto", useFm = fm && want !== "dose";
     const cacheKey = "ls:" + u.id + ":" + (useFm ? fm + ":" + L.period : "dose");
     const hit = widgetCache.get(cacheKey);
     if (hit && hit.until > now()) return send(res, 200, hit.body, { "Cache-Control": "no-store" });
     let body, fmNote = "", part = null;
     if (useFm) {
+      // no key, or the key is refused (Pro only, bad, suspended, unreachable): read the public profile pages instead
+      const viaPages = async (why0) => { try { return await lastfmPages(fm, L.period); } catch (e) { throw Object.assign(new Error("lastfm"), { fm: (e && e.fm) || why0 || "Couldn't reach Last.fm right now." }); } };
       try {
+        if (!key) { body = await viaPages(); if (!body.now && !body.recent.length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "Your Last.fm account has no plays recorded yet. On last.fm, connect Spotify under Settings → Applications." }); throw "done"; }
         const api = (m, extra) => fetch(`https://ws.audioscrobbler.com/2.0/?method=${m}&user=${encodeURIComponent(fm)}&api_key=${key}&format=json${extra}`, { signal: AbortSignal.timeout(7000) }).then((r) => r.json());
         const [rt, ta] = await Promise.all([api("user.getrecenttracks", "&limit=31").catch(() => ({ error: -1 })), api("user.gettopartists", `&limit=10&period=${encodeURIComponent(L.period || "1month")}`).catch(() => ({ error: -1 }))]);
         // Last.fm answers errors with { error, message }: wrong name (6), bad key (10), private history (17), too many requests (29), Pro only (33).
@@ -663,6 +696,8 @@ async function route(req, res) {
         const tracks = (!rt.error && rt.recenttracks && rt.recenttracks.track) || [];
         const nowT = tracks.find((t) => t["@attr"] && t["@attr"].nowplaying);
         const recentOk = !rt.error, topOk = !ta.error;
+        const refused = (e) => [10, 26, 33, -1].includes(e.error);
+        if ((!recentOk && refused(rt)) || (!topOk && refused(ta))) { body = await viaPages(why(rt.error ? rt : ta)); if (!body.now && !body.recent.length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "Your Last.fm account has no plays recorded yet. On last.fm, connect Spotify under Settings → Applications." }); throw "done"; }
         if (!recentOk && !topOk) throw Object.assign(new Error("lastfm"), { fm: why(rt) });
         body = { source: "lastfm", user: fm, now: nowT ? pick(nowT) : null, recent: recentOk ? tracks.filter((t) => t !== nowT).slice(0, 30).map(pick) : null,
           top: topOk ? ((ta.topartists && ta.topartists.artist) || []).map((a) => ({ name: a.name, plays: Number(a.playcount) || 0, url: a.url || "" })) : null };
@@ -670,8 +705,8 @@ async function route(req, res) {
         if (!topOk) fmNote = "Top artists: " + why(ta) + " Using your Discord history for that part.";
         // Last.fm answered fine but has nothing: usually Spotify isn't connected to the Last.fm account yet
         if (recentOk && topOk && !body.now && !body.recent.length && !body.top.length) throw Object.assign(new Error("empty"), { fm: "Your Last.fm account has no plays recorded yet. On last.fm, connect Spotify under Settings → Applications." });
-      } catch (e) { body = null; fmNote = (e && e.fm) || "Couldn't reach Last.fm right now."; }
-    } else if (fm && !key && want !== "dose") fmNote = "Last.fm needs an API key on the server (LASTFM_API_KEY).";
+      } catch (e) { if (e !== "done") { body = null; fmNote = (e && e.fm) || "Couldn't reach Last.fm right now."; } }
+    }
     if (!body || body.recent === null || body.top === null) {
       part = body; // a Last.fm half that worked is kept
       const days = { "7day": 7, "1month": 30 }[L.period] || 30, since = now() - days * DAY;
@@ -687,7 +722,7 @@ async function route(req, res) {
       body = part ? { source: "lastfm", user: part.user, mixed: true, now: part.recent ? part.now : mine.now, recent: part.recent || mine.recent, top: part.top || mine.top } : mine;
     }
     if (fmNote) body.note = fmNote + (part ? "" : " Showing your Discord history instead.");
-    widgetCache.set(cacheKey, { body, until: now() + (body.source === "lastfm" ? 90000 : 20000) });
+    widgetCache.set(cacheKey, { body, until: now() + (body.source === "lastfm" ? 45000 : 20000) });
     return send(res, 200, body, { "Cache-Control": "no-store" });
   }
   const ai = p.match(/^\/api\/appicon\/(\d{15,21})$/);

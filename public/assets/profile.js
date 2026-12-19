@@ -260,7 +260,7 @@
     };
     let last = null;
     const load = () => fetch(`/api/listening/${encodeURIComponent(d.username)}`).then((r) => r.json()).then((j) => { if (!j || !j.recent) throw 0; last = j; draw(j); }).catch(() => { if (!last) box.innerHTML = `<p class="lsn-wait">couldn't load music right now</p>`; });
-    every(() => { if (!document.hidden || !last) load(); }, 60000);
+    every(() => { if (!document.hidden || !last) load(); }, 30000);
     every(() => box.querySelectorAll("time[data-at]").forEach((t) => (t.textContent = ago(Number(t.dataset.at)))), 30000);
   }
   // countdown helpers. Yearly = birthdays: rolls over to next year, and shows "today" for the whole day
