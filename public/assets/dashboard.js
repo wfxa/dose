@@ -1202,15 +1202,16 @@
       else { $("#qr").textContent = "QR unavailable"; $("#dlQr").remove(); }
       $("#dlCard").onclick = () => {
         const cv = document.createElement("canvas"); cv.width = 960; cv.height = 600; const x = cv.getContext("2d");
-        x.fillStyle = "#fff4ea"; roundRect(x, 0, 0, 960, 600, 40); x.fill();
-        x.fillStyle = "#1d1418"; x.font = "italic 800 54px 'Bricolage Grotesque', sans-serif"; x.fillStyle = "#ff5c8a"; x.fillText("Rx", 56, 100);
-        x.fillStyle = "#1d1418"; x.font = "800 46px 'Bricolage Grotesque', sans-serif"; x.fillText(me.site, 140, 98);
-        x.textAlign = "right"; x.font = "600 26px 'Geist Mono', monospace"; x.fillText("No. " + String(me.memberNo).padStart(4, "0"), 904, 96); x.textAlign = "left";
-        x.fillRect(56, 128, 848, 5);
+        x.fillStyle = "#0b0708"; roundRect(x, 0, 0, 960, 600, 40); x.fill(); x.save(); x.clip();
+        x.fillStyle = "#f5c518"; x.fillRect(0, 0, 960, 14); x.restore();
+        x.font = "800 46px 'Bricolage Grotesque', sans-serif"; x.fillStyle = "#e11d34"; x.fillText("CASE", 56, 100);
+        x.fillStyle = "#fff"; x.fillText(me.site, 56 + x.measureText("CASE ").width, 98);
+        x.fillStyle = "#fff"; x.textAlign = "right"; x.font = "600 26px 'Geist Mono', monospace"; x.fillText("No. " + String(me.memberNo).padStart(4, "0"), 904, 96); x.textAlign = "left";
+        x.fillStyle = "#e11d34"; x.fillRect(56, 128, 848, 5);
         const rows = [["suspect", draft.displayName || me.username], ["address", `${location.host}/${me.username}`], ["opened", new Date(me.joined).toLocaleDateString("en-GB")], ["charge", premium ? "felony" : "misdemeanor"]];
-        rows.forEach(([k, v], i) => { const y = 210 + i * 78; x.font = "26px 'Geist Mono', monospace"; x.fillStyle = "#6b5e66"; x.fillText(k, 56, y); x.textAlign = "right"; x.font = "600 30px 'Geist Mono', monospace"; x.fillStyle = "#1d1418"; x.fillText(v, 904, y); x.textAlign = "left";
-          x.setLineDash([8, 8]); x.strokeStyle = "rgba(29,20,24,.3)"; x.lineWidth = 2; x.beginPath(); x.moveTo(56, y + 26); x.lineTo(904, y + 26); x.stroke(); x.setLineDash([]); });
-        x.font = "22px 'Geist Mono', monospace"; x.fillStyle = "#6b5e66"; x.fillText("Anything you post can be used as evidence.", 56, 560);
+        rows.forEach(([k, v], i) => { const y = 210 + i * 78; x.font = "26px 'Geist Mono', monospace"; x.fillStyle = "#8a7f80"; x.fillText(k, 56, y); x.textAlign = "right"; x.font = "600 30px 'Geist Mono', monospace"; x.fillStyle = "#fff"; x.fillText(v, 904, y); x.textAlign = "left";
+          x.setLineDash([8, 8]); x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 2; x.beginPath(); x.moveTo(56, y + 26); x.lineTo(904, y + 26); x.stroke(); x.setLineDash([]); });
+        x.font = "22px 'Geist Mono', monospace"; x.fillStyle = "#8a7f80"; x.fillText("Anything you post can be used as evidence.", 56, 560);
         dl(cv.toDataURL("image/png"), `${me.username}-card.png`);
       };
     },

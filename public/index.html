@@ -214,7 +214,7 @@ footer .fbottom{grid-column:1/-1;display:flex;justify-content:space-between;gap:
   </div>
 
   <div class="fresh" id="fresh" hidden>
-    <span class="tag-mono"><i class="live"></i>just filled</span>
+    <span class="fhead"><i class="fsir"><b></b><b></b></i><span><small>dispatch</small>just booked</span></span>
     <div class="fresh-track"><div class="fresh-row" id="freshRow"></div></div>
   </div>
 
@@ -444,7 +444,7 @@ api("/api/site").then((s) => {
   if (window.__countUp) window.__countUp(); else document.addEventListener("DOMContentLoaded", () => window.__countUp && window.__countUp());
   if (s.recent && s.recent.length) {
     const ago = (t) => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + "m ago" : m < 1440 ? Math.floor(m / 60) + "h ago" : Math.floor(m / 1440) + "d ago"; };
-    const chip = (r) => `<a class="fchip" href="/${esc(r.username)}" style="--c:${esc(r.accent || "#5ef2b0")}"><span class="fav">${r.avatar ? `<img src="${esc(r.avatar)}" alt="">` : esc((r.displayName || r.username).slice(0, 1))}</span><b>${esc(r.displayName || r.username)}</b><span class="fmeta">Rx #${r.memberNo} · ${ago(r.at)}</span></a>`;
+    const chip = (r) => `<a class="fchip" href="/${esc(r.username)}"><span class="fav">${r.avatar ? `<img src="${esc(r.avatar)}" alt="">` : esc((r.displayName || r.username).slice(0, 1))}</span><span class="ftxt"><b>${esc(r.displayName || r.username)}</b><span class="fmeta">case #${String(r.memberNo).padStart(4, "0")} · ${ago(r.at)}</span></span><span class="fgo">→</span></a>`;
     const items = s.recent.map(chip).join("");
     document.getElementById("freshRow").innerHTML = items + (s.recent.length > 3 ? items : "");
     document.getElementById("freshRow").classList.toggle("moving", s.recent.length > 3);

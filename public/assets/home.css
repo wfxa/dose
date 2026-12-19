@@ -471,3 +471,26 @@ section h2{position:relative}
 .chalkload .face,.chalkload .mk,.chalkload .sh{opacity:0;animation:fadein .3s 1s forwards!important}
 @keyframes chalkdraw{to{stroke-dashoffset:0}}
 @media(max-width:700px){#shelf .chalk{opacity:.35;width:60%;right:-4%}}
+
+/* dispatch strip (was "just filled") */
+.fresh{position:relative;gap:0!important;padding:0!important;border-radius:14px!important;overflow:hidden;background:#0a0707!important;border:1px solid #2a1215!important;box-shadow:0 20px 60px -30px rgba(225,29,52,.5)}
+.fresh::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:repeating-linear-gradient(-45deg,#f5c518 0 10px,#111 10px 20px);opacity:.85}
+.fhead{display:flex;align-items:center;gap:12px;padding:16px 20px 12px;border-right:1px dashed #2a1215;white-space:nowrap;align-self:stretch;background:linear-gradient(90deg,rgba(225,29,52,.1),transparent)}
+.fhead span{display:flex;flex-direction:column;font:700 13px var(--type,monospace);letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.fhead small{font:500 10px var(--mono,monospace);letter-spacing:.2em;color:#7a6a6c}
+.fsir{display:flex;gap:3px}.fsir b{width:9px;height:9px;border-radius:50%;background:#e11d34;animation:sir 1s steps(1) infinite}
+.fsir b+b{background:#2f6bff;animation-delay:.5s}
+@keyframes sir{0%{opacity:1;box-shadow:0 0 12px currentColor}50%{opacity:.18;box-shadow:none}}
+.fsir b{color:#e11d34}.fsir b+b{color:#2f6bff}
+.fresh-track{padding:12px 0 10px}
+.fresh-row{gap:10px!important;padding-left:12px}
+.fchip{gap:10px!important;padding:6px 14px 6px 6px!important;border-radius:10px!important;background:#120c0d!important;border:1px solid #241416!important;transition:transform .2s,border-color .2s,background .2s!important}
+.fchip:hover{transform:translateY(-2px);border-color:#e11d34!important;background:#1a0e10!important}
+.fchip .fav{width:34px;height:34px;border-radius:7px;overflow:hidden;display:grid;place-items:center;font-weight:700;background:repeating-linear-gradient(0deg,#1c1415 0 6px,#241a1b 6px 7px);filter:grayscale(.2)!important;flex:none}
+.fchip .fav img{width:100%;height:100%;object-fit:cover}
+.ftxt{display:flex;flex-direction:column;line-height:1.15}
+.ftxt b{font-size:13px;color:#fff}
+.fmeta{font:11px var(--mono,monospace);color:#7a6a6c;letter-spacing:.04em}
+.fgo{color:#4a3a3c;font-size:13px;transition:color .2s,translate .2s}
+.fchip:hover .fgo{color:#e11d34;translate:3px 0}
+@media(max-width:640px){.fhead{padding:12px 14px 10px}.fhead small{display:none}}

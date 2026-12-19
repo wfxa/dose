@@ -7,6 +7,7 @@
 <link rel="icon" href="/assets/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <style>
 body{display:grid;place-items:center;min-height:100vh;padding:16px}
@@ -38,18 +39,62 @@ form{display:flex;flex-direction:column;gap:12px}
 .dnote{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,#5865f2 15%,transparent);border:1px solid color-mix(in srgb,#5865f2 50%,transparent);font-size:12.5px;display:flex;gap:8px;align-items:center}
 .dnote svg{width:16px;height:16px;fill:#8b95ff;flex:none}
 .closed{padding:12px;border-radius:10px;border:1px solid var(--warn);color:var(--warn);font-size:13px}
+
+/* harm sign-in: scene + case file */
+body{padding:24px;background:#000}
+.wrap{width:min(940px,100%);display:grid;grid-template-columns:1.05fr 1fr;border:1px solid #2a0d12;border-radius:22px;overflow:hidden;background:#070405;box-shadow:0 40px 120px -40px rgba(225,29,52,.45),0 0 0 1px rgba(255,255,255,.03) inset;position:relative;z-index:1}
+.scene{position:relative;min-height:560px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+ background:radial-gradient(ellipse 60% 50% at 55% 48%,rgba(255,255,255,.07),transparent 70%),repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 70px),repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 70px),#0b0809;border-right:1px solid #1d0b0e}
+.scene::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 40%,rgba(0,0,0,.75));pointer-events:none}
+.scene .logo{font-size:26px;position:relative;z-index:2}
+.scene .body{position:absolute;left:50%;top:44%;width:70%;translate:-50% -50%;z-index:1}
+.scene .body .outline{stroke:#eee;stroke-width:3;stroke-dasharray:1;stroke-dashoffset:1;animation:adraw 1.4s .2s cubic-bezier(.6,0,.3,1) forwards}
+.scene .body .face{stroke:#eee;stroke-width:2.6;opacity:0;animation:afade .4s 1.4s forwards}
+.scene .body .mk path{fill:#f5c518}.scene .body .mk text{font:700 15px 'Special Elite',monospace;fill:#111;text-anchor:middle}
+.scene .body .sh{fill:#c9a24a}.scene .body .mk,.scene .body .sh{opacity:0;animation:afade .3s 1.6s forwards}
+@keyframes adraw{to{stroke-dashoffset:0}}@keyframes afade{to{opacity:1}}
+.scene h1{position:relative;z-index:2;font:800 clamp(30px,4vw,44px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;margin:0}
+.scene h1 b{color:#e11d34}
+.scene p{position:relative;z-index:2;color:#8a7f80;font-size:13px;margin:10px 0 0;font-family:'Special Elite',monospace}
+.ptape{position:absolute;left:-10%;width:120%;height:30px;background:repeating-linear-gradient(-45deg,#f5c518 0 22px,#111 22px 44px);opacity:.9;z-index:1;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+.ptape span{background:#f5c518;color:#111;font:700 11px 'Special Elite',monospace;letter-spacing:.3em;padding:2px 10px}
+.ptape.t1{top:20%;rotate:-8deg}.ptape.t2{top:64%;rotate:5deg;opacity:.75}
+.file{padding:34px 34px 30px;display:flex;flex-direction:column;gap:18px;position:relative}
+.file .tabs{background:transparent;border:0;border-bottom:1px solid #2a1a1c;border-radius:0;padding:0;backdrop-filter:none;gap:4px;display:flex}
+.file .tabs a{border-radius:10px 10px 0 0;padding:9px 16px;font:600 12px 'Geist Mono',monospace;letter-spacing:.08em;text-transform:uppercase;border:1px solid transparent;border-bottom:0;margin-bottom:-1px}
+.file .tabs a[aria-current=page]{background:#120a0b;color:#fff;border-color:#2a1a1c;box-shadow:inset 0 2px 0 #e11d34}
+.panel.case{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important}.panel.case::before,.panel.case::after{display:none!important}
+.casehead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.casehead small{display:block;font:500 11px 'Geist Mono',monospace;color:#6c6264;letter-spacing:.14em;text-transform:uppercase}
+.casehead h2{margin:6px 0 0;font:800 28px/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+.stamp{font:700 13px 'Special Elite',monospace;color:#e11d34;border:2px solid #e11d34;padding:4px 10px;border-radius:4px;rotate:8deg;letter-spacing:.18em;text-transform:uppercase;opacity:.85;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.6'/%3E%3C/filter%3E%3Crect width='60' height='30' filter='url(%23n)'/%3E%3C/svg%3E");white-space:nowrap}
+.f>span{font:500 11px 'Geist Mono',monospace!important;letter-spacing:.12em;text-transform:uppercase;color:#8a7f80!important}
+.file input,.file .prefix{background:#0d0809!important;border-color:#2a1a1c!important;border-radius:12px}
+.file .prefix:focus-within,.file input:focus{border-color:#e11d34!important;box-shadow:0 0 0 4px rgba(225,29,52,.14)!important}
+.file .prefix input:focus{box-shadow:none!important}
+.file .btn.primary{background:#e11d34;border-color:#e11d34;color:#fff;height:48px;font-weight:700;letter-spacing:.02em;box-shadow:0 12px 30px -12px rgba(225,29,52,.9)}
+.file .btn.primary:hover{background:#ff2b44!important}
+.discord{height:46px}
+.fine{font:11px 'Geist Mono',monospace;color:#5a5052;text-align:center;letter-spacing:.06em;margin-top:auto}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}.scene{min-height:260px;border-right:0;border-bottom:1px solid #1d0b0e}.scene .body{width:min(300px,62%);left:auto;right:-4%;translate:0 -46%}.scene h1{font-size:30px}.ptape.t2{display:none}.ptape.t1{top:auto;bottom:-4px;rotate:-3deg}.scene .body{opacity:.45;top:40%}.file{padding:26px 22px}}
 </style>
 </head>
 <body>
-<div class="box">
-  <div class="hero-cap" aria-hidden="true"><span class="capsule" style="--w:46px;rotate:-30deg"></span><span class="tablet" style="--w:30px"></span><span class="capsule" style="--w:40px;--a:var(--mint);rotate:-60deg"></span></div>
-  <a class="logo" href="/"><i></i>{{SITE}}</a>
-  <div class="tabs">
-    <a href="/login" id="tLogin">Sign in</a>
-    <a href="/signup" id="tSignup">Create account</a>
-  </div>
-  <div class="panel">
-    <div class="rxhead"><span class="rx">Case</span><span id="rxwhat">reopen your case</span></div>
+<div class="wrap">
+  <aside class="scene">
+    <a class="logo" href="/"><i></i>{{SITE}}</a>
+    <div class="ptape t1"><span>CRIME SCENE · DO NOT CROSS</span></div>
+    <svg class="body" viewBox="20 10 250 235" aria-hidden="true"><path class="outline" pathLength="1" d="M128 77 C131.7 78.2 139.7 81.2 150 84 C160.3 86.8 177.3 90.3 190 94 C202.7 97.7 218.7 102.7 226 106 C233.3 109.3 233.7 111.3 234 114 C234.3 116.7 235.3 122.7 228 122 C220.7 121.3 201.3 113.0 190 110 C178.7 107.0 165.7 100.3 160 104 C154.3 107.7 157.3 123.3 156 132 C154.7 140.7 147.0 150.3 152 156 C157.0 161.7 174.3 163.7 186 166 C197.7 168.3 211.0 168.7 222 170 C233.0 171.3 246.3 171.7 252 174 C257.7 176.3 261.3 182.0 256 184 C250.7 186.0 232.3 186.0 220 186 C207.7 186.0 194.3 184.7 182 184 C169.7 183.3 154.3 179.3 146 182 C137.7 184.7 135.7 193.3 132 200 C128.3 206.7 127.3 216.0 124 222 C120.7 228.0 116.7 234.0 112 236 C107.3 238.0 97.7 236.7 96 234 C94.3 231.3 99.7 226.0 102 220 C104.3 214.0 108.0 206.3 110 198 C112.0 189.7 114.0 179.7 114 170 C114.0 160.3 111.3 150.0 110 140 C108.7 130.0 111.3 113.3 106 110 C100.7 106.7 88.0 115.7 78 120 C68.0 124.3 53.3 133.0 46 136 C38.7 139.0 36.0 139.3 34 138 C32.0 136.7 27.7 133.3 34 128 C40.3 122.7 61.0 112.7 72 106 C83.0 99.3 93.7 92.5 100 88 C106.3 83.5 108.3 80.5 110 79 A21 21 0 1 1 128 77 Z" fill="none" stroke-linejoin="round"/><path class="face" d="M107 51 l6 6 M113 51 l-6 6 M123 51 l6 6 M129 51 l-6 6 M110 70 Q118 62 126 70" fill="none" stroke-linecap="round"/><g class="mk" transform="translate(170 22) rotate(6)"><path d="M0 24 L9 0 H19 L28 24 Z"/><text x="14" y="19">1</text></g><rect class="sh" x="196" y="40" width="9" height="4" rx="1.5" transform="rotate(-20 196 40)"/><g class="mk" transform="translate(196 196) rotate(-4)"><path d="M0 24 L9 0 H19 L28 24 Z"/><text x="14" y="19">2</text></g><rect class="sh" x="226" y="214" width="9" height="4" rx="1.5" transform="rotate(15 226 214)"/><g class="mk" transform="translate(40 150) rotate(-8)"><path d="M0 24 L9 0 H19 L28 24 Z"/><text x="14" y="19">3</text></g><rect class="sh" x="62" y="182" width="9" height="4" rx="1.5" transform="rotate(30 62 182)"/></svg>
+    <div class="ptape t2"><span>POLICE LINE · DO NOT CROSS</span></div>
+    <div><h1 id="sceneH">Everyone's a <b>suspect.</b></h1><p id="sceneP">Back for another look at the scene?</p></div>
+  </aside>
+  <main class="file">
+    <div class="tabs">
+      <a href="/login" id="tLogin">Sign in</a>
+      <a href="/signup" id="tSignup">Create account</a>
+    </div>
+    <div class="panel case">
+      <div class="casehead"><div><small id="caseNo">Case file</small><h2 id="caseH">Reopen your case</h2></div><span class="stamp" id="rxwhat">reopened</span></div>
     <div id="discordBox" hidden><a class="btn discord" id="discordBtn" href="/auth/discord"></a><div class="or">or with a username</div></div>
     <div class="dnote" id="dnote" hidden></div>
     <form id="form" novalidate>
@@ -62,7 +107,9 @@ form{display:flex;flex-direction:column;gap:12px}
       <div class="err" id="err" role="alert"></div>
       <button class="btn primary" type="submit" id="submit">Sign in</button>
     </form>
-  </div>
+    </div>
+    <div class="fine">Anything you post can be used as evidence.</div>
+  </main>
 </div>
 <script src="/assets/icons.js"></script>
 <script src="/assets/common.js"></script>
@@ -77,7 +124,7 @@ const u = document.getElementById("username"), pw = document.getElementById("pas
 if (signup) {
   document.title = "Create account · " + document.title.split("·")[1].trim();
   btn.textContent = "Open my case";
-  document.getElementById("rxwhat").textContent = "new suspect";
+  document.getElementById("rxwhat").textContent = "new suspect"; document.getElementById("caseH").textContent = "Open a new case"; document.getElementById("sceneP").textContent = "Claim your name before someone else does.";
   pw.autocomplete = "new-password"; pw.placeholder = "at least 8 characters";
   u.value = new URLSearchParams(location.search).get("name") || "";
   let t;
@@ -105,6 +152,7 @@ if (discordToken) {
   }).catch((e) => { err.textContent = e.message; btn.disabled = true; });
 }
 (u.value && !discordToken ? pw : u).focus();
+document.getElementById("caseNo").textContent = "Case file · #" + String(Math.floor(Math.random()*9000)+1000);
 // invite links (/signup?ref=name): remember who sent them, even through the Discord sign-up detour
 const refParam = new URLSearchParams(location.search).get("ref"); try { if (refParam) localStorage.setItem("dose-ref", refParam.slice(0, 20)); } catch {}
 const refName = () => { try { return localStorage.getItem("dose-ref") || ""; } catch { return ""; } };
