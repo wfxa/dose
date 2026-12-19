@@ -1162,7 +1162,7 @@ async function route(req, res) {
         activeToday: db.prepare("SELECT COUNT(*) n FROM users WHERE last_seen >= ?").get(now() - DAY).n,
         topPages: db.prepare("SELECT u.username, SUM(h.n) n FROM hits h JOIN users u ON u.id = h.user_id WHERE h.day >= ? GROUP BY h.user_id ORDER BY n DESC LIMIT 5").all(new Date(now() - 7 * DAY).toISOString().slice(0, 10)),
         topSources: db.prepare("SELECT COALESCE(referrer,'direct') name, COUNT(*) n FROM views WHERE ts >= ? GROUP BY name ORDER BY n DESC LIMIT 5").all(now() - 7 * DAY),
-        isOwner, perms: [...perms], permList: PERMS,
+        isOwner, myName: me.username, perms: [...perms], permList: PERMS,
       });
     }
     if (p === "/api/admin/users" && method === "GET") {
@@ -1277,7 +1277,7 @@ async function route(req, res) {
           const prev = db.prepare("SELECT badge_id FROM user_badges WHERE user_id = ?").all(target.id).map((r) => r.badge_id);
           db.prepare("DELETE FROM user_badges WHERE user_id = ?").run(target.id);
           const ins = db.prepare("INSERT OR IGNORE INTO user_badges (user_id,badge_id) SELECT ?, id FROM badges WHERE id = ?");
-          for (const id of b.badges.slice(0, 30)) ins.run(target.id, Number(id));
+          for (const id of b.badges.slice(0, 200)) ins.run(target.id, Number(id));
           audit(me, "set badges", target.username, `${b.badges.length} badge(s)`, { t: "badges", id: target.id, prev });
         }
         if (b.lockName !== undefined) {

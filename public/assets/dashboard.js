@@ -656,19 +656,6 @@
       try { localStorage.setItem("dose-nav-shut", JSON.stringify(navShut)); } catch {}
     }));
   }
-  // panels fold down to their title; the first on each page starts open, and your choices are remembered
-  function foldPanels(id) {
-    let st = {}; try { st = JSON.parse(localStorage.getItem("dose-panels") || "{}"); } catch {}
-    $$(".stack > .panel", main).forEach((p, i) => {
-      const h = p.querySelector("h3"); if (!h) return;
-      const name = id + ":" + (h.firstChild ? h.firstChild.textContent.trim() : i);
-      const open = name in st ? st[name] : i === 0;
-      p.classList.toggle("folded", !open);
-      h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", String(open));
-      const flip = () => { const shut = p.classList.toggle("folded"); h.setAttribute("aria-expanded", String(!shut)); st[name] = !shut; try { localStorage.setItem("dose-panels", JSON.stringify(st)); } catch {} };
-      h.onclick = flip; h.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } };
-    });
-  }
   function show(id, keep) {
     pvAccent();
     if (!VIEWS[id] && !SIMPLE[id]) id = "home";
@@ -684,7 +671,6 @@
         <h3>${p.title}${p.o.adv ? ` <span class="pill">advanced</span>` : ""}${p.o.lock ? ` <span class="pill warn">premium</span>` : ""}</h3>${p.desc ? `<p class="pdesc">${p.desc}</p>` : ""}
         <div class="fields" ${p.o.lock ? 'style="opacity:.45;pointer-events:none"' : ""}>${p.fields.filter((f) => mode === "all" || !(f.o && f.o.adv)).map((f) => f.html()).join("")}</div></section>`).join("")}</div>`;
       bind(main);
-      foldPanels(id);
       panels.forEach((p) => p.fields.forEach((f) => f.after && f.after()));
       $$("[data-go]", main).forEach((a) => (a.onclick = (e) => { e.preventDefault(); show(a.dataset.go); }));
       if (id === "style") ensurePickerFonts();
@@ -1362,7 +1348,7 @@
     $("#palette").hidden = true; if (!r) return;
     if (r.adv && mode !== "all") setMode("all");
     show(r.view);
-    if (r.key) setTimeout(() => { const el = main.querySelector(`[data-key="${CSS.escape(r.key)}"]`); if (el) { const fp = el.closest(".panel.folded"); if (fp) fp.querySelector("h3").click(); el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1700); } }, 50);
+    if (r.key) setTimeout(() => { const el = main.querySelector(`[data-key="${CSS.escape(r.key)}"]`); if (el) { el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1700); } }, 50);
   }
   $("#openSearch").onclick = openPalette;
   $("#pq").addEventListener("input", (e) => runSearch(e.target.value));

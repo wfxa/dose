@@ -690,14 +690,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(224,36,63,.7)!importan
 .stack{gap:0!important}
 .panel{background:transparent!important;border:0!important;border-top:1px solid var(--vl)!important;border-radius:0!important;padding:16px 2px 18px!important}
 .stack > .panel:last-child{border-bottom:1px solid var(--vl)!important}
-.panel h3[role=button]{cursor:pointer;user-select:none;justify-content:space-between;margin-bottom:0}
-.panel h3[role=button]::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--dim);border-bottom:1.5px solid var(--dim);rotate:45deg;margin-left:auto;transition:rotate .25s;flex:none}
-.panel.folded h3[role=button]::after{rotate:-45deg}
-.panel h3[role=button]:hover::after{border-color:#fff}
-.panel h3[role=button]:focus-visible{outline:2px solid var(--rx);outline-offset:4px;border-radius:4px}
 .panel .pdesc{margin:4px 0 16px}
-.panel.folded > :not(h3){display:none}
-.panel.folded{padding-bottom:16px!important}
 /* switches without boxes */
 .field.toggle{border:0!important;background:none!important;padding:6px 0!important}
 /* thin sliders */
@@ -708,4 +701,3 @@ input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 6px rgba(224,36,6
 input[type=range]::-moz-range-track{height:3px!important;border:0!important;background:#262626!important;box-shadow:none!important}
 input[type=range]::-moz-range-progress{height:3px!important;background:#fff!important;border-radius:3px!important}
 input[type=range]::-moz-range-thumb{width:14px!important;height:14px!important;border-radius:50%!important;background:#fff!important;border:0!important}
-@media (prefers-reduced-motion:reduce){.panel h3[role=button]::after{transition:none}}

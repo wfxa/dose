@@ -20,8 +20,10 @@
   function rail() {
     $("#rail").innerHTML = `<span class="tag-mono">behind the counter</span>` + TABS.filter(([id]) => !TAB_PERM[id] || can(TAB_PERM[id])).map(([id, label, ic]) =>
       `<button data-t="${id}" aria-current="${id === tab}">${svgIcon(ic)}${label}${id === "reports" && stats.openReports ? `<span class="count">${stats.openReports}</span>` : ""}</button>`).join("");
+    if (stats.myName && can("users.badges")) $("#rail").insertAdjacentHTML("beforeend", `<button id="meBtn">${svgIcon("crown")}My account</button>`);
     $("#rail").insertAdjacentHTML("beforeend", `<button class="qahint" id="qaBtn"><kbd>/</kbd>quick actions</button>`);
     $("#qaBtn").onclick = () => openQA();
+    if ($("#meBtn")) $("#meBtn").onclick = async () => { try { if (!badges.length) badges = await api("/api/admin/badges"); openUser(await findUser(stats.myName)); } catch (e) { toast(e.message, true); } };
     $$("[data-t]").forEach((b) => (b.onclick = () => go(b.dataset.t)));
   }
   function go(t) {
@@ -84,7 +86,7 @@
       <div class="bulk" id="bulk" hidden><b id="selN"></b>
         <select id="bAct"><option value="premium">Give premium</option><option value="unpremium">Remove premium</option><option value="badge">Give badge</option><option value="unbadge">Remove badge</option><option value="ban">Ban</option><option value="unban">Unban</option><option value="reset">Reset page</option>${can("users.delete") ? `<option value="delete">Delete accounts</option>` : ""}</select>
         <input type="number" id="bDays" min="0" max="3650" placeholder="days (empty = forever)" style="width:180px">
-        <select id="bBadge" hidden>${badges.filter((b) => !b.auto).map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
+        <select id="bBadge" hidden>${badges.map((b) => `<option value="${b.id}">${esc(b.name)}</option>`).join("")}</select>
         <input type="text" id="bReason" placeholder="reason (optional)" maxlength="200" hidden style="width:200px">
         <button class="btn small primary" id="bGo">Apply</button><button class="btn small" id="bClear">Clear</button></div></div>`;
     const syncBulkFields = () => { const a = $("#bAct").value; $("#bDays").hidden = a !== "premium"; $("#bBadge").hidden = !["badge", "unbadge"].includes(a); $("#bReason").hidden = a !== "ban"; };
@@ -151,8 +153,11 @@
         ${owner ? `<div class="sec"><span class="tag-mono">role</span><div class="chips">${["user", "staff", "owner"].map((r) => `<button class="chip" data-role="${r}" aria-pressed="${u.role === r}">${r === "user" ? "patient" : r}</button>`).join("")}</div></div>` : ""}
         ${can("roles") ? `<div class="sec"><span class="tag-mono">custom role</span><div class="acts"><select id="roleSel" style="max-width:220px"><option value="">none</option>${roles.map((r) => `<option value="${r.id}" ${u.roleId === r.id ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select><button class="btn small" data-a="role">Save role</button>${roles.length ? "" : `<span class="muted" style="font-size:12px;align-self:center">make roles in the Roles tab</span>`}</div></div>` : ""}
         ${can("roles") && u.role === "staff" ? `<div class="sec"><span class="tag-mono">staff permissions</span><div class="bpick perms">${Object.entries(PERMS).map(([k, l]) => `<label><input type="checkbox" value="${k}" ${(u.staffPerms || []).includes(k) ? "checked" : ""}><span>${esc(l)}</span></label>`).join("")}</div><div><button class="btn small" data-a="perms">Save permissions</button></div></div>` : ""}
-        ${can("users.badges") ? `<div class="sec"><span class="tag-mono">badges</span><div class="bpick">${manual.map((b) => `<label style="color:${esc(b.color)}"><input type="checkbox" value="${b.id}" ${u.badges.includes(b.id) ? "checked" : ""}>${svgIcon(b.icon)}<span style="color:var(--text)">${esc(b.name)}</span></label>`).join("") || `<span class="muted">No hand-out badges yet.</span>`}</div>
-          <div><button class="btn small" data-a="badges">Save badges</button></div></div>` : ""}
+        ${can("users.badges") ? `<div class="sec"><span class="tag-mono">badges · any badge, including the automatic ones</span>
+          <div class="acts"><button class="btn small" data-ball="1">Give every badge</button><button class="btn small" data-ball="0">Clear</button></div>
+          <small class="muted bsub">custom</small><div class="bpick">${((list) => list.map((b) => `<label style="color:${esc(b.color)}"><input type="checkbox" value="${b.id}" ${u.badges.includes(b.id) ? "checked" : ""}>${svgIcon(b.icon)}<span style="color:var(--text)">${esc(b.name)}</span></label>`).join(""))(manual)}</div>
+          <small class="muted bsub">normally earned automatically · given here, they stay even if the rule says no</small><div class="bpick">${((list) => list.map((b) => `<label style="color:${esc(b.color)}"><input type="checkbox" value="${b.id}" ${u.badges.includes(b.id) ? "checked" : ""}>${svgIcon(b.icon)}<span style="color:var(--text)">${esc(b.name)}</span></label>`).join(""))(badges.filter((b) => b.auto))}</div>
+          <div><button class="btn small primary" data-a="badges">Save badges</button></div></div>` : ""}
         ${can("users.rename") ? `<div class="sec"><span class="tag-mono">username lock · stops them renaming</span><div class="acts">${locked ? `<button class="btn small" data-lock="0">Unlock</button>` : ""}<button class="btn small" data-lock="7">7 days</button><button class="btn small" data-lock="30">30 days</button><button class="btn small" data-lock="36500">For good</button></div></div>` : ""}
         ${can("users.notes") ? `<div class="sec"><span class="tag-mono">private note · only the team sees this</span><textarea id="note" rows="3" maxlength="500" placeholder="e.g. paid for premium on Ko-fi, 12 March">${esc(u.note)}</textarea><div><button class="btn small" data-a="note">Save note</button></div></div>` : ""}
         <div class="sec"><span class="tag-mono">history</span><div id="uhist" class="uhist"><span class="muted" style="font-size:12px">loading…</span></div></div>
@@ -163,7 +168,7 @@
       </div>`;
     d.classList.add("open"); $("#scrim").classList.add("on");
     $("#dx").onclick = closeDrawer;
-    const patch = async (body, msg) => { try { await api(`/api/admin/users/${u.id}`, { method: "PATCH", body }); toast(msg); closeDrawer(); loadUsers(); } catch (e) { toast(e.message, true); } };
+    const patch = async (body, msg) => { try { await api(`/api/admin/users/${u.id}`, { method: "PATCH", body }); toast(msg); closeDrawer(); if (tab === "users") loadUsers(); } catch (e) { toast(e.message, true); } };
     api(`/api/admin/users/${u.id}/history`).then((h) => {
       const box = $("#uhist"); if (!box) return;
       box.innerHTML = (h.names.length ? `<div class="hn"><b>Names</b>${h.names.map((n) => `<span>${esc(n.old)} → <b>${esc(n.new)}</b> <em>${date(n.ts)}${n.by_name && n.by_name !== n.old ? " · by " + esc(n.by_name) : ""}</em></span>`).join("")}</div>` : "")
@@ -176,6 +181,7 @@
       patch(v === "set" ? { setViews: n } : v === "add" ? { addViews: n } : v === "sub" ? { addViews: -n } : { setViews: u.realViews }, "Views updated.");
     }));
     $$("[data-prem]", d).forEach((b) => (b.onclick = () => patch({ premium: true, premiumDays: Number(b.dataset.prem) || undefined }, `${u.username} has premium${Number(b.dataset.prem) ? ` for ${b.dataset.prem} days` : ""}.`)));
+    $$("[data-ball]", d).forEach((b) => (b.onclick = () => $$(".bpick:not(.perms) input", d).forEach((i) => (i.checked = b.dataset.ball === "1"))));
     $$("[data-lock]", d).forEach((b) => (b.onclick = () => patch({ lockName: Number(b.dataset.lock) }, Number(b.dataset.lock) ? "Username locked." : "Username unlocked.")));
     $$("[data-role]", d).forEach((b) => (b.onclick = async () => {
       if (b.dataset.role === "owner" && !(await modal({ title: `Make ${u.username} an owner?`, body: "Owners can change everything, including your own account.", confirm: "Make owner", danger: true }))) return;
@@ -480,4 +486,46 @@
   }
 
   go(tab);
+})();
+
+// Starfield background (shared by the dashboard): twinkling stars that drift with the scroll, and now and then a shooting star with a red tail.
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // background: twinkling stars that drift with the scroll, and now and then a shooting star with a red tail
+  (() => {
+    const cv = document.createElement("canvas"); cv.className = "home-stars"; cv.setAttribute("aria-hidden", "true"); document.body.prepend(cv);
+    const g = cv.getContext("2d"); let W, H, dpr, stars = [], shoot = null, nextShot = performance.now() + 3000, raf;
+    const size = () => {
+      dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.min(220, Math.round((W * H) / 7000));
+      stars = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H * 3, r: Math.random() < 0.08 ? 1.3 + Math.random() * 0.6 : 0.3 + Math.random() * 0.9, d: 0.15 + Math.random() * 0.85, t: Math.random() * 6.28, s: 0.4 + Math.random() * 1.6 }));
+    };
+    const draw = (now) => {
+      g.clearRect(0, 0, W, H);
+      const sy = scrollY;
+      for (const st of stars) {
+        // far stars (small d) move less with the scroll than near ones
+        const y = (((st.y - sy * st.d * 0.25) % (H * 3)) + H * 3) % (H * 3); if (y > H) continue;
+        const a = reduce ? 0.6 : 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(st.t + now * 0.001 * st.s));
+        g.globalAlpha = a * (0.4 + st.d * 0.6); g.fillStyle = "#fff"; g.beginPath(); g.arc(st.x, y, st.r, 0, 6.283); g.fill();
+        if (st.r > 1.3) { g.globalAlpha = a * 0.15; g.beginPath(); g.arc(st.x, y, st.r * 4, 0, 6.283); g.fill(); }
+      }
+      if (!reduce) {
+        if (!shoot && now > nextShot) { const fromLeft = Math.random() < 0.5; shoot = { x: fromLeft ? Math.random() * W * 0.5 : W * 0.5 + Math.random() * W * 0.5, y: Math.random() * H * 0.4, vx: (fromLeft ? 1 : -1) * (7 + Math.random() * 4), vy: 2.5 + Math.random() * 2, life: 0 }; }
+        if (shoot) {
+          shoot.life++; shoot.x += shoot.vx; shoot.y += shoot.vy;
+          const tail = 14, fade = Math.min(1, shoot.life / 8) * Math.max(0, 1 - shoot.life / 70);
+          const grd = g.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx * tail, shoot.y - shoot.vy * tail);
+          grd.addColorStop(0, `rgba(255,255,255,${fade})`); grd.addColorStop(0.3, `rgba(224,36,63,${fade * 0.7})`); grd.addColorStop(1, "rgba(224,36,63,0)");
+          g.globalAlpha = 1; g.strokeStyle = grd; g.lineWidth = 1.6; g.lineCap = "round"; g.beginPath(); g.moveTo(shoot.x, shoot.y); g.lineTo(shoot.x - shoot.vx * tail, shoot.y - shoot.vy * tail); g.stroke();
+          if (shoot.life > 70 || shoot.x < -200 || shoot.x > W + 200 || shoot.y > H + 100) { shoot = null; nextShot = now + 5000 + Math.random() * 9000; }
+        }
+      }
+      g.globalAlpha = 1;
+    };
+    const loop = (now) => { draw(now); raf = requestAnimationFrame(loop); };
+    size(); addEventListener("resize", size);
+    if (reduce) { draw(0); addEventListener("scroll", () => draw(0), { passive: true }); addEventListener("resize", () => draw(0)); }
+    else { raf = requestAnimationFrame(loop); document.addEventListener("visibilitychange", () => { cancelAnimationFrame(raf); if (!document.hidden) raf = requestAnimationFrame(loop); }); }
+  })();
 })();

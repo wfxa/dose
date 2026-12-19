@@ -132,6 +132,47 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
 .newcodes button{align-self:flex-start}
 @media (max-width:980px){.shell{grid-template-columns:1fr}.rail{position:static;flex-direction:row;overflow-x:auto}.rail .tag-mono{display:none}.kpis{grid-template-columns:1fr 1fr}.two,.setgrid{grid-template-columns:1fr}}
 </style>
+<style>
+/* Owner panel in the same black + red as the dashboard */
+html:root{--accent:#e0243f;--accent-hi:#ff4d66;--accent-lo:#9e1028;--on-accent:#fff;--rx:#e0243f;--ink:#000;--ink-2:#0b0b0b;--ink-3:#141414;--line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.12);--glass:#070707;--glass-2:#0e0e0e;--text:#ededed;--muted:#8a8a8a;--dim:#5c5c5c;--v1:#070707;--vl:#161616;--vl2:#232323}
+html{background:#000}body{background:transparent!important}
+h1,h2,h3{font-family:var(--body);font-weight:500;letter-spacing:-.04em}
+.head h1{font-size:30px;background:linear-gradient(180deg,#fff 30%,#8f8f8f 110%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fxlayer .blobs,.fxlayer .dotgrid{display:none}.fxlayer .pillfx{opacity:.2}
+.home-stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.top{background:rgba(0,0,0,.7)!important;border-bottom:1px solid var(--vl)!important}
+.logo i{background:var(--rx)!important;box-shadow:0 0 10px var(--rx)}
+.rail{background:var(--v1)!important;border:1px solid var(--vl)!important;border-radius:16px!important}
+.rail button{border-radius:9px}
+.rail button[aria-current=true]{background:rgba(255,255,255,.06)!important;box-shadow:inset 2px 0 0 var(--rx)!important}
+.rail button[aria-current=true] svg{fill:var(--rx)}
+.rail .count{background:var(--rx)!important;color:#fff!important}
+#meBtn{margin-top:8px;border-top:1px solid var(--vl);border-radius:0 0 9px 9px;padding-top:12px}
+.kpi,.panel,.rep,.bcard,.rolecard,.tblwrap,.errlist details{background:var(--v1)!important;border:1px solid var(--vl)!important;backdrop-filter:none!important;box-shadow:none!important}
+.kpi b{font-family:var(--mono);font-weight:500;background:linear-gradient(180deg,#fff,#b0b0b0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi.alert{border-color:rgba(224,36,63,.5)!important;background:rgba(224,36,63,.06)!important}
+.t th{color:var(--dim);font-family:var(--mono);font-weight:400}
+.t tbody tr:hover td{background:rgba(224,36,63,.05)}
+.drawer{background:#050505!important;border-left:1px solid var(--vl)!important}
+.drawer .facts div{background:var(--v1)!important;border:1px solid var(--vl)!important}
+.bpick label{background:transparent!important;border:1px solid var(--vl2)!important}
+.bpick label:has(input:checked){border-color:var(--rx)!important;background:rgba(224,36,63,.1)!important}
+.bsub{display:block;font-size:11px;margin:4px 0 -4px}
+input[type=text],input[type=password],input[type=url],input[type=search],input[type=number],input[type=datetime-local],select,textarea{background:#050505!important;border-color:var(--vl2)!important}
+input:focus,select:focus,textarea:focus{border-color:rgba(224,36,63,.7)!important;box-shadow:0 0 0 4px rgba(224,36,63,.12)!important}
+.chip{background:transparent;border-color:var(--vl2);color:var(--muted)}
+.chip[aria-pressed=true]{background:#fff!important;color:#000!important;border-color:#fff!important}
+.btn{border-color:var(--vl2);background:transparent}
+.btn:hover{background:rgba(255,255,255,.05)}
+.btn.primary{background:#fff;color:#000;border-color:#fff;box-shadow:0 0 24px rgba(255,255,255,.12)}
+.btn.danger{border-color:rgba(224,36,63,.5);color:#ff6b7f}
+.danger-zone{border-color:rgba(224,36,63,.35)!important}
+.qabox{background:#050505!important;border:1px solid var(--vl2)!important}
+.qalist button[aria-selected=true],.qalist button:hover{background:rgba(224,36,63,.1)!important}
+.label-rx .rx,.rx{color:var(--rx)!important}
+html:root{--mint:#ffffff}
+.pill.ok{color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+</style>
 </head>
 <body>
 <header class="top"><a class="logo" href="/"><i></i>{{SITE}}</a><nav><a href="/dashboard">My page</a><a href="#" onclick="logout();return false">Sign out</a></nav></header>
@@ -144,6 +185,7 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;min-width:820px}
 <script src="/assets/icons.js"></script>
 <script src="/assets/common.js"></script>
 <script src="/assets/admin.js"></script>
+<script>window.__PILL_THEME = { colors: [["#e0243f", "#f6f2ea"], ["#b3122b", "#f6f2ea"], ["#e0243f", "#1a1a1a"]], tablets: ["#f6f2ea", "#e8e8e8"] };</script>
 <script src="/assets/fx.js"></script>
 </body>
 </html>
