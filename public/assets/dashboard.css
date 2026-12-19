@@ -846,15 +846,5 @@ input[type=range]::-moz-range-thumb{width:14px!important;height:14px!important;b
 @container (max-width:700px){.st-kpis{grid-template-columns:1fr 1fr}.st-grid{grid-template-columns:1fr}.st-total{margin-left:0;width:100%}}
 #stats{container-type:inline-size}
 
-/* ===== pure black everywhere ===== */
-html:root{--ink:#000;--ink-2:#000;--ink-3:#0a0a0a;--glass:#000;--glass-2:#060606;--v1:#000;--v2:#050505;--bg:#000}
-html,body{background:#000!important}
-.hq,#stats{--bg:#000}
-.side,.top,.topbar,.mainwrap,.main,.app{background:#000!important}
-.hq-top{background:radial-gradient(ellipse 50% 90% at 0% 100%,rgba(225,29,52,.1),transparent 70%),#000!important}
-.hq-doc,.hq-url,.hq-lead,.hq-mug{background:#000!important}
-.st-kpi.sel{background:linear-gradient(180deg,rgba(225,29,52,.12),#000 70%)!important}
-.welcome,.panel,.kpi,.tbtn,.search,.seg,.side .me{background:#000!important}
-input,select,textarea{background-color:#000!important}
 /* phone: sidebar sits above the page instead of floating over it */
 @media (max-width:760px){.side{position:static!important;max-height:none!important}}

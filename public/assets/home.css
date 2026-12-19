@@ -494,8 +494,3 @@ section h2{position:relative}
 .fgo{color:#4a3a3c;font-size:13px;transition:color .2s,translate .2s}
 .fchip:hover .fgo{color:#e11d34;translate:3px 0}
 @media(max-width:640px){.fhead{padding:12px 14px 10px}.fhead small{display:none}}
-
-/* ===== pure black everywhere ===== */
-html:root{--ink:#000;--ink-2:#000;--ink-3:#0a0a0a;--glass:#000;--glass-2:#060606;--v1:#000;--v2:#050505;--bg:#000}
-html,body{background:#000!important}
-.fresh,.fhead{background:#000!important}.fchip{background:#050505!important}
