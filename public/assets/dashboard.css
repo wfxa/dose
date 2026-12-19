@@ -653,3 +653,59 @@ input:focus,select:focus,textarea:focus{border-color:rgba(224,36,63,.7)!importan
 .side .me{margin-top:12px}
 @media (prefers-reduced-motion:reduce){.sitems,.side .grp i{transition:none}}
 .sitems button:not([aria-current=true]):not(:hover){background:none!important;box-shadow:none!important}
+
+/* ---------- calmer panels: less decoration, clearer hierarchy ---------- */
+.vhead{gap:14px;margin-bottom:22px;align-items:center}
+.vhead .itile{width:38px;height:38px;border-radius:11px}
+.main h1{font-size:28px;margin-bottom:2px}
+.main .lead{margin-bottom:0;font-size:12.5px}
+.stack{gap:10px}
+.panel{padding:18px 20px!important;border-radius:16px!important}
+.panel h3{font-size:14px;font-weight:600;letter-spacing:-.01em;margin-bottom:2px}
+.panel h3::before{display:none!important}
+.panel .pdesc{font-size:12px;color:var(--dim);margin-bottom:16px}
+.panel .pill{font-size:9.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:transparent;border:1px solid var(--vl2);color:var(--dim)}
+.panel .pill.warn{border-color:rgba(224,36,63,.4);color:var(--rx)}
+.fields{gap:14px 18px}
+.field > .lbl{font-size:12px;font-weight:500;color:#cfcfcf}
+.field > .lbl small{font-size:11px}
+.toggle > span{font-weight:500;font-size:12.5px}
+.chip{font-size:12px;padding:6px 11px}
+.panel .note{font-size:11.5px}
+/* on/off switches: one tidy row each (label left, switch right) */
+.field.toggle{flex-direction:row!important;align-items:center;justify-content:space-between;gap:14px;text-align:left;padding:10px 12px;border:1px solid var(--vl);border-radius:11px;background:rgba(255,255,255,.012)}
+.field.toggle:hover{border-color:var(--vl2)}
+.field.toggle > span{flex:1;min-width:0}
+.field.toggle input{transform:scale(.9)}
+/* widget picker: quiet black tiles, each keeps its colour only on the icon */
+.wpk{background:var(--v1)!important;border:1px solid var(--vl2)!important;color:#e6e6e6!important;box-shadow:none!important}
+.wpk .wi{background:color-mix(in srgb,var(--wc) 22%,#151515)!important;color:color-mix(in srgb,var(--wc) 65%,#fff)}
+.wpk .wi svg{fill:currentColor}
+.wpk:hover{border-color:color-mix(in srgb,var(--wc) 55%,transparent)!important;box-shadow:0 12px 30px -18px var(--wc)!important}
+
+/* ---------- flatter, quieter dashboard ---------- */
+.vhead .itile{display:none}
+.main h1{font-size:24px}
+.vhead{margin-bottom:14px}
+.stack{gap:0!important}
+.panel{background:transparent!important;border:0!important;border-top:1px solid var(--vl)!important;border-radius:0!important;padding:16px 2px 18px!important}
+.stack > .panel:last-child{border-bottom:1px solid var(--vl)!important}
+.panel h3[role=button]{cursor:pointer;user-select:none;justify-content:space-between;margin-bottom:0}
+.panel h3[role=button]::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--dim);border-bottom:1.5px solid var(--dim);rotate:45deg;margin-left:auto;transition:rotate .25s;flex:none}
+.panel.folded h3[role=button]::after{rotate:-45deg}
+.panel h3[role=button]:hover::after{border-color:#fff}
+.panel h3[role=button]:focus-visible{outline:2px solid var(--rx);outline-offset:4px;border-radius:4px}
+.panel .pdesc{margin:4px 0 16px}
+.panel.folded > :not(h3){display:none}
+.panel.folded{padding-bottom:16px!important}
+/* switches without boxes */
+.field.toggle{border:0!important;background:none!important;padding:6px 0!important}
+/* thin sliders */
+input[type=range]{height:18px}
+input[type=range]::-webkit-slider-runnable-track{height:3px!important;border:0!important;border-radius:3px!important;background:linear-gradient(90deg,#fff var(--fill,50%),#262626 var(--fill,50%))!important;box-shadow:none!important}
+input[type=range]::-webkit-slider-thumb{width:14px!important;height:14px!important;margin-top:-5.5px!important;border-radius:50%!important;background:#fff!important;border:0!important;box-shadow:0 0 0 4px rgba(255,255,255,.08)!important}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 6px rgba(224,36,63,.25)!important}
+input[type=range]::-moz-range-track{height:3px!important;border:0!important;background:#262626!important;box-shadow:none!important}
+input[type=range]::-moz-range-progress{height:3px!important;background:#fff!important;border-radius:3px!important}
+input[type=range]::-moz-range-thumb{width:14px!important;height:14px!important;border-radius:50%!important;background:#fff!important;border:0!important}
+@media (prefers-reduced-motion:reduce){.panel h3[role=button]::after{transition:none}}
