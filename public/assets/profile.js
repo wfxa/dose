@@ -469,7 +469,7 @@
     const next = many ? `<button class="nx" type="button" aria-label="Next song">${ic("up", "90deg")}</button>` : "";
     const play = `<button class="pp" type="button" aria-label="Play music">${svgIcon("play")}</button>`;
     const viz = p.music.visualizer ? `<span class="viz" aria-hidden="true">${"<i></i>".repeat(5)}</span>` : "";
-    const ly = p.music.lyrics ? `<div class="lyrics mly" hidden aria-live="off"><div></div></div>` : "";
+    const ly = p.music.lyrics && p.music.lyricsStyle !== "subtitles" ? `<div class="lyrics mly ly-${p.music.lyricsStyle} ${p.music.lyricsGlow ? "glow" : ""}" hidden aria-live="off"><div></div></div>` : "";
     const vol = p.music.showVolume ? `<input type="range" min="0" max="100" value="${p.music.volume}" aria-label="Volume">` : "";
     if (lay === "bar") return `<div class="player">${play}${next}${viz}<span class="track">${esc(t.artist ? `${t.song} · ${t.artist}` : t.song)}</span><div class="prog"><i></i></div>${vol}</div>${ly}`;
     const art = `<div class="mart">${first.cover ? `<img src="${esc(first.cover)}" alt="">` : svgIcon("music")}</div>`;
@@ -484,7 +484,7 @@
       vinyl: `${disc}<div class="mmid">${info}${prog}</div>${ctrls}`,
       covervinyl: `<div class="cvwrap">${disc}${art}</div><div class="mmid">${info}${prog}<div class="mrow">${ctrls}${viz}</div></div>`,
     }[lay];
-    return `<div class="player mp ml-${lay}">${inner}</div>${ly}`;
+    return `<div class="player mp ml-${lay}">${inner}${ly}</div>`;
   }
   const votesHtml = (p) => p.social.likes ? `<div class="votes"><button data-v="1" aria-pressed="false">${svgIcon("up")}<span>0</span></button><button data-v="-1" aria-pressed="false">${svgIcon("down")}<span>0</span></button></div>` : "";
   function cornerUi(p, d) {
@@ -1082,7 +1082,7 @@
         if (p.live.lyrics && playing) {
           const key = L.spotify.track_id;
           if (lyricsFor !== key) { lyricsFor = key; lyricLines = []; loadLyrics(L.spotify).then((ls) => { if (lyricsFor === key) lyricLines = ls; }); }
-        } else { const sub = document.querySelector(".lysub"); if (sub) sub.hidden = true; }
+        } else { const sub = document.querySelector(".lysub:not(.mlysub)"); if (sub) sub.hidden = true; }
       } catch (e) { if (window.__DEBUG) console.error(e); }
     };
     every(poll, 10000);
@@ -1099,7 +1099,7 @@
       let i = lyricLines.findIndex((l) => l.t > pos) - 1; if (i < -1) i = lyricLines.length - 1; if (i < 0) i = 0;
       const line = lyricLines[i], next = lyricLines[i + 1], within = next ? Math.max(0, Math.min(1, (pos - line.t) / (next.t - line.t))) : 1;
       if (p.live.lyricsStyle === "subtitles") {
-        const sub = document.querySelector(".lysub"); if (!sub) return;
+        const sub = document.querySelector(".lysub:not(.mlysub)"); if (!sub) return;
         sub.hidden = false; if (i !== lastLine) { sub.innerHTML = `<span>${esc(line.text) || "♪"}</span>`; lastLine = i; }
         return;
       }
@@ -1195,7 +1195,13 @@
     try {
       const q = new URLSearchParams(m.artist ? { track_name: song, artist_name: m.artist.split(/,|&| x /)[0].trim() } : { q: song });
       const r = await fetch(`https://lrclib.net/api/search?${q}`); if (!r.ok) return [];
-      const hit = ((await r.json()) || []).find((x) => x.syncedLyrics); return hit ? parseLrc(hit.syncedLyrics) : [];
+      // only take lyrics that really belong to this song (lrclib also returns loose matches)
+      const norm = (x) => String(x || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s*[([].*?[)\]]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+      const ns = norm(song), na = norm(m.artist.split(/,|&| x /)[0]);
+      const ok = (x) => { const t = norm(x.trackName), a = norm(x.artistName);
+        const titleOk = t === ns || (ns.length > 3 && (t.startsWith(ns) || ns.startsWith(t)));
+        return titleOk && (!na || a === na || a.includes(na) || na.includes(a)); };
+      const hit = ((await r.json()) || []).find((x) => x.syncedLyrics && ok(x)); return hit ? parseLrc(hit.syncedLyrics) : [];
     } catch { return []; }
   }
 
@@ -1292,7 +1298,9 @@
       P.dataset.src = songKind(s);
     };
     // synced lyrics for whatever is playing (from lrclib), shown under the player
-    const lyBox = p.music.lyrics ? root.querySelector(".mly") : null; let lyLines = [], lyFor = "", lyLast = -2;
+    const lySt = p.music.lyricsStyle, lySubs = p.music.lyrics && lySt === "subtitles";
+    let lySub = null; if (lySubs) { lySub = document.createElement("div"); lySub.className = "lysub mlysub"; lySub.hidden = true; document.body.appendChild(lySub); onCleanup(() => lySub.remove()); }
+    const lyBox = p.music.lyrics ? (lySubs ? lySub : root.querySelector(".mly")) : null; let lyLines = [], lyFor = "", lyLast = -2;
     const findLyrics = (s) => { lyLines = []; lyFor = (s.link || s.src || "") + "|" + s.title; if (!lyBox) return; const key = lyFor; songLyrics(s).then((ls) => { if (lyFor === key) lyLines = ls; }); };
 
     const load = (i, play = true) => {
@@ -1346,10 +1354,14 @@
       if (tc) tc.textContent = fmt(pos); if (tl) tl.textContent = fmt(dur);
       if (!lyBox) return;
       if (!lyLines.length || !started) { lyBox.hidden = true; return; }
-      lyBox.hidden = false; const inner = lyBox.firstElementChild;
-      if (inner.dataset.for !== lyFor) { inner.dataset.for = lyFor; inner.innerHTML = lyLines.map((l) => `<p>${esc(l.text) || "♪"}</p>`).join(""); lyLast = -2; }
+      lyBox.hidden = false;
       let i = lyLines.findIndex((l) => l.t > pos) - 1; if (i < -1) i = lyLines.length - 1; if (i < 0) i = 0;
-      if (i !== lyLast) { inner.querySelectorAll("p").forEach((el, j) => el.classList.toggle("on", j === i)); inner.style.transform = `translateY(${20 - i * 20}px)`; lyLast = i; }
+      if (lySubs) { if (i !== lyLast) { lyBox.innerHTML = `<span>${esc(lyLines[i].text) || "♪"}</span>`; lyLast = i; } return; }
+      const inner = lyBox.firstElementChild;
+      if (inner.dataset.for !== lyFor) { inner.dataset.for = lyFor; inner.innerHTML = lyLines.map((l) => `<p>${lySt === "karaoke" ? (esc(l.text) || "♪").split(" ").map((w) => `<w>${w}</w>`).join(" ") : esc(l.text) || "♪"}</p>`).join(""); lyLast = -2; }
+      const ps = inner.querySelectorAll("p"), h = lySt === "line" ? 34 : 20;
+      if (i !== lyLast) { ps.forEach((el, j) => el.classList.toggle("on", j === i)); inner.style.transform = `translateY(${(lySt === "line" ? 0 : 20) - i * h}px)`; lyLast = i; }
+      if (lySt === "karaoke" && ps[i]) { const nx = lyLines[i + 1], within = nx ? Math.max(0, Math.min(1, (pos - lyLines[i].t) / (nx.t - lyLines[i].t))) : 1, ws = ps[i].querySelectorAll("w"), k = Math.ceil(within * ws.length * 1.05); ws.forEach((w, q) => w.classList.toggle("sung", q < k)); }
     }, 200);
 
     onCleanup(() => { fileEl.pause(); Object.values(ext).forEach((e) => e.pause()); });

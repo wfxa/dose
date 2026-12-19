@@ -90,7 +90,7 @@ const SCHEMA = {
   motion: { spotlight: B(false), glint: B(false), tilt: B(true) },
   // a song is an uploaded file, or a Spotify / SoundCloud track link
   playlist: { t: "list", max: LIMITS.playlist, item: { src: UP("music"), link: { t: "re", re: /^https:\/\/(open\.spotify\.com\/(intl-[a-z-]+\/)?track\/[A-Za-z0-9]{22}|(on\.|m\.)?soundcloud\.com\/[A-Za-z0-9_./-]{3,180})(\?[^\s<>"]{0,200})?$/, d: "" }, title: S(60), artist: S(60), cover: IMG() }, need: ["src", "link"] },
-  music: { layout: E(["bar", "default", "compact", "banner", "vinyl", "covervinyl"], "bar"), lyrics: B(true), volume: N(0, 100, 50), showPlayer: B(true), showVolume: B(true), shuffle: B(false), visualizer: B(true), pulse: B(false), pulseStrength: N(1, 10, 5) },
+  music: { layout: E(["bar", "default", "compact", "banner", "vinyl", "covervinyl"], "bar"), lyrics: B(true), lyricsStyle: E(["list", "line", "karaoke", "subtitles"], "list"), lyricsGlow: B(true), volume: N(0, 100, 50), showPlayer: B(true), showVolume: B(true), shuffle: B(false), visualizer: B(true), pulse: B(false), pulseStrength: N(1, 10, 5) },
   card: {
     style: E(["glass", "solid", "outline", "label", "tinted", "holo", "liquid", "window", "blob", "magazine", "none"], "glass"), oneCard: B(true), darkness: N(0, 100, 55), blur: N(0, 40, 18), radius: N(0, 40, 22),
     borderColor: C(), borderWidth: N(0, 4, 1), shadow: E(["none", "soft", "deep"], "soft"), frostedEdges: B(false), reflection: B(false), mouseShadow: B(false), decor: E(["none", "tape", "pins", "stickers"], "none"), frame: E(["none", "polaroid", "film", "gold", "pixel"], "none"),

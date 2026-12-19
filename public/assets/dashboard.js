@@ -529,7 +529,7 @@
     music: { title: "Music", icon: "music", lead: "Songs, the player, your listening section and embedded players.", panels: () => [
       P("Playlist", `Up to ${L("playlist")} songs${premium ? "" : ", 15 with Premium"}.`, [F.custom("playlist", "Playlist", () => listPlaylist(), bindPlaylist)]),
       P("Player", "", [F.chips("music.layout", "Layout", [["bar", "Slim bar"], ["compact", "Compact"], ["default", "Big cover"], ["banner", "Banner"], ["vinyl", "Vinyl"], ["covervinyl", "Cover + vinyl"]].map(([v, l]) => [v, l, `<span class="pv pv-scene"><span class="pv-mp pv-mp-${v}"><i class="c"></i><i class="d"></i><b></b><em></em><u></u><s></s></span></span>`]), { pv: true }),
-        F.toggle("music.showVolume", "Volume slider", { adv: true }), F.range("music.volume", "Starting volume", 0, 100, "%"), F.toggle("music.showPlayer", "Show the player on my card"), F.toggle("music.lyrics", "Synced lyrics", { hint: "shows the words under the player when the song has lyrics on lrclib" }), F.toggle("music.visualizer", "Bouncing bars", { hint: "little bars that move while a song plays" }),
+        F.toggle("music.showVolume", "Volume slider", { adv: true }), F.range("music.volume", "Starting volume", 0, 100, "%"), F.toggle("music.showPlayer", "Show the player on my card"), F.toggle("music.lyrics", "Synced lyrics", { hint: "shows the words inside the player when the song has lyrics" }), F.chips("music.lyricsStyle", "Player lyrics look", [["list", "Scrolling list"], ["line", "One big line"], ["karaoke", "Karaoke"], ["subtitles", "Subtitles at the bottom"]]), F.toggle("music.lyricsGlow", "Current line glows"), F.toggle("music.visualizer", "Bouncing bars", { hint: "little bars that move while a song plays" }),
         F.toggle("music.pulse", "Pulse to the beat", { hint: "your card and picture bump along with the bass" }),
         ...(draft.music.pulse ? [F.range("music.pulseStrength", "Pulse strength", 1, 10, "")] : []), F.toggle("music.shuffle", "Shuffle", { adv: true })]),
       P("Listening section", "A section with what you're playing, your recent plays and your top artists. Put it on its own screen in Arrange (Page 2), like a music page.", [
@@ -574,7 +574,7 @@
         F.note("Shows when your status dot is on. With the emoji, people hover it to read your status."),
       ]),
       P("Spotify", "", [
-        F.chips("live.lyricsStyle", "Lyrics look", [["list", "Scrolling list"], ["line", "One big line"], ["karaoke", "Karaoke"], ["subtitles", "Subtitles at the bottom"]]),
+        F.chips("live.lyricsStyle", "Discord lyrics look", [["list", "Scrolling list"], ["line", "One big line"], ["karaoke", "Karaoke"], ["subtitles", "Subtitles at the bottom"]]),
         F.toggle("live.lyricsAlbumColor", "Lyrics glow in the album's colour"), F.toggle("live.lyricsGlow", "Current line glows"),
         F.toggle("live.progressRing", "Song progress ring on my picture"), F.toggle("live.artSpin", "Album art spins like a record"),
         F.toggle("live.songAnim", "Card flips when the song changes"), F.toggle("live.pausedCard", "Show \"paused\" instead of hiding", { hint: "for 15 minutes after you stop" }),

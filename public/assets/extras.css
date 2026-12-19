@@ -634,3 +634,11 @@ body .name.grad.gmove.gshim .ch{background-image:var(--band),linear-gradient(90d
 .lyrics.mly[hidden]{display:none}
 /* the cursor-trail particles are also called .nx: keep the player's Next button normal */
 .player .nx{position:static;display:grid;pointer-events:auto;scale:1}
+
+/* lyrics inside the music player card */
+.player.mp:has(> .mly){flex-wrap:wrap}
+.player.mp:has(> .mly) > .mmid{flex:1 1 0;min-width:0}
+.player.mp:has(> .mly) > .mart,.player.mp:has(> .mly) > .mctrl,.player.mp:has(> .mly) > .disc,.player.mp:has(> .mly) > .cvwrap{flex:none}
+.player.mp > .lyrics.mly{flex:1 0 100%;width:100%;margin:4px 0 0;padding-top:8px;border-top:1px solid var(--line);box-sizing:border-box}
+.player.ml-banner > .lyrics.mly{padding:8px 12px 10px;margin:0}
+.player.ml-default > .lyrics.mly{margin-top:6px}
