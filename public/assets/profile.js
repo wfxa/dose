@@ -486,7 +486,8 @@
       vinyl: `${disc}<div class="mmid">${info}${prog}</div>${ctrls}`,
       covervinyl: `<div class="cvwrap">${disc}${art}</div><div class="mmid">${info}${prog}<div class="mrow">${ctrls}${viz}</div></div>`,
     }[lay];
-    return `<div class="player mp ml-${lay}">${inner}${ly}</div>`;
+    const mc = p.music, mst = `${mc.cardBg ? `--mpbg:color-mix(in srgb,${esc(mc.cardBg)} ${mc.cardAlpha}%,transparent);` : ""}${mc.cardBorder ? `--mpbd:${esc(mc.cardBorder)};` : ""}${mc.cardText ? `--mptx:${esc(mc.cardText)};` : ""}${mc.cardAccent ? `--mpac:${esc(mc.cardAccent)};` : ""}--mpr:${mc.cardRadius}px;--mpblur:${mc.cardBlur}px`;
+    return `<div class="player mp ml-${lay}" style="${mst}" data-mpbg="${mc.cardBg ? 1 : 0}" data-mpbd="${mc.cardBorder ? 1 : 0}" data-mptx="${mc.cardText ? 1 : 0}" data-mpac="${mc.cardAccent ? 1 : 0}">${inner}${ly}</div>`;
   }
   const votesHtml = (p) => p.social.likes ? `<div class="votes"><button data-v="1" aria-pressed="false">${svgIcon("up")}<span>0</span></button><button data-v="-1" aria-pressed="false">${svgIcon("down")}<span>0</span></button></div>` : "";
   function cornerUi(p, d) {

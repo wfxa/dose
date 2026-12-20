@@ -543,6 +543,11 @@
         F.toggle("music.showVolume", "Volume slider", { adv: true }), F.range("music.volume", "Starting volume", 0, 100, "%"), F.toggle("music.showPlayer", "Show the player on my card"), F.toggle("music.lyrics", "Synced lyrics", { hint: "shows the words inside the player when the song has lyrics" }), F.chips("music.lyricsStyle", "Player lyrics look", [["list", "Scrolling list"], ["line", "One big line"], ["karaoke", "Karaoke"], ["subtitles", "Subtitles at the bottom"]]), F.toggle("music.lyricsGlow", "Current line glows"), F.toggle("music.visualizer", "Bouncing bars", { hint: "little bars that move while a song plays" }),
         F.toggle("music.pulse", "Pulse to the beat", { hint: "your card and picture bump along with the bass" }),
         ...(draft.music.pulse ? [F.range("music.pulseStrength", "Pulse strength", 1, 10, "")] : []), F.toggle("music.shuffle", "Shuffle", { adv: true })]),
+      P("Player card", "Colours and shape of the music player.", [
+        F.color("music.cardBg", "Card colour", { ph: "default" }), F.range("music.cardAlpha", "Card opacity", 0, 100, "%"),
+        F.color("music.cardBorder", "Border colour", { ph: "default" }), F.color("music.cardText", "Text colour", { ph: "default" }),
+        F.color("music.cardAccent", "Button & progress colour", { ph: "your accent colour" }),
+        F.range("music.cardRadius", "Corner roundness", 0, 32, "px"), F.range("music.cardBlur", "Blur behind card", 0, 30, "px")]),
       P("Listening section", "A section with what you're playing, your recent plays and your top artists. Put it on its own screen in Arrange (Page 2), like a music page.", [
         F.toggle("listening.on", "Show the listening section", { wide: true }),
         F.text("listening.lastfm", "Last.fm username", { ph: "optional · e.g. rj", max: 30, hint: "empty = your Spotify plays from Discord (last 30 days)" }),

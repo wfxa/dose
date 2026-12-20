@@ -711,3 +711,17 @@ div:has(> .projects) > .sec-head{margin-bottom:8px}
 .projects[data-pjtx="1"] .project,.projects[data-pjtx="1"] .project b,.projects[data-pjtx="1"] .project p,.projects[data-pjtx="1"] .pj-url{color:var(--pjtx)!important}
 .projects[data-pjtx="1"] .tag{color:var(--pjtx)!important;border-color:color-mix(in srgb,var(--pjtx) 40%,transparent)!important}
 .projects[data-pjtx="1"] .pj-url,.projects[data-pjtx="1"] .project p{opacity:.75}
+
+/* music player card colours */
+.player.mp{border-radius:var(--mpr,12px)!important}
+.player.mp:not([style*="--mpblur:0px"]){backdrop-filter:blur(var(--mpblur));-webkit-backdrop-filter:blur(var(--mpblur))}
+.player.mp[data-mpbg="1"]{background:var(--mpbg)!important}
+.player.mp[data-mpbd="1"]{border:1px solid var(--mpbd)!important}
+.player.mp[data-mpbd="1"] .mstrip,.player.mp[data-mpbd="1"] > .lyrics.mly{border-top-color:color-mix(in srgb,var(--mpbd) 50%,transparent)!important}
+.player.mp[data-mptx="1"],.player.mp[data-mptx="1"] .minfo b{color:var(--mptx)!important}
+.player.mp[data-mptx="1"] .minfo .artist,.player.mp[data-mptx="1"] .mtimes,.player.mp[data-mptx="1"] .lyrics p{color:color-mix(in srgb,var(--mptx) 65%,transparent)!important}
+.player.mp[data-mptx="1"] .lyrics p.on{color:var(--mptx)!important}
+.player.mp[data-mpac="1"]{--accent:var(--mpac)}
+.player.mp[data-mpac="1"] .mctrl .pp{background:var(--mpac)!important;border-color:var(--mpac)!important;color:#fff!important}
+.player.mp[data-mpac="1"] .prog i{background:var(--mpac)!important;box-shadow:0 0 8px var(--mpac)!important}
+.player.mp[data-mpac="1"] input[type=range]{accent-color:var(--mpac)}
