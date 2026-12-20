@@ -644,3 +644,14 @@ body .name.grad.gmove.gshim .ch{background-image:var(--band),linear-gradient(90d
 .player.mp > .lyrics.mly{flex:1 0 100%;width:100%;margin:4px 0 0;padding-top:8px;border-top:1px solid var(--line);box-sizing:border-box}
 .player.ml-banner > .lyrics.mly{padding:8px 12px 10px;margin:0}
 .player.ml-default > .lyrics.mly{margin-top:6px}
+
+/* projects: cards fill the row, tag never spills out, a little arrow on links */
+.projects{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
+.project{min-width:0;padding:14px!important}
+.project .top{min-width:0}
+.project .top b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project .tag{flex:none;white-space:nowrap;margin-left:0!important}
+a.project .top::after{content:"↗";flex:none;font-size:12px;color:var(--small);opacity:.6;transition:opacity .2s,translate .2s}
+a.project:hover .top::after{opacity:1;translate:2px -2px}
+.project p{margin:2px 0 0;overflow-wrap:anywhere}
+div:has(> .projects) > .sec-head{margin-bottom:8px}

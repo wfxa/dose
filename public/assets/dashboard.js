@@ -23,7 +23,10 @@
 
   /* ---------- state helpers ---------- */
   const get = (path, obj = draft) => path.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
-  const set = (path, v) => { const ks = path.split("."); const last = ks.pop(); ks.reduce((o, k) => o[k], draft)[last] = v; changed(); };
+  const set = (path, v) => { const ks = path.split("."); const last = ks.pop(); ks.reduce((o, k) => o[k], draft)[last] = v;
+    // picking "one colour for all badges" wipes single-badge colours, so it really applies to all; colour single badges after it
+    if (path === "badgeRow.color" && v && (draft.badgeRow.items || []).some((x) => x.color)) { draft.badgeRow.items = draft.badgeRow.items.map((x) => ({ ...x, color: "" })); if (!set.__told) { set.__told = 1; toast("Every badge now uses this colour. You can still colour single badges in Badges."); } }
+    changed(); };
   let hist = [JSON.stringify(draft)], hpos = 0, htimer;
   function changed(skipHistory) {
     const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
@@ -1182,14 +1185,16 @@
     box.innerHTML = list.length ? `<div class="bedit" data-sortlist="__badges">${list.map((b, i) => `<div class="berow ${b.it.hidden ? "off" : ""}">
         <div class="acts">${grip(i, list.length)}</div>
         <span class="ic" style="color:${esc(b.it.color || draft.badgeRow.color || b.color)}">${svgIcon(b.icon)}</span><b>${esc(b.name)}</b>
-        <input type="color" data-bc="${i}" value="${b.it.color || b.color}" title="Badge colour">${b.it.color ? `<button class="btn small" data-bx="${i}">Original</button>` : ""}
+        <input type="color" data-bc="${i}" value="${b.it.color || draft.badgeRow.color || b.color}" title="Badge colour">${b.it.color ? `<button class="btn small" data-bx="${i}">Original</button>` : ""}
         <label class="toggle" title="Show on my page"><input type="checkbox" data-bh="${i}" ${b.it.hidden ? "" : "checked"}></label></div>`).join("")}</div>
+      <div class="bacts">${list.some((b) => b.it.color) ? `<button class="btn small" id="bResetAll">Reset every badge to its original colour</button>` : ""}<span class="muted">${draft.badgeRow.color ? `"One colour for all" is on (${esc(draft.badgeRow.color)}). A colour you pick here beats it.` : "Pick a colour to change one badge."}</span></div>
       <div class="bprev"><small>preview</small><div class="badges">${list.filter((b) => !b.it.hidden).map((b) => `<span class="badge" style="color:${esc(b.it.color || draft.badgeRow.color || b.color)}">${svgIcon(b.icon)}</span>`).join("")}</div></div>` : `<p class="muted">No badges yet.</p>`;
     const commit = (l) => { draft.badgeRow.items = l.map((b) => ({ slug: b.slug, color: b.it.color || "", hidden: !!b.it.hidden })); changed(); renderBadgeEditor(); };
     SORTERS.__badges = (order) => { const l = badgeOrder(); commit(order.map((i) => l[i])); };
     $$("[data-bc]", box).forEach((x) => (x.onchange = () => { const l = badgeOrder(); l[Number(x.dataset.bc)].it.color = x.value; commit(l); }));
     $$("[data-bx]", box).forEach((x) => (x.onclick = () => { const l = badgeOrder(); l[Number(x.dataset.bx)].it.color = ""; commit(l); }));
     $$("[data-bh]", box).forEach((x) => (x.onchange = () => { const l = badgeOrder(); l[Number(x.dataset.bh)].it.hidden = !x.checked; commit(l); }));
+    const ra = $("#bResetAll", box); if (ra) ra.onclick = () => { const l = badgeOrder(); l.forEach((b) => (b.it.color = "")); commit(l); toast("All badges are back to their original colours."); };
   }
   const SIMPLE_AFTER = {
     badges() { renderBadgeEditor(); },

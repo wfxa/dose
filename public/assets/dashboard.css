@@ -848,3 +848,5 @@ input[type=range]::-moz-range-thumb{width:14px!important;height:14px!important;b
 
 /* phone: sidebar sits above the page instead of floating over it */
 @media (max-width:760px){.side{position:static!important;max-height:none!important}}
+
+.bacts{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 4px;font-size:12px}
