@@ -655,3 +655,48 @@ a.project .top::after{content:"↗";flex:none;font-size:12px;color:var(--small);
 a.project:hover .top::after{opacity:1;translate:2px -2px}
 .project p{margin:2px 0 0;overflow-wrap:anywhere}
 div:has(> .projects) > .sec-head{margin-bottom:8px}
+
+/* ===== project looks ===== */
+.projects{--pja:var(--accent)}
+.project .ic{background:color-mix(in srgb,var(--pja) 18%,transparent)!important}.project .ic svg{fill:var(--pja)!important}
+.pj-c1{grid-template-columns:1fr!important}.pj-c2{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pj-c3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media(max-width:520px){.pj-c3,.pj-c2{grid-template-columns:1fr!important}}
+.pj-url{font-size:11px;color:var(--small);opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* list */
+.pj-list{display:flex!important;flex-direction:column;gap:0!important;border:1px solid var(--line);border-radius:var(--radius,14px);overflow:hidden}
+.pj-list .project{flex-direction:row!important;align-items:center;gap:14px!important;border:0!important;border-radius:0!important;background:transparent!important;padding:11px 14px!important;box-shadow:none!important}
+.pj-list .project+.project{border-top:1px solid var(--line)!important}
+.pj-list .project:hover{background:color-mix(in srgb,var(--pja) 8%,transparent)!important;transform:none!important}
+.pj-list .project .top{flex:none;max-width:55%}.pj-list .project p{flex:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.pj-list .ic{width:26px!important;height:26px!important;border-radius:7px!important}
+/* big tiles */
+.pj-tiles .project{align-items:center;text-align:center;padding:20px 14px!important;gap:8px!important}
+.pj-tiles .project .top{flex-direction:column;gap:8px}
+.pj-tiles .ic{width:52px!important;height:52px!important;border-radius:14px!important}.pj-tiles .ic svg{width:24px!important;height:24px!important}
+.pj-tiles .project .top b{white-space:normal;font-size:15px}
+.pj-tiles a.project .top::after{position:absolute;right:12px;top:10px}.pj-tiles .project{position:relative}
+/* case file */
+.pj-file .project{position:relative;background:linear-gradient(180deg,#efe3c4,#e4d3a8)!important;color:#2a2116!important;border:0!important;border-radius:4px 10px 10px 10px!important;padding:24px 14px 14px!important;box-shadow:0 8px 20px -10px rgba(0,0,0,.6)!important;margin-top:10px}
+.pj-file .project::before{content:"";position:absolute;left:0;top:-10px;width:44%;height:12px;background:#e9dbb8;border-radius:6px 6px 0 0}
+.pj-file .pj-no{position:absolute;right:10px;top:-7px;background:#f5c518;color:#111;font:700 9.5px var(--mono,monospace);letter-spacing:.14em;padding:3px 7px;rotate:3deg}
+.pj-file .project b{color:#1a140c;font-family:'Special Elite',var(--mono,monospace)}
+.pj-file .project p,.pj-file .pj-url{color:#5a4a33!important}
+.pj-file .tag{border-color:#b33!important;color:#b33!important;font-weight:700;text-transform:uppercase;letter-spacing:.08em;rotate:-3deg}
+.pj-file .ic{background:rgba(0,0,0,.08)!important}.pj-file .ic svg{fill:#2a2116!important}
+.pj-file a.project .top::after{color:#2a2116}
+/* terminal */
+.pj-terminal .project{background:#07090a!important;border:1px solid #1d2a22!important;font-family:var(--mono,ui-monospace,monospace)!important;padding:12px 14px!important;color:#cfe}
+.pj-terminal .pj-cmd{font-size:11px;color:#4ade80}
+.pj-terminal .project b{font-family:inherit;color:#e8fff0}
+.pj-terminal .project p{color:#7f9a88!important}.pj-terminal .project p::before{content:"> "}
+.pj-terminal .tag{border-color:#1d3a28!important;color:#4ade80!important}
+.pj-terminal .ic{background:rgba(74,222,128,.12)!important}.pj-terminal .ic svg{fill:#4ade80!important}
+/* name gets the full width, tag sits under it (cards, case file, terminal) */
+:is(.pj-cards,.pj-file,.pj-terminal) .project .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:4px;align-items:center}
+:is(.pj-cards,.pj-file,.pj-terminal) .project .ic{grid-row:1/3}
+:is(.pj-cards,.pj-file,.pj-terminal) .project .top b{grid-column:2;grid-row:1}
+:is(.pj-cards,.pj-file,.pj-terminal) .project .tag{grid-column:2;grid-row:2;justify-self:start}
+:is(.pj-cards,.pj-file,.pj-terminal) a.project .top::after{grid-column:3;grid-row:1}
+:is(.pj-cards,.pj-file,.pj-terminal).pj-noic .project .top{grid-template-columns:minmax(0,1fr) auto}
+:is(.pj-cards,.pj-file,.pj-terminal).pj-noic .project .top b,:is(.pj-cards,.pj-file,.pj-terminal).pj-noic .project .tag{grid-column:1}
+:is(.pj-cards,.pj-file,.pj-terminal).pj-noic a.project .top::after{grid-column:2}

@@ -503,6 +503,11 @@
       P("Social icons", "Small icons for your accounts.", [F.custom("socials", "Social icons", () => listSocials(), bindSocials)]),
       P("Link buttons", "Full-width buttons with a label. Highlight one to make it pulse.", [F.custom("linkButtons", "Link buttons", () => listButtons(), bindButtons)]),
       P("Projects", "Things you've made, each with a tag and a short line.", [F.custom("projects", "Projects", () => listProjects(), bindProjects)]),
+      P("Projects look", "How your projects show on your page.", [
+        F.chips("projectLook", "Style", [["cards", "Cards"], ["list", "List"], ["tiles", "Big tiles"], ["file", "Case file"], ["terminal", "Terminal"]]),
+        F.chips("projectCols", "Per row", [["auto", "Auto"], ["1", "1"], ["2", "2"], ["3", "3"]]),
+        F.color("projectAccent", "Colour", { ph: "your accent colour" }),
+        F.toggle("projectIcons", "Show icons"), F.toggle("projectDesc", "Show the short line")]),
     ] },
 
     sections: { title: "Arrange", icon: "repo", lead: "Move sections up and down, hide them, give them a heading, or send them to another screen further down.", panels: () => [
