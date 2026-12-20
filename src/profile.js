@@ -137,7 +137,7 @@ const SCHEMA = {
   projects: { t: "list", max: LIMITS.projects, item: { id: { t: "id" }, name: S(40), tag: S(20), desc: S(140), url: { t: "url" }, icon: E(PROJECT_ICONS, "code") }, need: "name" },
   pages: { t: "list", max: LIMITS.pages, item: { id: { t: "id" }, slug: { t: "re", re: /^[a-z0-9-]{1,24}$/, d: "", pre: (v) => String(v || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") }, title: S(40), body: S(3000), links: { t: "list", max: 10, item: { label: S(40), url: { t: "url" } }, need: "url" } }, need: "slug" },
   widgets: { t: "list", max: 12, item: { id: { t: "id" }, type: E(WIDGETS, "quote"), value: S(200), label: S(40), extra: S(60), wide: B(false), size: E(["auto", "small", "wide", "tall", "big"], "auto"), color: C() }, need: "type" },
-  projectLook: E(["cards", "list", "tiles", "file", "terminal"], "cards"), projectCols: E(["auto", "1", "2", "3"], "auto"), projectAccent: C(), projectIcons: B(true), projectDesc: B(true),
+  projectLook: E(["cards", "list", "tiles", "file", "terminal"], "cards"), projectCols: E(["auto", "1", "2", "3"], "auto"), projectAccent: C(), projectIcons: B(true), projectDesc: B(true), projectBg: C(), projectBgAlpha: N(0, 100, 100), projectBorder: C(), projectText: C(), projectRadius: N(0, 28, 14),
   widgetStyle: E(["brand", "card", "minimal"], "brand"), widgetColor: C(), spotifyColors: E(["album", "dark"], "album"),
   tooltip: { style: E(["dark", "glass", "solid", "pill"], "dark"), color: C(), text: C() },
   pet: { type: E(["none", "cat", "dog", "pill", "ghost", "duck", "frog"], "none"), follow: B(true), size: N(28, 72, 44) },

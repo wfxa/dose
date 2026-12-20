@@ -700,3 +700,14 @@ div:has(> .projects) > .sec-head{margin-bottom:8px}
 :is(.pj-cards,.pj-file,.pj-terminal).pj-noic .project .top{grid-template-columns:minmax(0,1fr) auto}
 :is(.pj-cards,.pj-file,.pj-terminal).pj-noic .project .top b,:is(.pj-cards,.pj-file,.pj-terminal).pj-noic .project .tag{grid-column:1}
 :is(.pj-cards,.pj-file,.pj-terminal).pj-noic a.project .top::after{grid-column:2}
+
+/* project card colours */
+.projects .project{border-radius:var(--pjr,14px)!important}
+.pj-list.projects{border-radius:var(--pjr,14px)!important}.pj-list .project{border-radius:0!important}
+.projects[data-pjbg="1"] .project{background:var(--pjbg)!important;backdrop-filter:none!important}
+.projects[data-pjbg="1"].pj-list{background:var(--pjbg)!important}.projects[data-pjbg="1"].pj-list .project{background:transparent!important}
+.projects[data-pjbd="1"] .project,.projects[data-pjbd="1"].pj-list{border:1px solid var(--pjbd)!important}
+.projects[data-pjbd="1"].pj-list .project{border:0!important}.projects[data-pjbd="1"].pj-list .project+.project{border-top:1px solid var(--pjbd)!important}
+.projects[data-pjtx="1"] .project,.projects[data-pjtx="1"] .project b,.projects[data-pjtx="1"] .project p,.projects[data-pjtx="1"] .pj-url{color:var(--pjtx)!important}
+.projects[data-pjtx="1"] .tag{color:var(--pjtx)!important;border-color:color-mix(in srgb,var(--pjtx) 40%,transparent)!important}
+.projects[data-pjtx="1"] .pj-url,.projects[data-pjtx="1"] .project p{opacity:.75}

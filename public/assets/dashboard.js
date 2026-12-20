@@ -507,7 +507,10 @@
         F.chips("projectLook", "Style", [["cards", "Cards"], ["list", "List"], ["tiles", "Big tiles"], ["file", "Case file"], ["terminal", "Terminal"]]),
         F.chips("projectCols", "Per row", [["auto", "Auto"], ["1", "1"], ["2", "2"], ["3", "3"]]),
         F.color("projectAccent", "Colour", { ph: "your accent colour" }),
-        F.toggle("projectIcons", "Show icons"), F.toggle("projectDesc", "Show the short line")]),
+        F.toggle("projectIcons", "Show icons"), F.toggle("projectDesc", "Show the short line"),
+        F.color("projectBg", "Card colour", { ph: "default" }), F.range("projectBgAlpha", "Card opacity", 0, 100, "%"),
+        F.color("projectBorder", "Border colour", { ph: "default" }), F.color("projectText", "Text colour", { ph: "default" }),
+        F.range("projectRadius", "Corner roundness", 0, 28, "px")]),
     ] },
 
     sections: { title: "Arrange", icon: "repo", lead: "Move sections up and down, hide them, give them a heading, or send them to another screen further down.", panels: () => [
