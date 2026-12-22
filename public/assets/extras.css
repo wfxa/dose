@@ -752,3 +752,16 @@ body:has(.calmbtn) .vwfix-br{bottom:56px}
 .vw .odo i{display:flex;flex-direction:column;font-style:normal;transition:transform 2s cubic-bezier(.15,.85,.25,1)}
 .vw .odo b{display:block;height:1.15em;line-height:1.15em;font-weight:inherit;text-align:center}
 .vw .odx{display:inline-block}
+
+/* Spotify / Discord / game card colours */
+[data-sec="presence"] .pstack :is(.pcard,.pstrip,.pcombo){border-radius:var(--lvr,16px)!important}
+.pstack[data-lvblur="1"] :is(.pcard,.pstrip,.pcombo){-webkit-backdrop-filter:blur(var(--lvblur));backdrop-filter:blur(var(--lvblur))}
+.pstack[data-lvbg="1"] :is(.pcard,.pstrip,.pcombo){background:var(--lvbg)!important}
+.pstack[data-lvbg="1"] .pcombo > :is(.pcard,.pcard-wrap > .pcard){background:transparent!important}
+.pstack[data-lvbd="1"] :is(.pcard,.pstrip,.pcombo){border:1px solid var(--lvbd)!important}
+.pstack[data-lvbd="1"] .pcombo > :is(.pcard,.pcard-wrap > .pcard){border:0!important}
+.pstack[data-lvtx="1"] :is(.pcard,.pstrip,.pcombo){--text:var(--lvtx);--small:color-mix(in srgb,var(--lvtx) 62%,transparent);color:var(--lvtx)}
+.pstack[data-lvtx="1"] :is(.pcard,.pstrip) :is(b,.ps-i b){color:var(--lvtx)!important}
+.pstack[data-lvac="1"] .pcard{--pc:var(--lvac)!important}
+.pstack[data-lvglow="0"] .pcard::before{display:none}
+.pstack[data-lvbar="1"] :is(.pcard,.pstrip) .spbar{background:var(--lvbar)!important;box-shadow:0 0 8px var(--lvbar)}

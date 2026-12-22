@@ -603,6 +603,13 @@
         F.toggle("live.customStatus", "Status as bio", { hint: "your Discord status fills in when your bio is empty" }),
         F.note(`This reads your status through Lanyard. Join the <a href="https://discord.gg/lanyard" target="_blank" rel="noopener">Lanyard server</a> once and it works.`),
       ]),
+      P("Card colours", "Colours and shape of your Spotify, Discord and game cards.", [
+        F.color("live.cardBg", "Card colour", { ph: "default" }), F.range("live.cardAlpha", "Card opacity", 0, 100, "%"),
+        F.color("live.cardBorder", "Border colour", { ph: "default" }), F.color("live.cardText", "Text colour", { ph: "default" }),
+        F.color("live.cardAccent", "Glow colour", { ph: "Spotify green, Discord blurple…", hint: "replaces each card's own colour and the album colour" }),
+        F.color("live.barColor", "Progress bar colour", { ph: "same as glow" }),
+        F.range("live.cardRadius", "Corner roundness", 0, 32, "px"), F.range("live.cardBlur", "Blur behind card", 0, 30, "px"),
+        F.toggle("live.cardGlow", "Soft glow in the corner")]),
       P("Status on my picture", "Your Discord custom status emoji on your picture, or a bubble next to it.", [
         F.chips("live.statusBadge", "", [["dot", "Just the dot"], ["emoji", "Emoji on picture"], ["bubble", "Bubble"]].map(([v, l]) => [v, l, `<span class="pv pv-dots"><span class="pv-sb pv-sb-${v}"><i class="f"></i>${v === "dot" ? `<i class="d"></i>` : v === "emoji" ? `<i class="e">💊</i>` : `<i class="d"></i><i class="b">💊 locked in</i>`}</span></span>`]), { pv: true }),
         F.note("Shows when your status dot is on. With the emoji, people hover it to read your status."),
