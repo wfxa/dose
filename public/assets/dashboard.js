@@ -687,7 +687,15 @@
       return `<div class="sgrp${open ? "" : " shut"}"><button class="grp" data-g="${g}" aria-expanded="${open}">${g}<i aria-hidden="true"></i></button><div class="sitems">${ids.map(item).join("")}</div></div>`;
     }).join("") + (isStaff ? `<div class="sgrp"><div class="grp">Site</div><div class="sitems"><button onclick="location.href='/admin'">${svgIcon("crown")}<span>Owner panel</span></button></div></div>` : "") + `</nav>` +
       (premium ? "" : `<div class="upsell"><span class="capsule" style="--w:34px"></span><b>Go felony</b><small>Manga chapters, video backgrounds, your own CSS, more songs and links.</small></div>`) +
-      `<div class="me"><span class="av">${draft.avatar.src ? `<img src="${esc(draft.avatar.src)}" alt="">` : esc(me.username.slice(0, 2))}</span><span style="min-width:0;flex:1"><b>${esc(me.username)}</b><span class="muted">#${me.memberNo}${premium ? " · premium" : " · free"}</span></span></div>`;
+      `<div class="mewrap"><div class="memenu" id="memenu" hidden role="menu"><a href="/${esc(me.username)}" target="_blank" rel="noopener" role="menuitem">${svgIcon("eye")}<span>Open my page</span></a><button data-s="account" role="menuitem">${svgIcon("shield")}<span>Account & sign-in</span></button>${isStaff ? `<a href="/admin" role="menuitem">${svgIcon("crown")}<span>Owner panel</span></a>` : ""}<a href="/" role="menuitem">${svgIcon("website")}<span>Home page</span></a><button class="mout" id="meOut" role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-9v-2h9V5h-9V3zm-.5 4.5 1.4 1.4L8.8 11H16v2H8.8l2.1 2.1-1.4 1.4L5 12l4.5-4.5z"/></svg><span>Sign out</span></button></div>
+      <button class="me" id="meBtn" aria-haspopup="menu" aria-expanded="false"><span class="av">${draft.avatar.src ? `<img src="${esc(draft.avatar.src)}" alt="">` : esc(me.username.slice(0, 2))}</span><span style="min-width:0;flex:1;text-align:left"><b>${esc(me.username)}</b><span class="muted">#${me.memberNo}${premium ? " · premium" : " · free"}</span></span><i class="mecar" aria-hidden="true"></i></button></div>`;
+    { const mb = $("#meBtn", side), mm = $("#memenu", side);
+      const close = () => { mm.hidden = true; mb.setAttribute("aria-expanded", "false"); };
+      mb.onclick = (e) => { e.stopPropagation(); mm.hidden = !mm.hidden; mb.setAttribute("aria-expanded", String(!mm.hidden)); };
+      $("#meOut", side).onclick = async () => { if (JSON.stringify(draft) !== JSON.stringify(saved) && !(await modal({ title: "Sign out without saving?", body: "You have changes that aren't saved yet.", confirm: "Sign out", danger: true }))) return; logout(); };
+      if (!window.__meDoc) { window.__meDoc = 1; const shut = () => { const m = $("#memenu"), b = $("#meBtn"); if (m) m.hidden = true; if (b) b.setAttribute("aria-expanded", "false"); };
+        document.addEventListener("click", (e) => { if (!e.target.closest(".mewrap")) shut(); }); document.addEventListener("keydown", (e) => { if (e.key === "Escape") shut(); }); }
+      $$("[data-s]", mm).forEach((b) => b.addEventListener("click", close)); }
     $$("[data-s]", side).forEach((b) => (b.onclick = () => show(b.dataset.s)));
     // fold a group away; remembered on this device
     $$("[data-g]", side).forEach((b) => (b.onclick = () => {
@@ -1190,6 +1198,10 @@
         <p class="pdesc" style="margin:8px 0 0">Your old name stays reserved for 24 hours, then anyone can claim it.</p></div>
       ${me.account.discordLogin || me.account.discordLinked ? `<div class="panel"><h3>Discord</h3>${me.account.discordLinked ? `<p style="margin-bottom:12px">Linked to <b>${esc(me.account.discordName || "your Discord")}</b>. You can sign in with it.</p><button class="btn small" id="unlink">Unlink Discord</button>`
         : `<p class="pdesc">Link Discord to sign in with one click. It also fills in your Discord ID for live status.</p><a class="btn small" style="background:#5865f2;border-color:#5865f2;color:#fff" href="/auth/discord?link=1">Link Discord</a>`}</div>` : ""}
+      <div class="panel"><h3>Email</h3><p class="pdesc">${me.account.email ? `You can sign in with <b>${esc(me.account.email)}</b> or your username.` : "Add an email to sign in with it instead of your username. Nobody else sees it."}</p><div class="fields">
+        <label class="field">${lbl("Email")}<input type="email" id="emNew" value="${esc(me.account.email)}" placeholder="you@email.com" autocomplete="email"></label>
+        ${me.account.hasPassword ? `<label class="field">${lbl("Your password")}<input type="password" id="emPw" autocomplete="current-password"></label>` : ""}
+        <div class="wide"><button class="btn small primary" id="saveEm">${me.account.email ? "Save email" : "Add email"}</button>${me.account.email ? ` <button class="btn small" id="clearEm">Remove email</button>` : ""}</div></div></div>
       <div class="panel"><h3>Password</h3><p class="pdesc">${me.account.hasPassword ? "Changing it signs out your other devices." : "You sign in with Discord. Set a password to also sign in with your username."}</p><div class="fields">
         ${me.account.hasPassword ? `<label class="field">${lbl("Current password")}<input type="password" id="pwOld" autocomplete="current-password"></label>` : ""}
         <div class="field">${lbl("New password")}<div class="colorrow"><input type="password" id="pwNew" autocomplete="new-password" placeholder="8+ characters"><button class="btn small" id="pwGen">Generate</button><button class="btn small" id="pwShow">Show</button></div></div>
@@ -1290,6 +1302,11 @@
       if ($("#addAlias")) $("#addAlias").onclick = async () => { try { await api("/api/me/aliases", { method: "POST", body: { name: na.value } }); me.aliases.push(na.value); toast(`${location.host}/${na.value} now leads to your page.`); show("account", true); } catch (e) { toast(e.message, true); } };
       $$("[data-unalias]").forEach((b) => (b.onclick = async () => { await api(`/api/me/aliases/${b.dataset.unalias}`, { method: "DELETE" }); me.aliases = me.aliases.filter((a) => a !== b.dataset.unalias); toast("Spare name removed."); show("account", true); }));
       $("#pwGen").onclick = () => { const a = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const r = crypto.getRandomValues(new Uint32Array(16)); $("#pwNew").value = [...r].map((n) => a[n % a.length]).join(""); $("#pwNew").type = "text"; };
+      const saveEmail = async (val) => {
+        try { const r = await api("/api/me/email", { method: "POST", body: { email: val, password: $("#emPw") ? $("#emPw").value : "" } });
+          me.account.email = r.email; toast(r.email ? "Email saved. You can sign in with it now." : "Email removed."); show("account"); } catch (e) { toast(e.message, true); } };
+      $("#saveEm").onclick = () => saveEmail($("#emNew").value.trim());
+      if ($("#clearEm")) $("#clearEm").onclick = () => saveEmail("");
       $("#pwShow").onclick = () => { $("#pwNew").type = $("#pwNew").type === "password" ? "text" : "password"; };
       $("#savePw").onclick = async () => {
         try { await api("/api/me/password", { method: "POST", body: { current: $("#pwOld") ? $("#pwOld").value : "", next: $("#pwNew").value } });

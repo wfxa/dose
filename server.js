@@ -526,12 +526,25 @@ async function route(req, res) {
     const row = db.prepare("SELECT name FROM pending_discord WHERE token = ? AND expires_at > ?").get(p.split("/").pop(), now());
     return row ? send(res, 200, { name: row.name }) : fail(res, 404, "That Discord sign-up expired. Start again.");
   }
+  // emails are optional; stored lower-case so sign-in ignores capitals
+  const cleanEmail = (v) => { const e = String(v || "").trim().toLowerCase(); return e && e.length <= 254 && /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/.test(e) ? e : null; };
+  // tiny "who's signed in" for the home page and other site pages
+  if (p === "/api/auth/whoami" && method === "GET") {
+    const u = currentUser(req);
+    if (!u) return send(res, 200, { user: null });
+    let av = ""; try { av = (JSON.parse(u.profile || "{}").avatar || {}).src || ""; } catch {}
+    let dn = ""; try { dn = JSON.parse(u.profile || "{}").displayName || ""; } catch {}
+    return send(res, 200, { user: { username: u.username, displayName: dn, avatar: av, memberNo: u.member_no, premium: !!u.premium, staff: u.role !== "user" } });
+  }
   if (p === "/api/auth/signup" && method === "POST") {
     if (limited("signup:" + clientIp(req), 5, 3600000)) return fail(res, 429, "Too many sign-ups from here. Try again later.");
     if (!getSetting("signupsOpen", true)) return fail(res, 403, "Sign-ups are closed right now.");
-    const { username, password, discordToken, invite, ref } = await readJson(req);
+    const { username, password, discordToken, invite, ref, email } = await readJson(req);
     const problem = nameProblem(username);
     if (problem) return fail(res, 400, problem);
+    const mail = email ? cleanEmail(email) : null;
+    if (email && !mail) return fail(res, 400, "That email doesn't look right.");
+    if (mail && db.prepare("SELECT id FROM users WHERE email = ?").get(mail)) return fail(res, 400, "That email already has an account. Sign in instead.");
     let inviteRow = null;
     const firstUser = db.prepare("SELECT COUNT(*) n FROM users").get().n === 0;
     if (getSetting("inviteOnly", false) && !firstUser) {
@@ -552,6 +565,7 @@ async function route(req, res) {
     const r = db.prepare("INSERT INTO users (member_no,username,password_hash,role,profile,created_at,discord_id,discord_name) VALUES (?,?,?,?,?,?,?,?)")
       .run(memberNo, username, pending ? "" : hashPassword(password), role, JSON.stringify(profile), now(), pending ? pending.discord_id : null, pending ? pending.name : null);
     const newId = Number(r.lastInsertRowid);
+    if (mail) db.prepare("UPDATE users SET email = ? WHERE id = ?").run(mail, newId);
     { const inviter = ref && db.prepare("SELECT id FROM users WHERE username = ? COLLATE NOCASE AND banned = 0").get(String(ref).slice(0, 20)); if (inviter && inviter.id !== newId) db.prepare("UPDATE users SET invited_by = ? WHERE id = ?").run(inviter.id, newId); }
     if (inviteRow) db.prepare("UPDATE invites SET uses = uses + 1 WHERE code = ?").run(inviteRow.code);
     if (pending) {
@@ -567,9 +581,11 @@ async function route(req, res) {
   if (p === "/api/auth/login" && method === "POST") {
     if (limited("login:" + clientIp(req), 10, 600000)) return fail(res, 429, "Too many attempts. Wait 10 minutes and try again.");
     const { username, password } = await readJson(req);
-    const u = db.prepare("SELECT * FROM users WHERE username = ?").get(String(username || ""));
-    if (u && !u.password_hash) return fail(res, 401, "This account signs in with Discord. Use Continue with Discord.");
-    if (!u || !checkPassword(String(password || ""), u.password_hash)) return fail(res, 401, "Wrong username or password.");
+    const who = String(username || "").trim();
+    // sign in with a username or an email
+    const u = who.includes("@") ? db.prepare("SELECT * FROM users WHERE email = ?").get(who.toLowerCase()) : db.prepare("SELECT * FROM users WHERE username = ?").get(who);
+    if (u && !u.password_hash) return fail(res, 401, "This account signs in with Discord. Use Continue with Discord, or set a password in your dashboard.");
+    if (!u || !checkPassword(String(password || ""), u.password_hash)) return fail(res, 401, who.includes("@") ? "Wrong email or password." : "Wrong username or password.");
     if (u.banned) return fail(res, 403, "This account is banned" + (u.ban_until ? ` until ${new Date(u.ban_until).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : "") + (u.ban_reason ? `: ${u.ban_reason}` : "."));
     createSession(res, req, u.id);
     return send(res, 200, { ok: true }, { "Set-Cookie": res.getHeader("Set-Cookie") });
@@ -950,7 +966,7 @@ async function route(req, res) {
         linkClicks: Object.fromEntries(db.prepare("SELECT link_id, COUNT(*) n FROM clicks WHERE user_id = ? AND ts >= ? GROUP BY link_id").all(me.id, now() - 30 * DAY).map((r) => [r.link_id, r.n])),
         allBadges: db.prepare("SELECT id, slug, name, icon, color, description, auto FROM badges ORDER BY system DESC, id").all().map((b) => ({ ...b, rarity: badgeRarity[b.slug] })),
         badgeProgress: badgeProgress(me), invites: inviteCount(me.id),
-        account: { hasPassword: !!me.password_hash, discordName: me.discord_name || null, discordLinked: !!me.discord_id, discordLogin: discordOn() } });
+        account: { email: me.email || "", hasPassword: !!me.password_hash, discordName: me.discord_name || null, discordLinked: !!me.discord_id, discordLogin: discordOn() } });
     }
     if (p === "/api/me/aliases" && method === "POST") {
       const { name } = await readJson(req, 1024);
@@ -1052,6 +1068,15 @@ async function route(req, res) {
       db.prepare("UPDATE users SET username = ? WHERE id = ?").run(username, me.id);
       nameChanged(me.id, me.username, username, me.username);
       return send(res, 200, { ok: true, username });
+    }
+    if (p === "/api/me/email" && method === "POST") {
+      const { email, password } = await readJson(req);
+      if (me.password_hash && !checkPassword(String(password || ""), me.password_hash)) return fail(res, 400, "Your password is wrong.");
+      if (!String(email || "").trim()) { db.prepare("UPDATE users SET email = NULL WHERE id = ?").run(me.id); return send(res, 200, { ok: true, email: "" }); }
+      const mail = cleanEmail(email); if (!mail) return fail(res, 400, "That email doesn't look right.");
+      const other = db.prepare("SELECT id FROM users WHERE email = ?").get(mail); if (other && other.id !== me.id) return fail(res, 400, "Another account already uses that email.");
+      db.prepare("UPDATE users SET email = ? WHERE id = ?").run(mail, me.id);
+      return send(res, 200, { ok: true, email: mail });
     }
     if (p === "/api/me/password" && method === "POST") {
       const { current, next } = await readJson(req);

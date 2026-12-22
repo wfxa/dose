@@ -109,7 +109,7 @@ kbd{font-size:.85em;padding:1px 6px;border-radius:6px;border:1px solid var(--lin
 @keyframes rip{to{transform:scale(1);opacity:0}}
 
 /* ---------- inputs ---------- */
-input[type=text],input[type=password],input[type=url],input[type=search],input[type=datetime-local],input[type=number],select,textarea{
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=search],input[type=datetime-local],input[type=number],select,textarea{
   width:100%;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);outline:none;transition:border-color .2s,box-shadow .2s,background .2s}
 input:hover,select:hover,textarea:hover{border-color:rgba(255,255,255,.18)}
 input:focus,select:focus,textarea:focus{border-color:color-mix(in srgb,var(--accent) 75%,transparent);background:rgba(255,255,255,.05);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 12%,transparent)}

@@ -494,3 +494,22 @@ section h2{position:relative}
 .fgo{color:#4a3a3c;font-size:13px;transition:color .2s,translate .2s}
 .fchip:hover .fgo{color:#e11d34;translate:3px 0}
 @media(max-width:640px){.fhead{padding:12px 14px 10px}.fhead small{display:none}}
+/* signed in: your picture and name in the top bar, with a small menu */
+.unav{position:relative;display:inline-flex}
+.uchip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:9px;height:38px;padding:3px 12px 3px 3px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);cursor:pointer;transition:background .2s,border-color .2s}
+.uchip:hover,.uchip[aria-expanded=true]{background:rgba(255,255,255,.1);border-color:rgba(225,29,52,.55)}
+.uav{width:30px;height:30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#1a1012;font:700 11px var(--mono,monospace);text-transform:uppercase;color:#fff;box-shadow:0 0 0 2px rgba(225,29,52,.55);flex:none}
+.uav img{width:100%;height:100%;object-fit:cover}
+.utx{display:flex;flex-direction:column;line-height:1.1;text-align:left}
+.utx b{font-size:13px;color:#fff;font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.utx small{font:10px var(--mono,monospace);color:#8a7a7c;letter-spacing:.06em}
+.ucar{width:6px;height:6px;border-right:1.5px solid #9a8a8c;border-bottom:1.5px solid #9a8a8c;rotate:45deg;translate:0 -2px;margin-left:2px;transition:rotate .2s}
+.uchip[aria-expanded=true] .ucar{rotate:-135deg;translate:0 2px}
+.umenu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;display:flex;flex-direction:column;min-width:180px;padding:6px;border-radius:14px;background:#0b0708;border:1px solid #2a1215;box-shadow:0 20px 50px -14px rgba(0,0,0,.9);animation:umin .16s ease}
+.umenu[hidden]{display:none}
+@keyframes umin{from{opacity:0;translate:0 -6px}}
+.umenu a,.umenu button{all:unset;box-sizing:border-box;display:block;padding:9px 12px;border-radius:9px;font-size:13px;color:#ddd;cursor:pointer;text-decoration:none}
+.umenu a:hover,.umenu button:hover{background:rgba(255,255,255,.06);color:#fff}
+.umenu .uout{color:#ff6b7f;border-top:1px solid #2a1215;border-radius:0 0 9px 9px;margin-top:4px}
+.umenu .uout:hover{background:rgba(225,29,52,.12)}
+@media(max-width:640px){.utx{display:none}.uchip{padding:3px}.ucar{display:none}}

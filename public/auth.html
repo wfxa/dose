@@ -28,7 +28,7 @@ form{display:flex;flex-direction:column;gap:12px}
 .prefix:focus-within{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 15%,transparent)}
 .prefix input,.prefix input:focus{border:0!important;box-shadow:none!important;background:transparent!important}
 .prefix:focus-within{border-color:var(--accent)}
-.prefix span{padding-left:12px;color:var(--dim);white-space:nowrap}
+.prefix span{padding-left:12px;color:var(--dim);white-space:nowrap}.prefix span:empty{padding-left:6px}
 .prefix input{border:0;padding-left:2px}
 .hint{font-size:11.5px;color:var(--dim)}
 .discord{background:#5865f2;border-color:#5865f2;color:#fff;width:100%;box-shadow:0 8px 24px -8px rgba(88,101,242,.9)}
@@ -98,10 +98,11 @@ body{padding:24px;background:#000}
     <div id="discordBox" hidden><a class="btn discord" id="discordBtn" href="/auth/discord"></a><div class="or">or with a username</div></div>
     <div class="dnote" id="dnote" hidden></div>
     <form id="form" novalidate>
-      <label class="f"><span>Username</span>
-        <div class="prefix"><span id="host"></span><input id="username" type="text" autocomplete="username" maxlength="20" required spellcheck="false"></div>
+      <label class="f"><span id="userLbl">Username or email</span>
+        <div class="prefix"><span id="host"></span><input id="username" type="text" autocomplete="username" maxlength="254" required spellcheck="false" placeholder="yourname or you@email.com"></div>
       </label>
       <div class="hint" id="nameHint"></div>
+      <label class="f" id="emailField" hidden><span>Email <small style="text-transform:none;letter-spacing:0;opacity:.7">optional · lets you sign in with it too</small></span><input id="email" type="email" autocomplete="email" maxlength="254" placeholder="you@email.com" spellcheck="false"></label>
       <label class="f" id="inviteField" hidden><span>Invite code</span><input id="invite" type="text" placeholder="RX-XXXXXXXX" autocomplete="off" spellcheck="false" style="text-transform:uppercase"></label>
       <label class="f" id="pwField"><span>Password</span><input id="password" type="password" autocomplete="current-password" required></label>
       <div class="err" id="err" role="alert"></div>
@@ -119,11 +120,13 @@ const qs = new URLSearchParams(location.search);
 const discordToken = signup ? qs.get("discord") : null;
 if (qs.get("error")) document.getElementById("err").textContent = qs.get("error");
 document.getElementById(signup ? "tSignup" : "tLogin").setAttribute("aria-current", "page");
-document.getElementById("host").textContent = location.host + "/";
+document.getElementById("host").textContent = signup ? location.host + "/" : "";
 const u = document.getElementById("username"), pw = document.getElementById("password"), err = document.getElementById("err"), btn = document.getElementById("submit"), hint = document.getElementById("nameHint");
 if (signup) {
   document.title = "Create account · " + document.title.split("·")[1].trim();
   btn.textContent = "Open my case";
+  document.getElementById("userLbl").textContent = "Username"; u.maxLength = 20; u.placeholder = "";
+  document.getElementById("emailField").hidden = !!discordToken;
   document.getElementById("rxwhat").textContent = "new suspect"; document.getElementById("caseH").textContent = "Open a new case"; document.getElementById("sceneP").textContent = "Claim your name before someone else does.";
   pw.autocomplete = "new-password"; pw.placeholder = "at least 8 characters";
   u.value = new URLSearchParams(location.search).get("name") || "";
@@ -158,10 +161,10 @@ const refParam = new URLSearchParams(location.search).get("ref"); try { if (refP
 const refName = () => { try { return localStorage.getItem("dose-ref") || ""; } catch { return ""; } };
 document.getElementById("form").addEventListener("submit", async (e) => {
   e.preventDefault(); err.textContent = "";
-  if (!u.value || (!pw.value && !discordToken)) { err.textContent = discordToken ? "Pick a username." : "Fill in your username and password."; return; }
+  if (!u.value || (!pw.value && !discordToken)) { err.textContent = discordToken ? "Pick a username." : signup ? "Fill in a username and password." : "Fill in your username (or email) and password."; return; }
   btn.disabled = true;
   try {
-    await api(signup ? "/api/auth/signup" : "/api/auth/login", { method: "POST", body: discordToken ? { username: u.value, discordToken, invite: document.getElementById("invite").value, ref: signup ? refName() : "" } : { username: u.value, password: pw.value, invite: document.getElementById("invite").value, ref: signup ? refName() : "" } });
+    await api(signup ? "/api/auth/signup" : "/api/auth/login", { method: "POST", body: discordToken ? { username: u.value, discordToken, invite: document.getElementById("invite").value, ref: signup ? refName() : "" } : { username: u.value.trim(), password: pw.value, email: signup ? document.getElementById("email").value.trim() : undefined, invite: document.getElementById("invite").value, ref: signup ? refName() : "" } });
     if (signup) { try { localStorage.removeItem("dose-ref"); } catch {} }
     location.href = "/dashboard";
   } catch (x) { err.textContent = x.message; btn.disabled = false; }

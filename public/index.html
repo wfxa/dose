@@ -452,7 +452,17 @@ api("/api/site").then((s) => {
   }
   document.getElementById("nextRx").textContent = String(s.members + 1).padStart(4, "0");
   if (s.announcement) document.getElementById("announce").innerHTML = `<div class="announce">${esc(s.announcement)}</div>`;
-  if (s.me) document.getElementById("authNav").innerHTML = `<a class="btn small primary" href="/dashboard">Dashboard</a>`;
+  if (s.me) api("/api/auth/whoami").then(({ user: m }) => {
+    const nav = document.getElementById("authNav");
+    if (!m) { nav.innerHTML = `<a class="btn small primary" href="/dashboard">Dashboard</a>`; return; }
+    const nm = esc(m.displayName || m.username);
+    nav.innerHTML = `<span class="unav"><button class="uchip" id="uchip" aria-haspopup="menu" aria-expanded="false"><span class="uav">${m.avatar ? `<img src="${esc(m.avatar)}" alt="">` : esc(m.username.slice(0, 2))}</span><span class="utx"><b>${nm}</b><small>case #${String(m.memberNo).padStart(4, "0")}</small></span><i class="ucar"></i></button>
+      <span class="umenu" id="umenu" role="menu" hidden><a href="/dashboard" role="menuitem">Dashboard</a><a href="/${esc(m.username)}" role="menuitem">My page</a>${m.staff ? `<a href="/admin" role="menuitem">Owner panel</a>` : ""}<button class="uout" role="menuitem" onclick="logout()">Sign out</button></span></span>`;
+    const b = document.getElementById("uchip"), mm = document.getElementById("umenu");
+    b.onclick = (e) => { e.stopPropagation(); mm.hidden = !mm.hidden; b.setAttribute("aria-expanded", String(!mm.hidden)); };
+    document.addEventListener("click", (e) => { if (!e.target.closest(".unav")) { mm.hidden = true; b.setAttribute("aria-expanded", "false"); } });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") { mm.hidden = true; b.setAttribute("aria-expanded", "false"); } });
+  }).catch(() => {});
   if (s.featured.length) document.getElementById("featured").innerHTML = s.featured.map((f) => `<a class="box3d" href="/${esc(f.username)}" style="--c:${esc(f.accent || "var(--accent)")}">
     <span class="av">${f.avatar ? `<img src="${esc(f.avatar)}" alt="">` : esc((f.displayName || f.username).slice(0, 2))}</span>
     <b>${esc(f.displayName || f.username)}</b><p>${esc(f.bio || "")}</p>

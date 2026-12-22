@@ -127,6 +127,8 @@ if (!cols.includes("ban_until")) db.exec("ALTER TABLE users ADD COLUMN ban_until
 if (!cols.includes("staff_perms")) db.exec("ALTER TABLE users ADD COLUMN staff_perms TEXT");
 if (!cols.includes("role_id")) db.exec("ALTER TABLE users ADD COLUMN role_id INTEGER");
 if (!cols.includes("view_bonus")) db.exec("ALTER TABLE users ADD COLUMN view_bonus INTEGER NOT NULL DEFAULT 0");
+if (!cols.includes("email")) db.exec("ALTER TABLE users ADD COLUMN email TEXT");
+db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email) WHERE email IS NOT NULL");
 db.exec(`
 CREATE TABLE IF NOT EXISTS aliases (
   name    TEXT PRIMARY KEY COLLATE NOCASE,
