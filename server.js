@@ -183,10 +183,10 @@ function computeRarity() {
     add("longterm", db.prepare("SELECT COUNT(*) n FROM users WHERE created_at <= ? AND banned = 0").get(now() - YEAR).n);
     add("pharmacist", db.prepare("SELECT COUNT(*) n FROM (SELECT invited_by FROM users WHERE invited_by IS NOT NULL AND banned = 0 GROUP BY invited_by HAVING COUNT(*) >= 5)").get().n);
     add("popular", db.prepare("SELECT COUNT(*) n FROM (SELECT page_id FROM votes WHERE value = 1 GROUP BY page_id HAVING COUNT(*) >= 100)").get().n);
-    const hits = new Map(db.prepare("SELECT user_id, SUM(n) n FROM hits GROUP BY user_id").all().map((r) => [r.user_id, r.n]));
-    const vws = new Map(db.prepare("SELECT user_id, COUNT(*) n FROM views GROUP BY user_id").all().map((r) => [r.user_id, r.n]));
+    const hits = new Map(db.prepare("SELECT user_id, SUM(n) n FROM hits WHERE day < ? GROUP BY user_id").all(UNIQUE_FROM).map((r) => [r.user_id, r.n]));
+    const vws = new Map(db.prepare("SELECT user_id, COUNT(*) n FROM views WHERE day >= ? GROUP BY user_id").all(UNIQUE_FROM).map((r) => [r.user_id, r.n]));
     for (const u of db.prepare("SELECT id, view_bonus FROM users WHERE banned = 0").all()) {
-      const v = Math.max(0, Math.max(hits.get(u.id) || 0, vws.get(u.id) || 0) + (u.view_bonus || 0));
+      const v = Math.max(0, (hits.get(u.id) || 0) + (vws.get(u.id) || 0) + (u.view_bonus || 0));
       for (const [slug, n] of VIEW_TIERS) if (v >= n) add(slug, 1);
     }
     badgeRarity = Object.fromEntries(Object.entries(c).map(([k, n]) => [k, Math.round((n / total) * 1000) / 10]));
@@ -211,10 +211,22 @@ function badgesFor(u) {
   return rows.sort((a, b) => ((order.indexOf(a.slug) + 1 || 99) - (order.indexOf(b.slug) + 1 || 99)))
     .map((b) => ({ id: b.id, slug: b.slug, name: b.name, icon: b.icon, color: b.color, description: b.description, rarity: badgeRarity[b.slug] }));
 }
-const realViews = (userId) => Math.max(
-  db.prepare("SELECT COALESCE(SUM(n),0) n FROM hits WHERE user_id = ?").get(userId).n,
-  db.prepare("SELECT COUNT(*) n FROM views WHERE user_id = ?").get(userId).n);
+// Views = different people per day (one person counts once a day, however often they open the page).
+// Counts from before this rule started (every open) are kept, so nobody's number drops.
+if (!getSetting("uniqueViewsFrom", "")) setSetting("uniqueViewsFrom", new Date().toISOString().slice(0, 10));
+const UNIQUE_FROM = getSetting("uniqueViewsFrom", "");
+const realViews = (userId) =>
+  db.prepare("SELECT COALESCE(SUM(n),0) n FROM hits WHERE user_id = ? AND day < ?").get(userId, UNIQUE_FROM).n +
+  db.prepare("SELECT COUNT(*) n FROM views WHERE user_id = ? AND day >= ?").get(userId, UNIQUE_FROM).n;
 // Owners can adjust the shown count; the adjustment is stored separately so real stats stay untouched.
+// remember this device as the owner's: their visits from it are skipped, and any already counted today are taken back off
+function markOwnerDevice(req, userId) {
+  const uid = visitorHash(req, "page" + userId);
+  const r = db.prepare("INSERT OR IGNORE INTO owner_devices (user_id, uid, ts) VALUES (?,?,?)").run(userId, uid, now());
+  if (r.changes) db.prepare("DELETE FROM views WHERE user_id = ? AND uid = ? AND day >= ?").run(userId, uid, UNIQUE_FROM);
+}
+const ownCookie = (req, userId) => { const ids = String(parseCookies(req).own || "").split(".").filter((x) => /^\d+$/.test(x)); if (!ids.includes(String(userId))) ids.push(String(userId));
+  return `own=${ids.slice(-5).join(".")}; Path=/; Max-Age=${365 * 86400}; SameSite=Lax${isHttps(req) ? "; Secure" : ""}`; };
 const totalViews = (userId) => Math.max(0, realViews(userId) + ((db.prepare("SELECT view_bonus b FROM users WHERE id = ?").get(userId) || { b: 0 }).b || 0));
 /* Boosting: Discord only shows this to bots in the same server, so we ask the site's bot about the site's server(s). */
 const boostCache = new Map();
@@ -774,7 +786,11 @@ async function route(req, res) {
     const u = db.prepare("SELECT id, profile, premium FROM users WHERE username = ? AND banned = 0").get(String(username || ""));
     if (!u) return fail(res, 404, "Not found");
     const prof = Profile.load(u.profile, { premium: !!u.premium });
-    if (me && me.id === u.id && !prof.visibility.countOwn) return send(res, 200, { views: totalViews(u.id), counted: false });
+    { // your own visits never count
+      if (me && me.id === u.id) { markOwnerDevice(req, u.id); return send(res, 200, { views: totalViews(u.id), counted: false }); }
+      const ownIds = String(parseCookies(req).own || "").split(".");
+      if (ownIds.includes(String(u.id)) || db.prepare("SELECT 1 FROM owner_devices WHERE user_id = ? AND uid = ?").get(u.id, visitorHash(req, "page" + u.id))) return send(res, 200, { views: totalViews(u.id), counted: false });
+    }
     const day = new Date().toISOString().slice(0, 10);
     const visitor = visitorHash(req, day);
     // Every open counts as a view, except quick refreshes (30 min per visitor).
@@ -957,6 +973,7 @@ async function route(req, res) {
     if (me.imp_by && method !== "GET") return fail(res, 403, "You're viewing as this person, read-only. Nothing was changed.");
 
     if (p === "/api/me" && method === "GET") {
+      if (!me.imp_by) markOwnerDevice(req, me.id);
       return send(res, 200, { ...publicUser(me), options: Profile.OPTIONS, limits: config.UPLOAD_LIMITS, site: config.SITE_NAME,
         announcement: getSetting("dashAnnouncement", ""),
         aliases: db.prepare("SELECT name FROM aliases WHERE user_id = ? ORDER BY ts").all(me.id).map((a) => a.name),
@@ -966,7 +983,7 @@ async function route(req, res) {
         linkClicks: Object.fromEntries(db.prepare("SELECT link_id, COUNT(*) n FROM clicks WHERE user_id = ? AND ts >= ? GROUP BY link_id").all(me.id, now() - 30 * DAY).map((r) => [r.link_id, r.n])),
         allBadges: db.prepare("SELECT id, slug, name, icon, color, description, auto FROM badges ORDER BY system DESC, id").all().map((b) => ({ ...b, rarity: badgeRarity[b.slug] })),
         badgeProgress: badgeProgress(me), invites: inviteCount(me.id),
-        account: { email: me.email || "", hasPassword: !!me.password_hash, discordName: me.discord_name || null, discordLinked: !!me.discord_id, discordLogin: discordOn() } });
+        account: { email: me.email || "", hasPassword: !!me.password_hash, discordName: me.discord_name || null, discordLinked: !!me.discord_id, discordLogin: discordOn() } }, me.imp_by ? {} : { "Set-Cookie": ownCookie(req, me.id) });
     }
     if (p === "/api/me/aliases" && method === "POST") {
       const { name } = await readJson(req, 1024);
@@ -1150,7 +1167,7 @@ async function route(req, res) {
       return send(res, 200, {
         days, series, prev, cur, old, total: totalViews(me.id), clicks, times, clickTimes,
         referrers: group("referrer"), countries: group("country"), devices: group("device"),
-        countOwn: prof.visibility.countOwn, countries_on: !!db.prepare("SELECT 1 FROM views WHERE user_id = ? AND country IS NOT NULL LIMIT 1").get(me.id),
+        countries_on: !!db.prepare("SELECT 1 FROM views WHERE user_id = ? AND country IS NOT NULL LIMIT 1").get(me.id),
       });
     }
     return fail(res, 404, "Not found");

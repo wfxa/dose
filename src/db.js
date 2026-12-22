@@ -129,6 +129,8 @@ if (!cols.includes("role_id")) db.exec("ALTER TABLE users ADD COLUMN role_id INT
 if (!cols.includes("view_bonus")) db.exec("ALTER TABLE users ADD COLUMN view_bonus INTEGER NOT NULL DEFAULT 0");
 if (!cols.includes("email")) db.exec("ALTER TABLE users ADD COLUMN email TEXT");
 db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email) WHERE email IS NOT NULL");
+// devices a page owner has used (so their own visits never count, even signed out or in a private window)
+db.exec("CREATE TABLE IF NOT EXISTS owner_devices (user_id INTEGER NOT NULL, uid TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY (user_id, uid))");
 db.exec(`
 CREATE TABLE IF NOT EXISTS aliases (
   name    TEXT PRIMARY KEY COLLATE NOCASE,

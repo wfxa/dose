@@ -642,7 +642,6 @@
     sharing: { title: "Privacy & sharing", icon: "share", lead: "Who sees your page, reactions, link previews and the browser tab.", panels: () => [
       P("Who can see it", "", [
         F.toggle("visibility.hidden", "Take my page offline", { hint: "visitors get a not-found page until you switch it back" }),
-        F.toggle("visibility.countOwn", "Include my own visits", { hint: "in your stats" }),
         F.toggle("visibility.anonymousVisits", "Visit pages anonymously", { hint: "you won't show up in anyone's \"who viewed me\" list" }),
       ]),
       P("Reactions", "Off by default. Visitors need a " + me.site + " account to react.", [
@@ -1386,7 +1385,6 @@
     const devIcon = { desktop: "🖥", mobile: "📱", tablet: "📟" };
     box.innerHTML = `
       <div class="st-top"><div class="seg">${[[1, "Today"], [7, "7 days"], [30, "30 days"], [90, "90 days"]].map(([n2, l]) => `<button data-days="${n2}" aria-pressed="${n2 === days}">${l}</button>`).join("")}</div>
-        <label class="toggle st-own"><input type="checkbox" id="countOwn" ${d.countOwn ? "checked" : ""}><span>Count my own visits</span></label>
         <span class="st-total">all-time opens <b>${N(d.total)}</b></span></div>
       <div class="st-kpis">${K.map(([key, label, help]) => `<button class="st-kpi ${metric === key ? "sel" : ""} ${key === "rate" ? "norate" : ""}" ${key !== "rate" ? `data-metric="${key}"` : ""} title="${esc(help)}">
         <small>${label}</small><b>${key === "rate" ? rate(d.cur).toFixed(1) + "%" : N(d.cur[key])}</b>${key === "rate" ? `<span class="st-chg">${N(d.cur.clicks)} taps from ${N(d.cur.views)} opens</span>` : chg(d.cur[key], d.old[key])}<em>${help}</em></button>`).join("")}</div>
@@ -1445,8 +1443,6 @@
     loadViewers();
     $$("[data-days]", box).forEach((b) => (b.onclick = () => loadStats(Number(b.dataset.days), metric)));
     $$("[data-metric]", box).forEach((b) => (b.onclick = () => loadStats(days, b.dataset.metric)));
-    $("#countOwn").onchange = async (e) => { draft.visibility.countOwn = e.target.checked; saved.visibility.countOwn = e.target.checked;
-      try { await api("/api/me/profile", { method: "PUT", body: { profile: { ...saved } } }); toast(e.target.checked ? "Your own visits will count from now on." : "Your own visits won't count from now on."); } catch (x) { toast(x.message, true); } };
   }
 
   const agoTxt = (ts) => { const s = (Date.now() - ts) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.floor(s / 60) + "m ago" : s < 86400 ? Math.floor(s / 3600) + "h ago" : Math.floor(s / 86400) + "d ago"; };
