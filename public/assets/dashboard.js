@@ -15,7 +15,15 @@
     bar.querySelector("#impBack").onclick = async () => { await fetch("/api/auth/unimpersonate", { method: "POST" }); location.href = "/admin#users"; };
   }
   // icon shape/look start as "auto" (follow the old Style setting); show them as the real choice
-  const iconAuto = (pr) => { if (!pr || !pr.icons) return; if (pr.icons.shape === "auto") pr.icons.shape = pr.icons.style === "round" ? "circle" : "rounded"; if (pr.icons.look === "auto") pr.icons.look = pr.icons.style === "plain" ? "plain" : "boxed"; };
+  const iconAuto = (pr) => { if (!pr || !pr.icons) return; if (pr.icons.shape === "auto") pr.icons.shape = pr.icons.style === "round" ? "circle" : "rounded"; if (pr.icons.look === "auto") pr.icons.look = pr.icons.style === "plain" ? "plain" : "boxed";
+    // the view counter's "auto" values follow the old Visit counter setting; show them as real choices
+    const V = pr.views, vc = pr.viewCounter; if (V) {
+      const corner = V.position === "auto" && vc === "corner";
+      if (V.position === "auto") V.position = { inline: "row", pill: "row", counter: "row", corner: "tl" }[vc] || "off";
+      if (V.look === "auto") V.look = corner || vc === "pill" ? "pill" : "plain";
+      if (V.anim === "auto") V.anim = vc === "counter" ? "count" : "none";
+      if (corner && !V.label) V.label = "views";
+    } };
   iconAuto(me.profile);
   saved = clone(me.profile); draft = clone(me.profile);
   const O = me.options, premium = me.premium, isStaff = me.role === "owner" || me.role === "staff";
@@ -430,7 +438,17 @@
       P("Bio entrance", "How your bio appears.", [F.select("bioEffect", "Entrance", [["none", "Just there"], ["typewriter", "Typed out"], ["fade", "Fades in"], ["blurin", "Comes into focus"], ["scramble", "Decodes"], ["words", "Word by word"], ["rotate", "Types, then cycles your rotating lines"]])], { adv: true }),
       P("Texture & counter", "", [
         F.select("texture", "Texture", [["none", "None"], ["grain", "Film grain"], ["scanlines", "Scanlines"], ["dots", "Halftone"], ["grid", "Graph paper"], ["vhs", "Tape"], ["crt", "Old monitor"]], { hint: "laid over the whole page" }),
-        F.select("viewCounter", "Visit counter", [["off", "Hidden"], ["inline", "In the info row"], ["pill", "As a chip"], ["corner", "Top corner"], ["counter", "Rolls up on load"]]),
+      ]),
+      P("View counter", "Where your view count sits, how it looks, and how the number shows up.", [
+        F.chips("views.position", "Where", [["off", "Hidden"], ["row", "Info row"], ["under-name", "Under name"], ["header-end", "Under badges"], ["card-top", "Top of card"], ["card-bottom", "Bottom of card"], ["tl", "Top left"], ["tr", "Top right"], ["bl", "Bottom left"], ["br", "Bottom right"]], { wide: true }),
+        F.chips("views.look", "Look", [["plain", "Plain"], ["pill", "Pill"], ["glass", "Glass"], ["outline", "Outline"], ["tag", "Evidence tag"], ["neon", "Neon"]], { wide: true }),
+        F.chips("views.anim", "Number animation", [["none", "None"], ["count", "Counts up"], ["odometer", "Odometer"], ["slot", "Slot machine"], ["scramble", "Scramble"]], { wide: true, hint: "plays when someone opens your page" }),
+        F.range("views.duration", "Animation length", 1, 6, "s"),
+        F.text("views.label", "Label", { ph: "views, visitors, suspects…" }),
+        F.chips("views.icon", "Icon", [["eye", "Eye"], ["flame", "Flame"], ["users", "People"], ["bolt", "Bolt"], ["heart", "Heart"], ["none", "None"]]),
+        F.toggle("views.short", "Short numbers", { hint: "5,495 shows as 5.5k" }),
+        F.range("views.size", "Size", 10, 22, "px"),
+        F.color("views.bg", "Background", { ph: "default" }), F.color("views.text", "Text colour", { ph: "default" }), F.color("views.iconColor", "Icon colour", { ph: "same as text" }),
       ]),
       P("Overall", "One place to tone everything up or down.", [
         F.range("fx.intensity", "Effect strength", 0, 200, "%", { hint: "0 turns trails and atmosphere off" }),

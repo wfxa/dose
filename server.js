@@ -1216,7 +1216,7 @@ async function route(req, res) {
         if (!dest) return fail(res, 404, "No user with that name.");
         if (dest.role === "owner" && !isOwner && dest.id !== me.id) return fail(res, 403, "Only owners can change owners.");
         const src = Profile.load(target.profile, { premium: true }), out = Profile.load(dest.profile, { premium: !!dest.premium });
-        for (const k of ["card", "colors", "fonts", "name", "buttons", "layout", "motion", "cursor", "overlay", "texture", "bioEffect", "icons", "badgeRow", "widgetStyle", "enter", "viewCounter", "tooltip", "pet"]) if (k in src) out[k] = JSON.parse(JSON.stringify(src[k]));
+        for (const k of ["card", "colors", "fonts", "name", "buttons", "layout", "motion", "cursor", "overlay", "texture", "bioEffect", "icons", "badgeRow", "widgetStyle", "enter", "viewCounter", "views", "tooltip", "pet"]) if (k in src) out[k] = JSON.parse(JSON.stringify(src[k]));
         out.background = { ...src.background, image: dest.premium || !src.background.video ? src.background.image : "", video: dest.premium ? src.background.video : "" };
         out.name.cycle = Profile.load(dest.profile, { premium: !!dest.premium }).name.cycle; out.badgeRow.items = [];
         db.prepare("UPDATE users SET profile = ? WHERE id = ?").run(JSON.stringify(Profile.clean(out, { premium: !!dest.premium })), dest.id);

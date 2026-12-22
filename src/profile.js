@@ -76,6 +76,10 @@ const SCHEMA = {
   overlay: { t: "enum", list: OVERLAYS, d: "particles", premiumValues: PREMIUM_OVERLAYS },
   texture: E(TEXTURES, "none"),
   viewCounter: E(VIEW_STYLES, "inline"),
+  // view counter: where it sits, how it looks, how the number appears ("auto" keeps the old Visit counter choice)
+  views: { position: E(["auto", "off", "row", "under-name", "header-end", "card-top", "card-bottom", "tl", "tr", "bl", "br"], "auto"), look: E(["auto", "plain", "pill", "glass", "outline", "tag", "neon"], "auto"),
+    anim: E(["auto", "none", "count", "odometer", "slot", "scramble"], "auto"), duration: N(1, 6, 2), label: S(20), icon: E(["eye", "flame", "users", "bolt", "heart", "none"], "eye"), short: B(false),
+    bg: C(), text: C(), iconColor: C(), size: N(10, 22, 12) },
   enter: { show: B(true), type: E(ENTER_SCREENS, "fade"), text: S(40, "click to enter"), sub: S(80), big: S(30), backdrop: E(["blur", "dark", "minimal", "splash", "picture", "gradient", "aurora", "frosted", "grain", "scanlines", "stars", "vignette"], "blur"), showMe: B(false), warning: B(false), warningText: S(120, "This page has flashing lights and loud audio."),
     hackPreset: E(["dose", "breach", "mainframe", "custom"], "dose"), hackLines: S(800), image: IMG() },
   cursor: {

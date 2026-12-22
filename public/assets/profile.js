@@ -137,6 +137,7 @@
     setupWeather(p);
     setupWidgets(p);
     setupClock(p);
+    runViews(p);
     setupMotion(p);
     setupCards(p, d);
     setupPet(p);
@@ -203,7 +204,8 @@
     if (p.details.occupation) items.push(`<span>${svgIcon("bolt")}${esc(p.details.occupation)}</span>`);
     if (p.details.languages) items.push(`<span>${svgIcon("comment")}${esc(p.details.languages)}</span>`);
     if (u.joined) items.push(`<span>${svgIcon("calendar")}joined ${ago(d.joined)}</span>`);
-    if (["inline", "pill", "counter"].includes(p.viewCounter)) items.push(`<span class="vc">${svgIcon("eye")}<span class="views" data-n="${d.views}">${p.viewCounter === "counter" ? 0 : Number(d.views).toLocaleString()}</span></span>`);
+    const vwc = viewsCfg(p);
+    if (vwc.pos === "row") items.push(viewsHtml(p, d, "vc"));
     const nameCls = ["name", `ne-${p.name.effect}`, p.name.uppercase && "upper", (p.name.gradient || p.name.preset !== "none") && !["chrome", "fire", "ice", "rainbow", "toxic", "stroke", "outline-glow"].includes(p.name.effect) && "grad", (p.name.preset !== "none" || (p.name.gradient && p.name.gradientMove)) && "gmove", p.name.shimmer && "gshim", p.name.shimmer && `gsh-${p.name.shimmerStyle || "sweep"}`, p.colors.nameGlow && p.name.effect !== "neon" && "nglow"].filter(Boolean).join(" ");
     return `
       ${p.banner ? `<div class="banner" style="background-image:url('${esc(p.banner)}')"></div>` : ""}
@@ -221,12 +223,14 @@
           ${bioHead(p, "above-name")}
           ${bpos === "above-name" ? badgesHtml(p, d) : ""}
           <div class="namewrap ${bpos === "beside" ? "nw-beside" : ""}">${p.name.showUid ? `<span class="uid">uid ${d.memberNo}</span>` : ""}<h1 class="${nameCls}" data-text="${esc(name)}">${esc(name)}</h1>${bpos === "beside" ? badgesHtml(p, d) : ""}</div>
+          ${vwc.pos === "under-name" ? `<div class="vwrow">${viewsHtml(p, d)}</div>` : ""}
           ${bioHead(p, "under-name")}
           ${bpos === "under-name" ? badgesHtml(p, d) : ""}
-          ${items.length ? `<div class="line ${u.style === "pills" || p.viewCounter === "pill" ? "pills" : ""}">${items.join("")}</div>` : ""}
+          ${items.length ? `<div class="line ${u.style === "pills" || (p.viewCounter === "pill" && p.views.position === "auto" && p.views.look === "auto") ? "pills" : ""}">${items.join("")}</div>` : ""}
           ${bioHead(p, "under-row")}
           ${bpos === "under-row" ? badgesHtml(p, d) : ""}
           ${bioHead(p, "under-badges")}
+          ${vwc.pos === "header-end" ? `<div class="vwrow">${viewsHtml(p, d)}</div>` : ""}
         </div>
       </div>`;
   }
@@ -416,11 +420,50 @@
     return list.map((b) => { const it = items.find((x) => x.slug === b.slug); return { ...b, mine: it && it.color, hide: it && it.hidden }; })
       .filter((b) => !b.hide).sort((a, b) => pos(a) - pos(b));
   }
+  // ---- view counter ----
+  function viewsCfg(p) {
+    const V = p.views || {}, vc = p.viewCounter;
+    const pos = V.position === "auto" ? ({ inline: "row", pill: "row", counter: "row", corner: "tl" }[vc] || null) : V.position === "off" ? null : V.position;
+    const corner = ["tl", "tr", "bl", "br"].includes(pos);
+    const look = V.look === "auto" ? (corner || vc === "pill" ? "pill" : "plain") : V.look;
+    const anim = V.anim === "auto" ? (vc === "counter" ? "count" : "none") : V.anim;
+    const label = V.label || (V.position === "auto" && corner ? "views" : "");
+    return { V, pos, look, anim, label };
+  }
+  const viewsFmt = (n, short) => { n = Number(n) || 0; if (!short || n < 1000) return n.toLocaleString(); const u = n >= 1e6 ? ["m", 1e6] : ["k", 1e3]; return (n / u[1]).toFixed(n / u[1] < 10 ? 1 : 0).replace(/\.0$/, "") + u[0]; };
+  function viewsHtml(p, d, extra = "") {
+    const { V, look, anim, label } = viewsCfg(p);
+    const st = `--vwfs:${V.size || 12}px;${V.bg ? `--vwbg:${esc(V.bg)};` : ""}${V.text ? `--vwtx:${esc(V.text)};` : ""}${V.iconColor ? `--vwic:${esc(V.iconColor)};` : ""}`;
+    const start = anim === "none" || reduce ? viewsFmt(d.views, V.short) : anim === "count" ? "0" : viewsFmt(d.views, V.short).replace(/\d/g, "0");
+    return `<span class="vw vw-${look} ${extra}" style="${st}" data-bg="${V.bg ? 1 : 0}" data-tx="${V.text ? 1 : 0}" data-ic="${V.iconColor ? 1 : 0}">${V.icon !== "none" ? `<i class="vwi">${svgIcon(V.icon || "eye")}</i>` : ""}<span class="vwn views" data-n="${Number(d.views) || 0}" data-anim="${reduce ? "none" : anim}" data-short="${V.short ? 1 : 0}">${start}</span>${label ? `<span class="vwl">${esc(label)}</span>` : ""}</span>`;
+  }
+  function runViews(p) {
+    const els = [...document.querySelectorAll(".vwn[data-anim]:not([data-anim=none]):not([data-done])")]; if (!els.length) return;
+    const dur = ((p.views && p.views.duration) || 2) * 1000;
+    const go = () => els.forEach((el) => {
+      el.dataset.done = 1; const n = Number(el.dataset.n), short = el.dataset.short === "1", final = viewsFmt(n, short), a = el.dataset.anim, t0 = performance.now();
+      el.dataset.busy = 1; const end = () => { delete el.dataset.busy; el.textContent = viewsFmt(Number(el.dataset.n), short); };
+      if (a === "count") { const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = viewsFmt(Math.round(n * (1 - Math.pow(1 - k, 3))), short); k < 1 ? requestAnimationFrame(step) : end(); }; return requestAnimationFrame(step); }
+      if (a === "odometer") {
+        el.innerHTML = [...final].map((c) => /\d/.test(c) ? `<span class="odo"><i>${[...Array(20)].map((_, k) => `<b>${k % 10}</b>`).join("")}</i></span>` : `<span class="odx">${esc(c)}</span>`).join("");
+        const cols = [...el.querySelectorAll(".odo i")], digs = [...final].filter((c) => /\d/.test(c));
+        requestAnimationFrame(() => requestAnimationFrame(() => cols.forEach((c, k) => { c.style.transitionDuration = dur * (0.55 + 0.45 * (k + 1) / cols.length) + "ms"; c.style.transform = `translateY(-${10 + Number(digs[k])}em)`; })));
+        return setTimeout(end, dur + 150);
+      }
+      const pool = a === "slot" ? "0123456789" : "0123456789#%&@$?!";
+      const tick = () => { const k = Math.min(1, (performance.now() - t0) / dur), lock = Math.floor(k * final.length * 1.05);
+        el.textContent = [...final].map((c, i) => (i < lock || !/[0-9]/.test(c) ? c : pool[(Math.random() * pool.length) | 0])).join("");
+        if (k < 1) setTimeout(tick, a === "slot" ? 45 : 60); else end(); };
+      tick();
+    });
+    const wait = () => (document.body.classList.contains("pre") ? setTimeout(wait, 150) : setTimeout(go, 250)); wait();
+  }
   function firstScreen(p, d, secs) {
     const rxfoot = p.layout.arrangement === "rx" ? `<div class="rxfoot"><div class="rxrows"><span>opened</span><b>${new Date(d.joined).toLocaleDateString("en-GB")}</b><span>status</span><b>open</b></div><p>Anything posted here can be used as evidence.</p><div class="barcode" aria-hidden="true"></div></div>` : "";
-    const tail = `${rxfoot}${playerHtml(p)}${votesHtml(p)}<p class="foot"><a href="/">${esc(window.__SITE)}</a> · #${d.memberNo}${d.demo ? "" : ` · <button class="rep" type="button">report</button>`}</p>`;
-    if (p.card.oneCard) return `<div class="card ${p.motion.glint ? "glint" : ""}">${spot(p)}${headHtml(p, d)}${secs.map((s) => sectionHtml(s, p, d)).join("")}${tail}</div>`;
-    return `<div class="card ${p.motion.glint ? "glint" : ""}">${spot(p)}${headHtml(p, d)}${tail}</div>` + secs.map((s) => `<div class="card">${spot(p)}${sectionHtml(s, p, d)}</div>`).join("");
+    const vwp = viewsCfg(p).pos, vwTop = vwp === "card-top" ? `<div class="vwrow vw-top">${viewsHtml(p, d)}</div>` : "";
+    const tail = `${rxfoot}${playerHtml(p)}${votesHtml(p)}${vwp === "card-bottom" ? `<div class="vwrow vw-bottom">${viewsHtml(p, d)}</div>` : ""}<p class="foot"><a href="/">${esc(window.__SITE)}</a> · #${d.memberNo}${d.demo ? "" : ` · <button class="rep" type="button">report</button>`}</p>`;
+    if (p.card.oneCard) return `<div class="card ${p.motion.glint ? "glint" : ""}">${spot(p)}${vwTop}${headHtml(p, d)}${secs.map((s) => sectionHtml(s, p, d)).join("")}${tail}</div>`;
+    return `<div class="card ${p.motion.glint ? "glint" : ""}">${spot(p)}${vwTop}${headHtml(p, d)}${tail}</div>` + secs.map((s) => `<div class="card">${spot(p)}${sectionHtml(s, p, d)}</div>`).join("");
   }
   function sectionHtml(s, p, d) {
     const h = s.heading ? (s.big ? `<h2 class="sec-head sec-big">${esc(s.heading)}</h2>` : `<div class="sec-head">${esc(s.heading)}</div>`) : "";
@@ -491,7 +534,7 @@
   }
   const votesHtml = (p) => p.social.likes ? `<div class="votes"><button data-v="1" aria-pressed="false">${svgIcon("up")}<span>0</span></button><button data-v="-1" aria-pressed="false">${svgIcon("down")}<span>0</span></button></div>` : "";
   function cornerUi(p, d) {
-    if (p.viewCounter === "corner") { const l = document.createElement("div"); l.className = "corner l"; l.innerHTML = `<span class="chip">${svgIcon("eye")}<span class="views">${Number(d.views).toLocaleString()}</span> views</span>`; document.body.appendChild(l); }
+    { const vp = viewsCfg(p).pos; if (["tl", "tr", "bl", "br"].includes(vp)) { const l = document.createElement("div"); l.className = `vwfix vwfix-${vp}`; l.innerHTML = viewsHtml(p, d); document.body.appendChild(l); onCleanup(() => l.remove()); } }
     if (p.share.shareButton || p.social.comments) {
       const r = document.createElement("div"); r.className = "corner r";
       r.innerHTML = `${p.social.comments ? `<button class="chip" data-comments>${svgIcon("comment")}<span class="ccount">comments</span></button>` : ""}${p.share.shareButton ? `<button class="chip" data-share>${svgIcon("share")}share</button>` : ""}`;
@@ -720,8 +763,6 @@
         if (big) big.textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: p.details.timezone });
       } catch {}
     }, 1000);
-    const vc = root.querySelector(".views[data-n]");
-    if (vc && p.viewCounter === "counter" && !reduce) { const n = Number(vc.dataset.n); let i = 0; const st = () => { i++; vc.textContent = Math.round(n * (1 - Math.pow(1 - i / 60, 3))).toLocaleString(); if (i < 60) r = requestAnimationFrame(st); }; let r = requestAnimationFrame(st); onCleanup(() => cancelAnimationFrame(r)); }
   }
   function setupMotion(p) {
     const cards = root.querySelectorAll(".card");
@@ -1099,6 +1140,7 @@
       const cur = root.querySelector(".tcur"); if (cur) cur.textContent = fmt(Math.min(pos, len));
       const ring = root.querySelector(".pring circle"); if (ring) ring.style.strokeDashoffset = String(301.6 * (1 - frac));
       if (!lyricLines.length) return;
+      if (window.__mpLy) { const sub = document.querySelector(".lysub:not(.mlysub)"); if (sub) sub.hidden = true; const bx = root.querySelector(".lyrics:not(.mly)"); if (bx) bx.hidden = true; lastLine = -2; return; }
       let i = lyricLines.findIndex((l) => l.t > pos) - 1; if (i < -1) i = lyricLines.length - 1; if (i < 0) i = 0;
       const line = lyricLines[i], next = lyricLines[i + 1], within = next ? Math.max(0, Math.min(1, (pos - line.t) / (next.t - line.t))) : 1;
       if (p.live.lyricsStyle === "subtitles") {
@@ -1355,8 +1397,10 @@
       const { pos, dur } = now();
       if (prog) prog.style.width = dur ? Math.min(100, (pos / dur) * 100) + "%" : "0";
       if (tc) tc.textContent = fmt(pos); if (tl) tl.textContent = fmt(dur);
+      // while this player is playing a song with lyrics, it owns the lyrics: the Discord/Spotify ones step aside
+      window.__mpLy = !!(lyBox && lyLines.length && started && !ctl.paused);
       if (!lyBox) return;
-      if (!lyLines.length || !started) { lyBox.hidden = true; return; }
+      if (!lyLines.length || !started || (lySubs && ctl.paused)) { lyBox.hidden = true; return; }
       lyBox.hidden = false;
       let i = lyLines.findIndex((l) => l.t > pos) - 1; if (i < -1) i = lyLines.length - 1; if (i < 0) i = 0;
       if (lySubs) { if (i !== lyLast) { lyBox.innerHTML = `<span>${esc(lyLines[i].text) || "♪"}</span>`; lyLast = i; } return; }
@@ -1367,7 +1411,7 @@
       if (lySt === "karaoke" && ps[i]) { const nx = lyLines[i + 1], within = nx ? Math.max(0, Math.min(1, (pos - lyLines[i].t) / (nx.t - lyLines[i].t))) : 1, ws = ps[i].querySelectorAll("w"), k = Math.ceil(within * ws.length * 1.05); ws.forEach((w, q) => w.classList.toggle("sung", q < k)); }
     }, 200);
 
-    onCleanup(() => { fileEl.pause(); Object.values(ext).forEach((e) => e.pause()); });
+    onCleanup(() => { fileEl.pause(); Object.values(ext).forEach((e) => e.pause()); window.__mpLy = false; });
     if (entered && !PREVIEW && !data.demo) Promise.resolve(ctl.play()).catch(() => {});
   }
 
@@ -1519,7 +1563,7 @@
   function trackView(d) {
     if (PREVIEW || tracked || d.demo || d.subpage) return; tracked = true;
     fetch("/api/track/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: d.username, ref: document.referrer }) })
-      .then((r) => r.json()).then((j) => { if (j.views != null) document.querySelectorAll(".views").forEach((v) => (v.textContent = Number(j.views).toLocaleString())); }).catch(() => {});
+      .then((r) => r.json()).then((j) => { if (j.views != null) document.querySelectorAll(".vwn").forEach((v) => { v.dataset.n = j.views; if (!v.dataset.busy && (v.dataset.done || v.dataset.anim === "none")) v.textContent = viewsFmt(j.views, v.dataset.short === "1"); }); }).catch(() => {});
   }
 
   /* theme from picture */
