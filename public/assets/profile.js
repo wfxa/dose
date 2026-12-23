@@ -1304,14 +1304,16 @@
       };
     }
     function scEngine() {
-      let w = null, made = null, curUrl = "", dur = 0;
+      let w = null, made = null, curUrl = "", dur = 0, watch = 0, playing = false;
+      const box = document.createElement("div"); box.className = "xplay xsc"; document.body.appendChild(box); onCleanup(() => box.remove());
+      const reveal = () => { if (box.classList.contains("show") || !P) return; box.classList.add("show"); P.after(box); };
       const opts = "&auto_play=false&show_artwork=false&visual=false&buying=false&sharing=false";
       const make = (url) => made || (made = scApi().then((SC) => new Promise((res) => {
-        const f = document.createElement("iframe"); f.allow = "autoplay"; f.title = "SoundCloud player"; f.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}${opts}`; host.appendChild(f);
+        const f = document.createElement("iframe"); f.allow = "autoplay"; f.title = "SoundCloud player"; f.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}${opts}`; box.appendChild(f);
         w = SC.Widget(f); curUrl = url; const E = SC.Widget.Events;
         w.bind(E.READY, () => { w.setVolume(vol * 100); res(); });
-        w.bind(E.PLAY, () => w.getDuration((d) => { dur = d; report("soundcloud", false, null, d); }));
-        w.bind(E.PAUSE, () => report("soundcloud", true));
+        w.bind(E.PLAY, () => { playing = true; w.getDuration((d) => { dur = d; report("soundcloud", false, null, d); }); });
+        w.bind(E.PAUSE, () => { playing = false; report("soundcloud", true); });
         w.bind(E.PLAY_PROGRESS, (e) => report("soundcloud", false, e.currentPosition, dur));
         w.bind(E.FINISH, () => { report("soundcloud", true, 0); finished("soundcloud"); });
         setTimeout(res, 8000);
@@ -1322,7 +1324,9 @@
           await make(s.link);
           if (curUrl !== s.link) { curUrl = s.link; dur = 0; await new Promise((r) => { w.load(s.link, { auto_play: false, show_artwork: false, visual: false, callback: r }); setTimeout(r, 8000); }); w.setVolume(vol * 100); }
           w.play();
+          clearTimeout(watch); watch = setTimeout(() => { if (kind() === "soundcloud" && !playing) reveal(); }, 3000);
         },
+        reveal,
         pause: () => w && w.pause(), seek: (ms) => w && w.seekTo(ms), setVol: (v) => w && w.setVolume(v * 100),
       };
     }
@@ -1356,6 +1360,7 @@
       if (songKind(s) === "file") fileEl.src = s.src;
       showMeta(s); findLyrics(s); sync();
       const sb = document.querySelector(".xsp.show"); if (sb) sb.hidden = songKind(s) !== "spotify";
+      const scb = document.querySelector(".xsc.show"); if (scb) scb.hidden = songKind(s) !== "soundcloud";
       if (play) ctl.play().catch(() => {});
     };
     const seek = (ms) => { if (kind() === "file") fileEl.currentTime = ms / 1000; else if (ext[kind()]) { ext[kind()].seek(ms); st.pos = ms; st.at = performance.now(); } };
@@ -1382,7 +1387,14 @@
         const bs = document.body.style; bs.setProperty("--beat", level.toFixed(3)); bs.setProperty("--energy", energy.toFixed(3)); bs.setProperty("--mhue", hue.toFixed(1) + "deg");
         raf = requestAnimationFrame(loop);
       };
+      const phone = coarse || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      // phones: don't route the song through Web Audio (it starts switched off there, so the song plays silent,
+      // and an iPhone's silent switch mutes it). The beat effects get a gentle made-up pulse instead.
+      const fakeLoop = () => { if (fileEl.paused) return; const t = performance.now() / 1000, v = Math.max(0, Math.sin(t * 7.2)) ** 3 * 0.85; level = v > level ? v : level * 0.86;
+        const bs = document.body.style; bs.setProperty("--beat", level.toFixed(3)); bs.setProperty("--energy", "0.35"); hue = (hue + 0.4) % 360; bs.setProperty("--mhue", hue.toFixed(1) + "deg"); raf = requestAnimationFrame(fakeLoop); };
+      if (!phone) addEventListener("pointerdown", () => { if (fileEl.__ctx && fileEl.__ctx.state === "suspended") fileEl.__ctx.resume(); }, true);
       fileEl.addEventListener("play", () => {
+        if (phone) { cancelAnimationFrame(raf); fakeLoop(); return; }
         try {
           if (!an) { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const src = ctx.createMediaElementSource(fileEl); an = ctx.createAnalyser(); an.fftSize = 256; buf = new Uint8Array(an.frequencyBinCount); src.connect(an); an.connect(ctx.destination); fileEl.__ctx = ctx; window.__doseAnalyser = an; }
           if (fileEl.__ctx.state === "suspended") fileEl.__ctx.resume();

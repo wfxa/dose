@@ -1499,6 +1499,15 @@ async function route(req, res) {
       audit(me, "held names", "", list.join(", ").slice(0, 300));
       return send(res, 200, { ok: true, added });
     }
+    // release many at once: { all: true } or { names: [...] }
+    if (p === "/api/admin/names/release" && method === "POST") {
+      const { names, all } = await readJson(req, 65536);
+      let n = 0;
+      if (all === true) n = db.prepare("DELETE FROM held_names").run().changes;
+      else { const del = db.prepare("DELETE FROM held_names WHERE name = ?"); for (const x of (Array.isArray(names) ? names : []).slice(0, 5000)) n += del.run(String(x)).changes; }
+      audit(me, "released names", "", all === true ? `all (${n})` : `${n} names`);
+      return send(res, 200, { ok: true, released: n });
+    }
     const hm = p.match(/^\/api\/admin\/names\/([a-z0-9_.]{1,20})(\/give)?$/i);
     if (hm && method === "DELETE") {
       db.prepare("DELETE FROM held_names WHERE name = ?").run(hm[1]);
