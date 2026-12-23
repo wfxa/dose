@@ -869,3 +869,6 @@ input[type=range]::-moz-range-thumb{width:14px!important;height:14px!important;b
 .memenu button[data-s]{color:#cfcfcf!important;background:none!important;box-shadow:none!important;height:34px!important;padding:0 10px!important;font-size:13px!important}
 .memenu button[data-s]:hover{background:rgba(255,255,255,.05)!important;color:#fff!important}
 input[type=email]{background:#050505!important;border-color:var(--vl2)!important}
+
+.pv-arr-split{flex-direction:row;gap:0;align-items:stretch}.pv-arr-split .pv-av{width:22px;height:22px;margin:auto 8px auto 0}.pv-arr-split>span{align-items:flex-start;justify-content:center;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}
+.pv-arr-modern{align-items:flex-start;align-self:flex-end;justify-self:flex-start;margin:auto auto 2px 4px}.pv-arr-modern>span{align-items:flex-start}.pv-arr-modern b{width:46px;height:6px}

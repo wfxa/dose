@@ -7,9 +7,9 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
   let me, saved, draft, view = location.hash.slice(1) || "home";
   let mode = localStorage.getItem("dose-mode") || "all";
+  try { me = await api("/api/me"); } catch { location.href = "/login"; return; }
   // this browser belongs to the page owner: its visits to their own page never count
   try { const own = new Set((localStorage.getItem("harm-own") || "").split(",").filter(Boolean)); own.add(me.username.toLowerCase()); localStorage.setItem("harm-own", [...own].slice(-5).join(",")); } catch {}
-  try { me = await api("/api/me"); } catch { location.href = "/login"; return; }
   if (me.impersonatedBy) {
     const bar = document.createElement("div"); bar.className = "impbar";
     bar.innerHTML = `<span>👁 Viewing <b>${esc(me.username)}</b>'s dashboard as ${esc(me.impersonatedBy)} · read-only, nothing you change will save</span><button class="btn small" id="impBack">Back to my account</button>`;
@@ -333,7 +333,7 @@
         F.color("colors.selection", "Highlight colour", { ph: "accent", hint: "when visitors select text" }),
       ], { adv: true }),
       P("Layout", "", [
-        F.chips("layout.arrangement", "Arrangement", pvOpts([["centered", "Stacked"], ["classic", "Side by side"], ["minimal", "Compact"], ["bento", "Bento grid"], ["rx", "Case file"], ["terminal", "Terminal"]], PV.arr), { pv: true, rerender: true }),
+        F.chips("layout.arrangement", "Arrangement", pvOpts([["centered", "Stacked"], ["classic", "Side by side"], ["minimal", "Compact"], ["split", "Split"], ["modern", "Modern"], ["bento", "Bento grid"], ["rx", "Case file"], ["terminal", "Terminal"]], PV.arr), { pv: true, rerender: true }),
         ...(draft.layout.arrangement === "terminal" ? [F.chips("terminal.theme", "Terminal colour", [["green", "Green"], ["amber", "Amber"], ["accent", "My accent"], ["white", "White"]]),
           F.text("terminal.prompt", "Prompt", { ph: me.username + "@" + me.site + ":~$", max: 30 }), F.text("terminal.autorun", "Runs first", { ph: "neofetch", max: 60, hint: "a command typed by itself when the page opens" }),
           F.text("terminal.motd", "Welcome line", { ph: "welcome to " + me.site, max: 200, wide: true }), F.toggle("terminal.typing", "Typing animation"), F.toggle("terminal.sounds", "Keyboard sounds"),
@@ -416,7 +416,13 @@
     effects: { title: "Effects", icon: "bolt", lead: "The opening screen, atmosphere and motion.", panels: () => [
       P("Click to enter screen", "Visitors click through it before your page appears, which also lets your music play straight away.", [
         F.toggle("enter.show", "Show click to enter screen", { wide: true }),
-        F.chips("enter.type", "Style", [["fade", "Fade"], ["curtain", "Curtain"], ["aperture", "Aperture"], ["slice", "Slice"], ["shutter", "Shutter"], ["glitch", "Glitch"], ["boot", "Boot up"], ["zoom", "Zoom"], ["bottle", "Police tape"], ["hack", "Hacking"]], { rerender: true }),
+        F.chips("enter.type", "Style", [["fade", "Fade"], ["curtain", "Curtain"], ["aperture", "Aperture"], ["slice", "Slice"], ["shutter", "Shutter"], ["glitch", "Glitch"], ["boot", "Boot up"], ["zoom", "Zoom"], ["bottle", "Police tape"], ["hack", "Hacking"], ["connect", "Secure connection"]], { rerender: true }),
+        ...(draft.enter.type === "connect" ? [F.text("enter.connectTitle", "Heading", { ph: "Establishing secure connection..." }), F.color("enter.connectColor", "Progress colour", { ph: "your accent colour" }),
+          F.range("enter.connectTime", "Loading time", 1, 10, "s"), F.toggle("enter.connectStats", "Show the time, boot, CPU and ping boxes"),
+          F.select("enter.connectFont", "Heading font", fontOpts("Same as name font")), F.color("enter.connectTitleColor", "Heading colour", { ph: "white" }), F.range("enter.connectSize", "Heading size", 14, 48, "px"),
+          F.toggle("enter.connectGlow", "Heading glow"), F.toggle("enter.connectCaret", "Blinking cursor"),
+          F.select("enter.connectTextFont", "Click to enter font", fontOpts("Same as name font")), F.color("enter.connectTextColor", "Click to enter colour", { ph: "white" }), F.range("enter.connectTextSize", "Click to enter size", 10, 36, "px"),
+          F.color("enter.connectStatsColor", "Box text colour", { ph: "grey" })] : []),
         ...(draft.enter.type === "hack" ? [F.chips("enter.hackPreset", "Hack script", [["dose", "Dose"], ["breach", "Breach"], ["mainframe", "Mainframe"], ["custom", "Write my own"]], { rerender: true }),
           ...(draft.enter.hackPreset === "custom" ? [F.area("enter.hackLines", "Your lines", { rows: 5, max: 800, ph: "one line each\nbypassing firewall\nACCESS GRANTED" })] : [])] : []),
         F.text("enter.big", "Big word", { ph: "e.g. die", max: 30, hint: "optional · huge, above the text" }), F.text("enter.text", "Text", { ph: "click to enter", max: 40 }), F.text("enter.sub", "Small text", { ph: "turn your sound on", max: 80, hint: "optional" }),

@@ -17,7 +17,7 @@ const FONTS = Object.values(FONT_GROUPS).flat();
 const NAME_EFFECTS = ["none", "shine", "glow", "neon", "colorshift", "glitch", "wave", "typewriter", "scramble", "flicker", "float", "blurin", "split", "focus", "sparkle", "stroke", "shake", "rainbow", "loading", "flip", "bounce", "jelly", "pulse", "chrome", "fire", "ice", "toxic", "outline-glow"];
 const OVERLAYS = ["none", "particles", "stars", "comets", "snow", "pixelsnow", "rain", "storm", "blossom", "fireflies", "matrix", "aurora", "fog", "pills3d", "bubbles", "liquid", "ink", "warp", "pixelrain", "constellation"];
 const PREMIUM_OVERLAYS = ["aurora", "fog", "storm"];
-const ENTER_SCREENS = ["fade", "curtain", "aperture", "slice", "shutter", "glitch", "boot", "zoom", "bottle", "hack"];
+const ENTER_SCREENS = ["fade", "curtain", "aperture", "slice", "shutter", "glitch", "boot", "zoom", "bottle", "hack", "connect"];
 const CURSORS = ["none", "sparkle", "snow", "ribbon", "pixels", "moth", "bubbles",
   "comet", "pills", "rainbow", "fire", "ghost", "ink", "wand", "emoji", "constellation", "leaves", "petals", "lightning",
   "neon", "notes", "hearts", "coins", "chalk", "worm", "capsule", "smoke"];
@@ -81,7 +81,9 @@ const SCHEMA = {
     anim: E(["auto", "none", "count", "odometer", "slot", "scramble"], "auto"), duration: N(1, 6, 2), label: S(20), icon: E(["eye", "flame", "users", "bolt", "heart", "none"], "eye"), short: B(false),
     bg: C(), text: C(), iconColor: C(), size: N(10, 22, 12) },
   enter: { show: B(true), type: E(ENTER_SCREENS, "fade"), text: S(40, "click to enter"), sub: S(80), big: S(30), backdrop: E(["blur", "dark", "minimal", "splash", "picture", "gradient", "aurora", "frosted", "grain", "scanlines", "stars", "vignette"], "blur"), showMe: B(false), warning: B(false), warningText: S(120, "This page has flashing lights and loud audio."),
-    hackPreset: E(["dose", "breach", "mainframe", "custom"], "dose"), hackLines: S(800), image: IMG() },
+    hackPreset: E(["dose", "breach", "mainframe", "custom"], "dose"), hackLines: S(800), image: IMG(),
+    connectTitle: S(60, "Establishing secure connection..."), connectColor: C(), connectStats: B(true), connectTime: N(1, 10, 4),
+    connectFont: { t: "enum", list: ["", ...FONTS], d: "" }, connectTitleColor: C(), connectSize: N(14, 48, 27), connectGlow: B(true), connectCaret: B(true), connectTextColor: C(), connectTextFont: { t: "enum", list: ["", ...FONTS], d: "" }, connectTextSize: N(10, 36, 20), connectStatsColor: C() },
   cursor: {
     effect: E(CURSORS, "sparkle"), image: IMG(), imageHover: IMG(), imageDown: IMG(), click: E(CLICK_EFFECTS, "none"), sound: E(CLICK_SOUNDS, "none"), soundFile: UP("sound"),
     trailColor: C(), trailColor2: C(), trailSize: N(50, 200, 100), trailLength: N(5, 60, 22), trailSpeed: N(50, 200, 100), trailFade: E(["fade", "shrink"], "fade"), trailMusic: B(false), trailEmoji: S(16, "💊✨"),
@@ -131,7 +133,7 @@ const SCHEMA = {
   buttons: { iconSize: N(12, 28, 18), tilt: B(false), shiny: B(false), shineStyle: E(["sweep", "glass"], "sweep"), style: E(["glass", "filled", "outline", "soft"], "glass"), shape: E(["rounded", "pill", "square"], "rounded"), hover: E(["glow", "lift", "fill", "slide", "none"], "glow"), align: E(["center", "left"], "center"), arrow: B(true) },
   icons: { size: N(34, 64, 46), style: E(["boxed", "round", "plain"], "boxed"), gap: N(4, 20, 10), shape: E(["auto", "rounded", "circle", "square", "squircle"], "auto"), look: E(["auto", "boxed", "glass", "solid", "outline", "glow", "brand", "plain"], "auto") },
   layout: {
-    arrangement: E(["centered", "classic", "minimal", "rx", "bento", "terminal"], "centered"), spacing: E(["compact", "normal", "airy"], "normal"),
+    arrangement: E(["centered", "classic", "minimal", "split", "modern", "rx", "bento", "terminal"], "centered"), spacing: E(["compact", "normal", "airy"], "normal"),
     width: N(340, 760, 460), entrance: E(["rise", "fade", "zoom", "none"], "rise"),
   },
   sections: { t: "sections" },

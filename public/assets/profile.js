@@ -34,7 +34,7 @@
     if (p.discordSync.accent && d.discordX && d.discordX.accent) c.accent = d.discordX.accent;
 
     // fonts
-    const fams = [...new Set([p.fonts.body, p.fonts.name || p.fonts.body, p.fonts.bio, p.fonts.buttons, p.fonts.widgets].filter(Boolean))];
+    const fams = [...new Set([p.fonts.body, p.fonts.name || p.fonts.body, p.fonts.bio, p.fonts.buttons, p.fonts.widgets, p.enter.show && p.enter.type === "connect" && p.enter.connectFont, p.enter.show && p.enter.type === "connect" && p.enter.connectTextFont].filter(Boolean))];
     const fl = document.getElementById("fontlink");
     if (fl) fl.href = "https://fonts.googleapis.com/css2?" + fams.map((f) => "family=" + (SAFE_FONTS[f] || f.replace(/ /g, "+")) + (FONT_W[f] ? ":wght@" + FONT_W[f] : "")).join("&") + "&display=swap";
     const stack = (f) => `"${f}",${/Mono|VT323|Silkscreen|Press|Fira Code/.test(f) ? "ui-monospace,monospace" : /Serif|Playfair|Garamond|Bodoni|Fraunces|Gloock|Cinzel|Italiana/.test(f) ? "Georgia,serif" : "system-ui,sans-serif"}`;
@@ -1526,7 +1526,7 @@
   function setupEnter(p, d) {
     document.body.classList.add("pre");
     const en = p.enter, el = document.createElement("div");
-    el.className = `enter e-${en.type} eb-${en.backdrop || "blur"}`;
+    el.className = `enter e-${en.type}${en.type === "connect" ? " e-fade" : ""} eb-${en.backdrop || "blur"}`;
     if (en.backdrop === "picture" || en.backdrop === "splash") { const pic = en.image || p.banner || (p.background && p.background.type === "image" && p.background.image) || (p.avatar && p.avatar.src); if (pic) el.style.setProperty("--ebg", `url("${String(pic).replace(/"/g, "%22")}")`); } el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", en.text);
     const panes = { curtain: 2, slice: 3, shutter: 8 }[en.type] || 0;
     const warn = en.warning ? `<span class="warn">${esc(en.warningText)}</span>` : "";
@@ -1534,9 +1534,36 @@
     const meName = p.displayName || d.username, meAv = p.avatar && p.avatar.src;
     const me = en.showMe ? `<span class="eme"><span class="eav">${meAv ? `<img src="${esc(meAv)}" alt="">` : esc(meName.slice(0, 2))}</span><b class="enm">${esc(meName)}</b></span>` : "";
     const sub = en.sub ? `<small class="esub">${esc(en.sub)}</small>` : "";
-    el.innerHTML = en.type === "hack" ? `<div class="hk"><div class="hkbar"><span>root@${esc(window.__SITE)}:~</span><i></i><i></i><i></i></div><pre class="hklog"></pre><div class="hkprog"><i></i><span>0%</span></div><div class="hkgo" hidden>${esc(en.text)}</div>${warn ? `<div class="hkwarn">${warn}</div>` : ""}</div>` : en.type === "boot" ? `<pre></pre>` : en.type === "bottle" ? `<div class="ptape"><div class="pt pt1"><span>${"police line · do not cross · ".repeat(8)}</span></div><div class="pt pt2"><span>${"crime scene · do not cross · ".repeat(8)}</span></div><div class="etag"><span class="etop">evidence</span><b>${esc(d.displayName || p.displayName || d.username)}</b><span class="etx">${esc(en.text)}</span><small>case no. ${String(d.memberNo).padStart(4, "0")}</small></div></div>${warn ? `<span class="label" style="position:absolute;bottom:8vh">${warn}</span>` : ""}` : Array.from({ length: panes }, (_, i) => `<span class="pane" style="${en.type === "shutter" ? `top:${i * 12.5}%;transition-delay:${i * 0.04}s` : ""}"></span>`).join("") + `<span class="label">${me}${en.big ? `<b class="ebig">${esc(en.big)}</b>` : ""}<span class="etx">${esc(en.text)}</span>${sub}${warn}</span>`;
+    if (en.type === "connect") { const sp = (k, v) => v && el.style.setProperty(k, v);
+      sp("--cnc", en.connectColor || "var(--accent)"); sp("--cnhf", en.connectFont && `"${en.connectFont}"`); sp("--cnhc", en.connectTitleColor); sp("--cnhs", en.connectSize + "px");
+      sp("--cntf", en.connectTextFont && `"${en.connectTextFont}"`); sp("--cntc", en.connectTextColor); sp("--cnts", en.connectTextSize + "px"); sp("--cnsc", en.connectStatsColor);
+      if (!en.connectGlow) el.classList.add("cn-noglow"); if (!en.connectCaret) el.classList.add("cn-nocaret"); }
+    el.innerHTML = en.type === "connect" ? `<div class="cn"><h2 class="cnt"><span class="cntx"></span><i class="cncar"></i></h2>
+      <div class="cnp"><div class="cnph"><span>progress</span><b class="cnpct">0%</b></div><div class="cnbar"><i></i></div></div>
+      ${en.connectStats ? `<div class="cngrid"><div><span>time</span><b class="cntime">--:--:--</b></div><div><span>boot</span><b class="cnboot">0.00s</b></div><div><span>cpu load</span><b class="acc cncpu">0%</b></div><div><span>ping</span><b class="acc cnping">0ms</b></div></div>` : ""}
+      <div class="cngo" hidden>${esc(en.text)}</div>${warn ? `<div class="cnwarn">${warn}</div>` : ""}</div>`
+      : en.type === "hack" ? `<div class="hk"><div class="hkbar"><span>root@${esc(window.__SITE)}:~</span><i></i><i></i><i></i></div><pre class="hklog"></pre><div class="hkprog"><i></i><span>0%</span></div><div class="hkgo" hidden>${esc(en.text)}</div>${warn ? `<div class="hkwarn">${warn}</div>` : ""}</div>` : en.type === "boot" ? `<pre></pre>` : en.type === "bottle" ? `<div class="ptape"><div class="pt pt1"><span>${"police line · do not cross · ".repeat(8)}</span></div><div class="pt pt2"><span>${"crime scene · do not cross · ".repeat(8)}</span></div><div class="etag"><span class="etop">evidence</span><b>${esc(d.displayName || p.displayName || d.username)}</b><span class="etx">${esc(en.text)}</span><small>case no. ${String(d.memberNo).padStart(4, "0")}</small></div></div>${warn ? `<span class="label" style="position:absolute;bottom:8vh">${warn}</span>` : ""}` : Array.from({ length: panes }, (_, i) => `<span class="pane" style="${en.type === "shutter" ? `top:${i * 12.5}%;transition-delay:${i * 0.04}s` : ""}"></span>`).join("") + `<span class="label">${me}${en.big ? `<b class="ebig">${esc(en.big)}</b>` : ""}<span class="etx">${esc(en.text)}</span>${sub}${warn}</span>`;
     document.body.appendChild(el);
-    let ready = en.type !== "boot" && en.type !== "hack";
+    let ready = en.type !== "boot" && en.type !== "hack" && en.type !== "connect";
+    if (en.type === "connect") {
+      const title = en.connectTitle || "Establishing secure connection...", tx = el.querySelector(".cntx"), bar = el.querySelector(".cnbar i"), pct = el.querySelector(".cnpct");
+      const q = (c) => el.querySelector(c), total = (en.connectTime || 4) * 1000, t0 = performance.now();
+      let k = 0; const type = () => { tx.textContent = title.slice(0, ++k); if (k < title.length) setTimeout(type, reduce ? 0 : 38 + Math.random() * 40); }; type();
+      let shown = 0;
+      const tick = () => {
+        const now = performance.now(), el2 = now - t0, raw = Math.min(1, el2 / total);
+        // moves in little bursts, like a real loader
+        const target = Math.round(100 * (raw < 1 ? Math.min(0.99, raw + Math.sin(el2 / 260) * 0.03) : 1));
+        if (target > shown) shown = target; bar.style.width = shown + "%"; pct.textContent = shown + "%";
+        if (q(".cntime")) { q(".cntime").textContent = new Date().toLocaleTimeString("en-GB"); q(".cnboot").textContent = (el2 / 1000).toFixed(2) + "s"; }
+        if (raw < 1) return requestAnimationFrame(tick);
+        ready = true; el.classList.add("done"); q(".cngo").hidden = false;
+        if (q(".cnboot")) q(".cnboot").textContent = (total / 1000).toFixed(2) + "s";
+        const clock = setInterval(() => { if (!el.isConnected) return clearInterval(clock); if (q(".cntime")) q(".cntime").textContent = new Date().toLocaleTimeString("en-GB"); }, 1000);
+      };
+      requestAnimationFrame(tick);
+      if (q(".cncpu")) { const jit = setInterval(() => { if (!el.isConnected) return clearInterval(jit); q(".cncpu").textContent = (1 + Math.floor(Math.random() * (ready ? 4 : 38))) + "%"; q(".cnping").textContent = (9 + Math.floor(Math.random() * (ready ? 8 : 40))) + "ms"; }, 450); }
+    }
     if (en.type === "hack") {
       const who = p.displayName || d.username, no = String(d.memberNo).padStart(4, "0");
       const PRE = {
