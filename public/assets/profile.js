@@ -152,7 +152,7 @@
     if (p.colors.theme === "picture" && p.avatar.src) themeFromPicture(p.avatar.src);
 
     if (PREVIEW && d.__enter && p.enter.show) { entered = false; setupEnter(p, d); }
-    else if (PREVIEW || entered || !p.enter.show) { entered = true; }
+    else if (PREVIEW || entered || !p.enter.show) { entered = true; trackView(d); }
     else setupEnter(p, d);
   }
 
@@ -1573,10 +1573,17 @@
     el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
     el.focus();
   }
+  // a stable id for this browser, so one person counts once a day even when their phone's internet address changes
+  const visitorId = () => { try { let v = localStorage.getItem("harm-vid"); if (!/^[a-z0-9]{16,32}$/.test(v || "")) { v = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => x.toString(36).padStart(2, "0")).join("").slice(0, 20); localStorage.setItem("harm-vid", v); } return v; } catch { return ""; } };
+  const isOwnBrowser = (u) => { try { return (localStorage.getItem("harm-own") || "").split(",").includes(String(u).toLowerCase()); } catch { return false; } };
   function trackView(d) {
     if (PREVIEW || tracked || d.demo || d.subpage) return; tracked = true;
-    fetch("/api/track/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: d.username, ref: document.referrer }) })
+    if (isOwnBrowser(d.username) || navigator.webdriver) return;
+    // only count someone who actually has the page in front of them for a moment
+    const send = () => fetch("/api/track/view", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: d.username, ref: document.referrer, vid: visitorId() }) })
       .then((r) => r.json()).then((j) => { if (j.views != null) document.querySelectorAll(".vwn").forEach((v) => { v.dataset.n = j.views; if (!v.dataset.busy && (v.dataset.done || v.dataset.anim === "none")) v.textContent = viewsFmt(j.views, v.dataset.short === "1"); }); }).catch(() => {});
+    const later = () => setTimeout(() => { if (document.visibilityState === "visible") send(); else document.addEventListener("visibilitychange", function v() { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", v); send(); } }); }, 1200);
+    later();
   }
 
   /* theme from picture */

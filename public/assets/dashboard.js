@@ -7,6 +7,8 @@
   const clone = (o) => JSON.parse(JSON.stringify(o));
   let me, saved, draft, view = location.hash.slice(1) || "home";
   let mode = localStorage.getItem("dose-mode") || "all";
+  // this browser belongs to the page owner: its visits to their own page never count
+  try { const own = new Set((localStorage.getItem("harm-own") || "").split(",").filter(Boolean)); own.add(me.username.toLowerCase()); localStorage.setItem("harm-own", [...own].slice(-5).join(",")); } catch {}
   try { me = await api("/api/me"); } catch { location.href = "/login"; return; }
   if (me.impersonatedBy) {
     const bar = document.createElement("div"); bar.className = "impbar";

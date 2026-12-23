@@ -782,7 +782,7 @@ async function route(req, res) {
     }));
   }
   if (p === "/api/track/view" && method === "POST") {
-    const { username, ref } = await readJson(req, 4096);
+    const { username, ref, vid } = await readJson(req, 4096);
     const u = db.prepare("SELECT id, profile, premium FROM users WHERE username = ? AND banned = 0").get(String(username || ""));
     if (!u) return fail(res, 404, "Not found");
     const prof = Profile.load(u.profile, { premium: !!u.premium });
@@ -791,8 +791,18 @@ async function route(req, res) {
       const ownIds = String(parseCookies(req).own || "").split(".");
       if (ownIds.includes(String(u.id)) || db.prepare("SELECT 1 FROM owner_devices WHERE user_id = ? AND uid = ?").get(u.id, visitorHash(req, "page" + u.id))) return send(res, 200, { views: totalViews(u.id), counted: false });
     }
+    // bots, link previews and scripts don't count
+    const uaRaw = String(req.headers["user-agent"] || "");
+    if (!uaRaw || /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|embedly|discord|telegram|whatsapp|skype|slack|vkshare|google-|bingpreview|curl|wget|python|node-fetch|axios|go-http|java\/|okhttp|httpclient|phantom|selenium|puppeteer|playwright|scrapy|monitor|uptime|pingdom|validator/i.test(uaRaw))
+      return send(res, 200, { views: totalViews(u.id), counted: false });
     const day = new Date().toISOString().slice(0, 10);
-    const visitor = visitorHash(req, day);
+    const goodVid = typeof vid === "string" && /^[a-z0-9]{16,32}$/.test(vid);
+    // one browser = one person (stays the same when a phone's internet address changes); otherwise fall back to address + browser
+    const vh = (salt) => goodVid ? crypto.createHash("sha256").update("v:" + vid + salt).digest("hex").slice(0, 20) : visitorHash(req, salt);
+    const visitor = vh(day);
+    // and one internet address can't add more than a handful of different people to a page per day
+    if (goodVid && !db.prepare("SELECT 1 FROM views WHERE user_id = ? AND visitor = ? AND day = ?").get(u.id, visitor, day) && limited(`vip:${u.id}:${clientIp(req)}`, 6, 24 * 3600000))
+      return send(res, 200, { views: totalViews(u.id), counted: false });
     // Every open counts as a view, except quick refreshes (30 min per visitor).
     if (!limited(`hit:${u.id}:${visitor}`, 1, 30 * 60000)) {
       db.prepare("INSERT INTO hits (user_id, day, n) VALUES (?, ?, 1) ON CONFLICT(user_id, day) DO UPDATE SET n = n + 1").run(u.id, day);
@@ -804,7 +814,7 @@ async function route(req, res) {
       db.prepare("INSERT INTO page_visitors (page_id, viewer_id, ts) VALUES (?,?,?) ON CONFLICT(page_id, viewer_id) DO UPDATE SET ts = excluded.ts, visits = visits + 1").run(u.id, me.id, now());
     }
     db.prepare("INSERT OR IGNORE INTO views (user_id,visitor,day,referrer,country,device,ts,uid) VALUES (?,?,?,?,?,?,?,?)")
-      .run(u.id, visitor, day, refHost(String(ref || ""), req.headers.host), country, device, now(), visitorHash(req, "page" + u.id));
+      .run(u.id, visitor, day, refHost(String(ref || ""), req.headers.host), country, device, now(), vh("page" + u.id));
     return send(res, 200, { views: totalViews(u.id) });
   }
   if (p === "/api/track/click" && method === "POST") {
