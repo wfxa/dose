@@ -942,27 +942,29 @@
   }
 
   const listSocials = () => `<div class="field wide" data-key="socials"><div class="list">${draft.socials.map((s, i) => `<div class="row" style="grid-template-columns:30px 1fr auto auto"><span class="pic">${svgIcon(s.platform)}</span>
-      <input type="url" data-f="url" data-i="${i}" value="${esc(s.url.replace(/^mailto:/, ""))}" placeholder="${s.platform === "email" ? "you@example.com" : `your ${pname(s.platform)} link`}">${taps(s.id)}${acts(i, draft.socials.length)}</div>`).join("") || `<p class="muted">No socials yet. Pick one below.</p>`}</div>
+      ${s.copyMode ? `<input type="text" data-f="copy" data-i="${i}" value="${esc(s.copy || "")}" maxlength="200" placeholder="text people copy, like your ${pname(s.platform)} username">` : `<input type="url" data-f="url" data-i="${i}" value="${esc(s.url.replace(/^mailto:/, ""))}" placeholder="${s.platform === "email" ? "you@example.com" : `your ${pname(s.platform)} link`}">`}${taps(s.id)}${acts(i, draft.socials.length)}
+      <div class="rowfoot"><label class="toggle" style="padding:0;gap:8px"><input type="checkbox" data-cpm="socials" data-ci="${i}" ${s.copyMode ? "checked" : ""}><span style="font-weight:500;font-size:12px">Copy text instead of opening a link</span></label></div></div>`).join("") || `<p class="muted">No socials yet. Pick one below.</p>`}</div>
     <span class="lbl" style="margin-top:10px">Add a social <small>${draft.socials.length}/${L("socials")}</small></span>
     <div class="addgrid">${O.PLATFORMS.map((p) => `<button type="button" data-add="${p}">${svgIcon(p)}${pname(p)}</button>`).join("")}</div></div>`;
   function bindSocials() {
     const root = main.querySelector('[data-key="socials"]'); if (!root) return;
-    bindList(root, "socials", reView);
+    bindList(root, "socials", reView); bindCopyMode(root);
     $$("[data-add]", root).forEach((b) => (b.onclick = () => {
       if (draft.socials.length >= L("socials")) return toast(`You can have up to ${L("socials")} social icons.`, true);
       draft.socials.push({ id: newId(), platform: b.dataset.add, url: "" }); changed(); reView(); $$('[data-key="socials"] input[data-f=url]').pop().focus();
     }));
   }
+  const bindCopyMode = (root) => $$("[data-cpm]", root).forEach((c) => c.addEventListener("change", () => { const it = draft[c.dataset.cpm][Number(c.dataset.ci)]; it.copyMode = c.checked; if (it.copy == null) it.copy = ""; changed(); reView(); }));
   const iconOpts = (sel) => `<option value="">no icon</option>` + O.PLATFORMS.map((p) => `<option value="${p}" ${p === sel ? "selected" : ""}>${pname(p)}</option>`).join("");
   const taps = (id) => (me.linkClicks[id] ? `<span class="taps" title="taps in the last 30 days">${me.linkClicks[id]} taps</span>` : `<span class="taps">0 taps</span>`);
   const listButtons = () => `<div class="field wide" data-key="linkButtons"><div class="list">${draft.linkButtons.map((b, i) => `<div class="row" style="grid-template-columns:120px 1fr 1.3fr auto">
       <select data-f="icon" data-i="${i}">${iconOpts(b.icon)}</select><input type="text" data-f="label" data-i="${i}" value="${esc(b.label)}" placeholder="label" maxlength="40">
-      <input type="url" data-f="url" data-i="${i}" value="${esc(b.url)}" placeholder="https://…">${acts(i, draft.linkButtons.length)}
-      <div class="rowfoot"><label class="toggle" style="padding:0;gap:8px"><input type="checkbox" data-hl="${i}" ${b.highlight ? "checked" : ""}><span style="font-weight:500;font-size:12px">Highlight</span></label><input type="text" data-f="hoverLabel" data-i="${i}" value="${esc(b.hoverLabel || "")}" placeholder="text on hover (optional)" maxlength="40" class="hovlbl">${taps(b.id)}</div></div>`).join("") || `<p class="muted">No link buttons yet.</p>`}</div>
+      ${b.copyMode ? `<input type="text" data-f="copy" data-i="${i}" value="${esc(b.copy || "")}" maxlength="200" placeholder="text people copy">` : `<input type="url" data-f="url" data-i="${i}" value="${esc(b.url)}" placeholder="https://…">`}${acts(i, draft.linkButtons.length)}
+      <div class="rowfoot"><label class="toggle" style="padding:0;gap:8px"><input type="checkbox" data-hl="${i}" ${b.highlight ? "checked" : ""}><span style="font-weight:500;font-size:12px">Highlight</span></label><label class="toggle" style="padding:0;gap:8px"><input type="checkbox" data-cpm="linkButtons" data-ci="${i}" ${b.copyMode ? "checked" : ""}><span style="font-weight:500;font-size:12px">Copy text</span></label><input type="text" data-f="hoverLabel" data-i="${i}" value="${esc(b.hoverLabel || "")}" placeholder="text on hover (optional)" maxlength="40" class="hovlbl">${taps(b.id)}</div></div>`).join("") || `<p class="muted">No link buttons yet.</p>`}</div>
     <div><button class="btn small primary" id="addBtn">+ Add link</button> <small class="muted">${draft.linkButtons.length}/${L("buttons")}</small></div></div>`;
   function bindButtons() {
     const root = main.querySelector('[data-key="linkButtons"]'); if (!root) return;
-    bindList(root, "linkButtons", reView);
+    bindList(root, "linkButtons", reView); bindCopyMode(root);
     $$("[data-hl]", root).forEach((c) => c.addEventListener("change", () => { draft.linkButtons[Number(c.dataset.hl)].highlight = c.checked; changed(); }));
     $("#addBtn").onclick = () => { if (draft.linkButtons.length >= L("buttons")) return toast(`You can have up to ${L("buttons")} link buttons.`, true); draft.linkButtons.push({ id: newId(), label: "", url: "", icon: "" }); changed(); reView(); };
   }

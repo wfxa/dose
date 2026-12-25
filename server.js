@@ -1419,7 +1419,7 @@ async function route(req, res) {
       if (!can("badges.manage")) return fail(res, 403, NOPE);
       const bd = db.prepare("SELECT * FROM badges WHERE id = ?").get(Number(bem[1])); if (!bd) return fail(res, 404, "Badge not found.");
       const b = await readJson(req, 2048);
-      const ICONS = ["crown", "shield", "gem", "star", "check", "heart", "flame", "bolt", "code", "music", "moon", "skull", "trophy", "bug", "brush", "gift", "play", "game"];
+      const ICONS = ["crown", "shield", "gem", "star", "check", "heart", "flame", "bolt", "code", "music", "moon", "skull", "og", "trophy", "bug", "brush", "gift", "play", "game"];
       const name = String(b.name || bd.name).trim().slice(0, 30) || bd.name;
       db.prepare("UPDATE badges SET name = ?, icon = ?, color = ?, description = ?, custom = 1 WHERE id = ?").run(name, ICONS.includes(b.icon) ? b.icon : bd.icon, /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : bd.color, b.description != null ? String(b.description).slice(0, 120) : bd.description, bd.id);
       audit(me, "edited badge", "", name);
@@ -1545,7 +1545,7 @@ async function route(req, res) {
       const { name, icon, color, description } = await readJson(req);
       const n = String(name || "").trim().slice(0, 30);
       if (!n) return fail(res, 400, "Give the badge a name.");
-      const ICONS = ["crown", "shield", "gem", "star", "check", "heart", "flame", "bolt", "code", "music", "moon", "skull", "trophy", "bug", "brush", "gift", "play", "game"];
+      const ICONS = ["crown", "shield", "gem", "star", "check", "heart", "flame", "bolt", "code", "music", "moon", "skull", "og", "trophy", "bug", "brush", "gift", "play", "game"];
       const slug = n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + crypto.randomBytes(2).toString("hex");
       audit(me, "created badge", n);
       db.prepare("INSERT INTO badges (slug,name,icon,color,description) VALUES (?,?,?,?,?)").run(slug, n, ICONS.includes(icon) ? icon : "star", /^#[0-9a-f]{6}$/i.test(color) ? color : "#ffffff", String(description || "").slice(0, 120));

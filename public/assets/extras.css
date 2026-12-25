@@ -832,3 +832,12 @@ body:has(.calmbtn) .vwfix-br{bottom:56px}
 .arr-modern .head .avatar{--av-size:clamp(76px,9vw,100px);width:var(--av-size);height:var(--av-size)}
 .arr-modern .buttons a{justify-content:flex-start}
 @media (max-width:760px){.arr-modern .screen:first-child{place-items:end center;padding-bottom:40px}}
+
+/* Day one (OG) badge: glowing cup */
+.badge.b-og svg{filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 7px color-mix(in srgb,currentColor 60%,transparent))}
+
+
+/* links that copy text */
+.cppop{position:fixed;z-index:9999;transform:translate(-50%,calc(-100% - 8px));padding:5px 10px;border-radius:8px;background:#0b0b0d;color:#fff;font:600 12px/1.2 system-ui,sans-serif;border:1px solid rgba(255,255,255,.14);box-shadow:0 8px 20px -6px rgba(0,0,0,.7);pointer-events:none;animation:cppop 1.3s ease forwards}
+@keyframes cppop{0%{opacity:0;margin-top:6px}12%{opacity:1;margin-top:0}80%{opacity:1}100%{opacity:0;margin-top:-4px}}
+a.cpdone{outline:2px solid color-mix(in srgb,var(--accent) 70%,transparent);outline-offset:2px}

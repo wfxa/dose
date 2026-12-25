@@ -8,7 +8,7 @@
   const owner = stats.isOwner, can = (k) => (stats.perms || []).includes(k), PERMS = stats.permList || {};
   $("#roleNote").textContent = owner ? "owner · full access" : `team · ${(stats.perms || []).length} permission${(stats.perms || []).length === 1 ? "" : "s"}`;
   let roles = []; const loadRoles = async () => { try { roles = await api("/api/admin/roles"); } catch { roles = []; } };
-  const ICONS = ["crown", "shield", "gem", "star", "check", "heart", "flame", "bolt", "code", "music", "moon", "skull", "trophy", "bug", "brush", "gift", "play", "game"];
+  const ICONS = ["crown", "shield", "gem", "star", "check", "heart", "flame", "bolt", "code", "music", "moon", "skull", "og", "trophy", "bug", "brush", "gift", "play", "game"];
   const ago = (t) => { if (!t) return "never"; const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? `${m}m ago` : m < 1440 ? `${Math.floor(m / 60)}h ago` : `${Math.floor(m / 1440)}d ago`; };
   const date = (t) => new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
@@ -329,25 +329,54 @@
   }
 
   /* ---------- held names ---------- */
+  let nameQ = "", nameF = "all";
   async function names() {
     const rows = await api("/api/admin/names");
+    const shortN = rows.filter((r) => r.name.length <= 2).length, takenN = rows.filter((r) => r.takenBy).length;
     view.innerHTML = `<div class="view">
       <div class="panel"><h3 style="font-size:15px">Hold names</h3><p class="muted" style="font-size:13px;margin:6px 0 12px">Held names can't be claimed at sign-up or by renaming. Give one to someone, or release it so anyone can take it.</p>
         <div class="tools"><label class="f" style="flex:1;max-width:340px"><span>names (spaces or commas)</span><input type="text" id="hn" placeholder="og, x, rx, pill"></label><label class="f" style="flex:1;max-width:240px"><span>note</span><input type="text" id="hnote" placeholder="e.g. short names, auction" maxlength="80"></label><button class="btn primary" id="hadd" style="align-self:end">Hold</button>
         <button class="btn" id="hshort" style="align-self:end" title="Every 1 and 2 letter name">Hold all 1–2 letter names</button></div></div>
-      ${rows.length ? `<div class="tblwrap"><table class="t" style="min-width:640px"><thead><tr><th>name</th><th>note</th><th>held</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr style="cursor:default">
-        <td class="code">/${esc(r.name)}${r.takenBy ? ` <span class="pill warn">already used by ${esc(r.takenBy)}</span>` : ""}</td><td>${esc(r.note || "")}</td><td class="num">${date(r.ts)}${r.creator ? " · " + esc(r.creator) : ""}</td>
-        <td style="text-align:right;white-space:nowrap"><button class="btn small" data-give="${esc(r.name)}">Give to…</button> <button class="btn small" data-rel="${esc(r.name)}">Release</button></td></tr>`).join("")}</tbody></table></div>`
+      ${rows.length ? `<div class="tools nmtools"><input type="search" id="nq" placeholder="Search held names or notes" value="${esc(nameQ)}" autocomplete="off">
+        <div class="chips">${[["all", `All · ${rows.length}`], ["short", `1–2 letters · ${shortN}`], ["long", `Longer · ${rows.length - shortN}`], ["taken", `Already used · ${takenN}`]].map(([f, l]) => `<button class="chip" data-nf="${f}" aria-pressed="${f === nameF}">${l}</button>`).join("")}</div>
+        <span class="tag-mono" id="ncount" style="margin-left:auto"></span><button class="btn small" id="nrelShown">Release shown</button><button class="btn small danger" id="nrelAll">Release all</button></div>
+        <div class="tblwrap"><table class="t" style="min-width:640px"><thead><tr><th>name</th><th>note</th><th>held</th><th></th></tr></thead><tbody id="nrows"></tbody></table></div><div class="tools" id="nmore"></div>`
       : `<div class="empty"><span class="tablet"></span>No names held.</div>`}</div>`;
     const hold = async (list, note) => { try { const r = await api("/api/admin/names", { method: "POST", body: { names: list, note } }); toast(`${r.added} name${r.added === 1 ? "" : "s"} held.`); names(); } catch (e) { toast(e.message, true); } };
     $("#hadd").onclick = () => hold($("#hn").value, $("#hnote").value);
     $("#hshort").onclick = () => { const a = "abcdefghijklmnopqrstuvwxyz0123456789".split(""); const l = [...a]; for (const x of a) for (const y of a) l.push(x + y); (async () => { for (let i = 0; i < l.length; i += 100) await api("/api/admin/names", { method: "POST", body: { names: l.slice(i, i + 100).join(" "), note: "short name" } }).catch(() => {}); toast("Short names held."); names(); })(); };
-    $$("[data-rel]").forEach((b) => (b.onclick = async () => { await api(`/api/admin/names/${b.dataset.rel}`, { method: "DELETE" }); toast(`/${b.dataset.rel} released.`); names(); }));
-    $$("[data-give]").forEach((b) => (b.onclick = async () => {
-      const who = await modal({ title: `Give /${b.dataset.give} to someone`, body: "Type their current username. Their page moves to the new name.", input: { placeholder: "username" }, confirm: "Give name" });
-      if (!who) return;
-      try { await api(`/api/admin/names/${b.dataset.give}/give`, { method: "POST", body: { username: who } }); toast(`${who} is now /${b.dataset.give}.`); names(); } catch (e) { toast(e.message, true); }
-    }));
+    if (!rows.length) return;
+    let limit = 200;
+    const shown = () => { const q = nameQ.trim().toLowerCase().replace(/^\//, "");
+      return rows.filter((r) => (nameF === "all" || (nameF === "short" && r.name.length <= 2) || (nameF === "long" && r.name.length > 2) || (nameF === "taken" && r.takenBy)) && (!q || r.name.toLowerCase().includes(q) || (r.note || "").toLowerCase().includes(q)))
+        .sort((x, y) => { if (!q) return 0; const rank = (r) => (r.name.toLowerCase() === q ? 0 : r.name.toLowerCase().startsWith(q) ? 1 : 2); return rank(x) - rank(y) || x.name.length - y.name.length; }); };
+    const draw = () => {
+      const list = shown(), part = list.slice(0, limit);
+      $("#ncount").textContent = `${list.length.toLocaleString()} shown`;
+      $("#nrelShown").hidden = !list.length || list.length === rows.length; $("#nrelShown").textContent = `Release shown (${list.length.toLocaleString()})`;
+      $("#nrows").innerHTML = part.length ? part.map((r) => `<tr style="cursor:default">
+        <td class="code">/${esc(r.name)}${r.takenBy ? ` <span class="pill warn">already used by ${esc(r.takenBy)}</span>` : ""}</td><td>${esc(r.note || "")}</td><td class="num">${date(r.ts)}${r.creator ? " · " + esc(r.creator) : ""}</td>
+        <td style="text-align:right;white-space:nowrap"><button class="btn small" data-give="${esc(r.name)}">Give to…</button> <button class="btn small" data-rel="${esc(r.name)}">Release</button></td></tr>`).join("")
+        : `<tr><td colspan="4" class="muted" style="padding:24px;text-align:center">No held names match that.</td></tr>`;
+      $("#nmore").innerHTML = list.length > limit ? `<button class="btn small" id="nmoreBtn">Show ${Math.min(200, list.length - limit)} more</button><span class="tag-mono">${(list.length - limit).toLocaleString()} more not shown</span>` : "";
+      if ($("#nmoreBtn")) $("#nmoreBtn").onclick = () => { limit += 200; draw(); };
+      $$("[data-rel]").forEach((b) => (b.onclick = async () => { await api(`/api/admin/names/${b.dataset.rel}`, { method: "DELETE" }); toast(`/${b.dataset.rel} released.`); const k = rows.findIndex((r) => r.name === b.dataset.rel); if (k > -1) rows.splice(k, 1); draw(); }));
+      $$("[data-give]").forEach((b) => (b.onclick = async () => {
+        const who = await modal({ title: `Give /${b.dataset.give} to someone`, body: "Type their current username. Their page moves to the new name.", input: { placeholder: "username" }, confirm: "Give name" });
+        if (!who) return;
+        try { await api(`/api/admin/names/${b.dataset.give}/give`, { method: "POST", body: { username: who } }); toast(`${who} is now /${b.dataset.give}.`); names(); } catch (e) { toast(e.message, true); }
+      }));
+    };
+    let t; $("#nq").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { nameQ = e.target.value; limit = 200; draw(); }, 120); };
+    $$("[data-nf]").forEach((b) => (b.onclick = () => { nameF = b.dataset.nf; limit = 200; $$("[data-nf]").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); }));
+    $("#nrelShown").onclick = async () => { const list = shown();
+      if (!(await modal({ title: `Release ${list.length.toLocaleString()} name${list.length === 1 ? "" : "s"}?`, body: "Anyone can claim them straight away.", confirm: "Release", danger: true }))) return;
+      try { const r = await api("/api/admin/names/release", { method: "POST", body: { names: list.map((x) => x.name) } }); toast(`${r.released.toLocaleString()} released.`); names(); } catch (e) { toast(e.message, true); } };
+    $("#nrelAll").onclick = async () => {
+      const c = await modal({ title: `Release all ${rows.length.toLocaleString()} held names?`, body: "Every held name becomes free to claim. Type <b>release</b> to confirm.", confirm: "Release all", danger: true, input: { placeholder: "release" } });
+      if (c == null) return; if (c.trim().toLowerCase() !== "release") return toast("Nothing was released.", true);
+      try { const r = await api("/api/admin/names/release", { method: "POST", body: { all: true } }); toast(`All ${r.released.toLocaleString()} released.`); nameQ = ""; nameF = "all"; names(); } catch (e) { toast(e.message, true); } };
+    draw();
   }
 
   /* ---------- activity log ---------- */

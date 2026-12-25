@@ -145,7 +145,7 @@
     setupEmbeds(p);
     setupDiscord(p);
     setupMusic(p);
-    setupClicks();
+    setupClicks(); setupCopy();
     setupSocial(p, d);
     setupReport(d);
     setupTab(p, d);
@@ -186,7 +186,7 @@
   }
   function badgesHtml(p, d, extra = "") {
     const list = sortBadges(d.badges, p); if (!list.length) return "";
-    return `<div class="badges ${extra}">${list.map((b, bi) => `<span class="badge" tabindex="0" data-tip="${esc(b.name)}${b.rarity != null && b.rarity < 50 ? ` · held by ${b.rarity < 1 ? b.rarity : Math.round(b.rarity)}%` : ""}" style="--bi:${bi};color:${esc(b.mine || p.badgeRow.color || b.color)}">${svgIcon(b.icon)}</span>`).join("")}</div>`;
+    return `<div class="badges ${extra}">${list.map((b, bi) => `<span class="badge${b.icon === "og" ? " b-og" : ""}" tabindex="0" data-tip="${esc(b.name)}${b.rarity != null && b.rarity < 50 ? ` · held by ${b.rarity < 1 ? b.rarity : Math.round(b.rarity)}%` : ""}" style="--bi:${bi};color:${esc(b.mine || p.badgeRow.color || b.color)}">${svgIcon(b.icon)}</span>`).join("")}</div>`;
   }
   function headHtml(p, d) {
     const name = p.displayName || d.username, bpos = p.badgeRow.position || "under-row";
@@ -472,8 +472,8 @@
       case "listening": return `<div data-sec="listening" class="lsn lsn-${p.listening.look} lsn-c-${p.listening.covers} lsn-l-${p.listening.layout} ${p.listening.accent ? "lsn-acc" : ""} ${p.listening.serif ? "lsn-serif" : ""} ${p.listening.bars ? "" : "lsn-nobars"}">${h}<div class="lsn-body"><p class="lsn-wait">loading your music…</p></div></div>`;
       case "badges": return p.badgeRow.position === "section" ? `<div data-sec="badges">${h}${badgesHtml(p, d)}</div>` : "";
       case "bio": return (p.bioText.position || "section") !== "section" ? "" : `<div data-sec="bio">${h}${bioInner(p)}</div>`;
-      case "socials": return `<div>${h}<nav class="socials" aria-label="Socials">${p.socials.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer me" data-id="${l.id}" aria-label="${l.platform}" title="${l.platform}" style="--bc:${BRAND[l.platform] || "#555"};--bfg:${lightHex(BRAND[l.platform]) ? "#111" : "#fff"};${c(p).brandIcons ? `color:${BRAND[l.platform]}` : ""}">${icon(l.platform)}</a>`).join("")}</nav></div>`;
-      case "buttons": return `<div>${h}<nav class="buttons" aria-label="Links">${p.linkButtons.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" data-id="${l.id}" class="${l.highlight ? "hot" : ""} ${l.hoverLabel ? "hl" : ""}">${l.icon ? icon(l.icon) : ""}<span>${l.hoverLabel ? `<i class="l1">${esc(l.label || l.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</i><i class="l2">${esc(l.hoverLabel)}</i>` : esc(l.label || l.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</span><svg class="arrow" viewBox="0 0 24 24"><path d="${ICONS.arrow}"/></svg></a>`).join("")}</nav></div>`;
+      case "socials": return `<div>${h}<nav class="socials" aria-label="Socials">${p.socials.map((l) => `<a ${linkAttrs(l, "noopener noreferrer me")} data-id="${l.id}" aria-label="${l.platform}" title="${l.copyMode && l.copy ? `${l.platform} · click to copy` : l.platform}" style="--bc:${BRAND[l.platform] || "#555"};--bfg:${lightHex(BRAND[l.platform]) ? "#111" : "#fff"};${c(p).brandIcons ? `color:${BRAND[l.platform]}` : ""}">${icon(l.platform)}</a>`).join("")}</nav></div>`;
+      case "buttons": return `<div>${h}<nav class="buttons" aria-label="Links">${p.linkButtons.map((l) => `<a ${linkAttrs(l, "noopener noreferrer")} data-id="${l.id}" class="${l.highlight ? "hot" : ""} ${l.hoverLabel ? "hl" : ""} ${l.copyMode && l.copy ? "cplink" : ""}">${l.icon ? icon(l.icon) : ""}<span>${l.hoverLabel ? `<i class="l1">${esc(l.label || btnText(l))}</i><i class="l2">${esc(l.hoverLabel)}</i>` : esc(l.label || btnText(l))}</span>${l.copyMode && l.copy ? `<svg class="arrow" viewBox="0 0 24 24"><path d="M8 3h11v13h-2V5H8zM4 7h11v14H4zm2 2v10h7V9z"/></svg>` : `<svg class="arrow" viewBox="0 0 24 24"><path d="${ICONS.arrow}"/></svg>`}</a>`).join("")}</nav></div>`;
       case "widgets": return `<div>${h}<div class="widgets ws-${p.widgetStyle}">${p.widgets.map((w) => widgetHtml(w, p, d)).join("")}</div></div>`;
       case "presence": { const L = p.live, lv = `${L.cardBg ? `--lvbg:color-mix(in srgb,${esc(L.cardBg)} ${L.cardAlpha}%,transparent);` : ""}${L.cardBorder ? `--lvbd:${esc(L.cardBorder)};` : ""}${L.cardText ? `--lvtx:${esc(L.cardText)};` : ""}${L.cardAccent ? `--lvac:${esc(L.cardAccent)};` : ""}${L.barColor ? `--lvbar:${esc(L.barColor)};` : ""}--lvr:${L.cardRadius}px;--lvblur:${L.cardBlur}px`;
         return `<div data-sec="presence" hidden>${h}<div class="pstack" style="${lv}" data-lvbg="${L.cardBg ? 1 : 0}" data-lvbd="${L.cardBorder ? 1 : 0}" data-lvtx="${L.cardText ? 1 : 0}" data-lvac="${L.cardAccent ? 1 : 0}" data-lvbar="${L.barColor ? 1 : 0}" data-lvglow="${L.cardGlow ? 1 : 0}" data-lvblur="${L.cardBlur ? 1 : 0}"></div></div>`; }
@@ -955,6 +955,24 @@
       m.style.transform = `translate(${x - 13}px,${y - 13}px) rotate(${ang}deg)`; raf = requestAnimationFrame(step);
     };
     step(); onCleanup(() => { cancelAnimationFrame(raf); m.remove(); });
+  }
+
+  /* links that copy text instead of opening */
+  const linkAttrs = (l, rel) => (l.copyMode && l.copy ? `href="#" role="button" data-copy="${esc(l.copy)}"` : `href="${esc(l.url)}" target="_blank" rel="${rel}"`);
+  const btnText = (l) => (l.copyMode && l.copy ? l.copy : l.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""));
+  function copyPop(el, ok) {
+    const r = el.getBoundingClientRect(), t = document.createElement("div");
+    t.className = "cppop"; t.textContent = ok ? "copied!" : "couldn't copy";
+    t.style.left = r.left + r.width / 2 + "px"; t.style.top = r.top + "px"; document.body.appendChild(t);
+    el.classList.add("cpdone"); setTimeout(() => { t.remove(); el.classList.remove("cpdone"); }, 1300);
+  }
+  function setupCopy() {
+    root.querySelectorAll("a[data-copy]").forEach((a) => a.addEventListener("click", async (e) => {
+      e.preventDefault(); let ok = false;
+      try { await navigator.clipboard.writeText(a.dataset.copy); ok = true; } catch {
+        try { const ta = document.createElement("textarea"); ta.value = a.dataset.copy; ta.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch {} }
+      copyPop(a, ok);
+    }));
   }
   function setupClicks() {
     if (PREVIEW || data.demo) return;
@@ -1673,7 +1691,7 @@
       warp() { st.p = Array.from({ length: 420 }, () => ({ x: rand(-1, 1), y: rand(-1, 1), z: rand(0.05, 1) })); st.t0 = performance.now(); },
       pixelrain() { st.cell = 9 * dpr; st.cols = []; },
       constellation() {
-        const links = [...p.socials.map((s) => ({ url: s.url, icon: s.platform, label: s.platform })), ...p.linkButtons.map((b) => ({ url: b.url, icon: b.icon || "website", label: b.label || b.url }))].slice(0, 14);
+        const links = [...p.socials.map((s) => ({ url: s.url, icon: s.platform, label: s.platform, cm: s.copyMode })), ...p.linkButtons.map((b) => ({ url: b.url, icon: b.icon || "website", label: b.label || b.url, cm: b.copyMode }))].filter((l) => l.url && !l.cm).slice(0, 14);
         const layer = document.createElement("div"); layer.className = "constel"; document.body.appendChild(layer); onCleanup(() => layer.remove());
         st.nodes = links.map((l) => {
           const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = l.label; a.setAttribute("aria-label", l.label);

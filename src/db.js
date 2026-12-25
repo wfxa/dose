@@ -253,7 +253,7 @@ const SYSTEM_BADGES = [
   ["staff",     "Staff",        "shield", "#6fb7ff", "Works the case and keeps the scene clean.", 1],
   ["verified",  "Verified",     "check",  "#6fe3a8", "Confirmed to be who they say they are. Handed out by the team.", 0],
   ["premium",   "Felon",        "gem",    "#ff5c8a", "On the Premium plan. Charged with everything.", 1],
-  ["early",     "Day one",      "star",   "#ffb547", "One of the first 100 suspects. Automatic.", 1],
+  ["early",     "Day one",      "og",     "#8b96ff", "One of the first 100 suspects. Automatic.", 1],
   ["prescribed", "Person of interest","eye","#7df0c8", "Your page reached 100 views. Automatic.", 1],
   ["milestone", "Suspect",      "pin",    "#ffd27a", "Your page reached 1,000 views. Automatic.", 1],
   ["overdose",  "Wanted",       "flame",  "#ff5c8a", "Your page reached 5,000 views. Automatic.", 1],
@@ -277,6 +277,8 @@ const SYSTEM_BADGES = [
 const insBadge = db.prepare("INSERT OR IGNORE INTO badges (slug,name,icon,color,system,description,auto) VALUES (?,?,?,?,1,?,?)");
 const updBadge = db.prepare("UPDATE badges SET name = CASE WHEN custom = 1 THEN name ELSE ? END, icon = CASE WHEN custom = 1 THEN icon ELSE ? END, description = CASE WHEN custom = 1 THEN description ELSE ? END, auto = ? WHERE slug = ? AND system = 1");
 for (const b of SYSTEM_BADGES) { insBadge.run(...b); updBadge.run(b[1], b[2], b[4], b[5], b[0]); }
+// Day one (OG) badge: new glowing cup icon and colour, unless the owner changed it by hand
+db.prepare("UPDATE badges SET color = '#8b96ff' WHERE slug = 'early' AND system = 1 AND custom = 0 AND color = '#ffb547'").run();
 
 const getSetting = (key, fallback) => {
   const r = db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
