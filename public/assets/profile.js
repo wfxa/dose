@@ -479,8 +479,30 @@
     const rxfoot = p.layout.arrangement === "rx" ? `<div class="rxfoot"><div class="rxrows"><span>opened</span><b>${new Date(d.joined).toLocaleDateString("en-GB")}</b><span>status</span><b>open</b></div><p>Anything posted here can be used as evidence.</p><div class="barcode" aria-hidden="true"></div></div>` : "";
     const vwp = viewsCfg(p).pos, vwTop = vwp === "card-top" ? `<div class="vwrow vw-top">${viewsHtml(p, d)}</div>` : "";
     const tail = `${rxfoot}${playerHtml(p)}${votesHtml(p)}${vwp === "card-bottom" ? `<div class="vwrow vw-bottom">${viewsHtml(p, d)}</div>` : ""}<p class="foot"><a href="/">${esc(window.__SITE)}</a> · #${d.memberNo}${d.demo ? "" : ` · <button class="rep" type="button">report</button>`}</p>`;
-    if (p.card.oneCard) return `<div class="card ${p.motion.glint ? "glint" : ""}">${spot(p)}${vwTop}${headHtml(p, d)}${secs.map((s) => sectionHtml(s, p, d)).join("")}${tail}</div>`;
-    return `<div class="card ${p.motion.glint ? "glint" : ""}">${spot(p)}${vwTop}${headHtml(p, d)}${tail}</div>` + secs.map((s) => `<div class="card">${spot(p)}${sectionHtml(s, p, d)}</div>`).join("");
+    const back = p.card.flip ? flipBack(p, d) : "";
+    // tabs: the header stays, the sections split into about / links / music
+    if (p.card.oneCard && p.card.tabs) {
+      const G = { about: ["badges", "bio", "text", "clock", "countdown", "github", "widgets", "presence"], links: ["socials", "buttons", "projects", "pages", "server"], music: ["listening", "embeds"] };
+      const groups = Object.entries(G).map(([k, ids]) => ({ k, html: secs.filter((x) => ids.includes(x.id)).map((x) => sectionHtml(x, p, d)).join("") + (k === "music" ? playerHtml(p) : "") }))
+        .filter((g) => g.html.replace(/<div[^>]*>\s*<\/div>/g, "").trim());
+      const label = { about: p.card.tabAbout || "about", links: p.card.tabLinks || "links", music: p.card.tabMusic || "music" };
+      const tailNoPlayer = tail.replace(playerHtml(p), "");
+      if (groups.length > 1) return `<div class="card has-tabs ${p.motion.glint ? "glint" : ""}">${spot(p)}${vwTop}${headHtml(p, d)}
+        <nav class="ctabs ct-${p.card.tabStyle}" role="tablist">${groups.map((g, i) => `<button type="button" role="tab" data-tab="${g.k}" aria-selected="${i === 0}">${esc(label[g.k])}</button>`).join("")}</nav>
+        <div class="tpanes">${groups.map((g, i) => `<div class="tpane" role="tabpanel" data-pane="${g.k}" ${i ? "hidden" : ""}>${g.html}</div>`).join("")}</div>${tailNoPlayer}${back}</div>`;
+    }
+    if (p.card.oneCard) return `<div class="card ${p.motion.glint ? "glint" : ""}">${spot(p)}${vwTop}${headHtml(p, d)}${secs.map((s) => sectionHtml(s, p, d)).join("")}${tail}${back}</div>`;
+    return `<div class="card ${p.motion.glint ? "glint" : ""}">${spot(p)}${vwTop}${headHtml(p, d)}${tail}${back}</div>` + secs.map((s) => `<div class="card">${spot(p)}${sectionHtml(s, p, d)}</div>`).join("");
+  }
+  // back of the card for the flip card: a title, your words, a picture and a few stats, like a trading card
+  function flipBack(p, d) {
+    const C = p.card, name = p.displayName || d.username;
+    const stats = C.flipStats ? [["case", "#" + d.memberNo], ["opened", d.joined ? new Date(d.joined).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : ""], ["views", d.views != null ? Number(d.views).toLocaleString("en-GB") : ""], ["badges", String((d.badges || []).length)], ["from", p.details.location]].filter((x) => x[1]) : [];
+    return `<div class="cbackface" hidden><div class="cb-top"><span class="cb-title">${esc(C.flipTitle || "case file")}</span><span class="cb-name">${esc(name)}</span></div>
+      ${C.flipImage ? `<div class="cb-img" style="background-image:url('${esc(C.flipImage)}')"></div>` : ""}
+      ${C.flipText ? `<p class="cb-text">${redactHtml(C.flipText)}</p>` : ""}
+      ${stats.length ? `<dl class="cb-stats">${stats.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
+      <span class="cb-hint">tap to flip back</span></div><button class="flipbtn" type="button" aria-label="Flip the card" title="flip">${svgIcon("up")}</button>`;
   }
   function sectionHtml(s, p, d) {
     const h = s.heading ? (s.big ? `<h2 class="sec-head sec-big">${esc(s.heading)}</h2>` : `<div class="sec-head">${esc(s.heading)}</div>`) : "";

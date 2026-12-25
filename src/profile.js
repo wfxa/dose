@@ -106,6 +106,8 @@ const SCHEMA = {
     position: E(["middle", "top", "bottom"], "middle"), double: B(false), innerGlow: C(), texture: E(["none", "paper", "leather", "metal", "concrete", "carbon"], "none"),
     gradBorder: B(false), gradFrom: C(), gradTo: C(), shadowColor: C(), shadowSize: N(0, 80, 0),
     rain: E(["off", "light", "medium", "heavy"], "off"), rainFall: B(false), rainSound: B(false),
+    flip: B(false), flipTitle: S(40, "case file"), flipText: S(600), flipImage: IMG(), flipStats: B(true),
+    tabs: B(false), tabStyle: E(["pills", "underline", "boxed"], "pills"), tabAbout: S(16, "about"), tabLinks: S(16, "links"), tabMusic: S(16, "music"),
   },
   page: { zoom: N(80, 130, 100), accentCycle: B(false), accent2: C(), accent3: C(), cycleSpeed: N(3, 30, 10), autoContrast: B(false) },
   clock: { style: E(["digital", "analog", "flip", "sentence"], "digital"), weather: B(false) },

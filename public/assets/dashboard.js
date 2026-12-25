@@ -328,6 +328,17 @@
         F.toggle("card.rainFall", "Rain falling behind", { hint: "streaks of rain across the whole page" }),
         F.toggle("card.rainSound", "Rain sound", { hint: "soft rain, starts when someone clicks in" }),
       ]),
+      P("Flip card", "Click your card and it turns over to a back side, like a trading card.", [
+        F.toggle("card.flip", "Flip card", { hint: "a small arrow in the corner shows people they can flip it" }),
+        ...(draft.card.flip ? [F.text("card.flipTitle", "Back title", { ph: "case file", max: 40 }), F.area("card.flipText", "Back text", { max: 600, rows: 3, ph: "more about you, a quote, rules…" }),
+          F.upload("card.flipImage", "background", "Back picture", { link: true, accept: "image/png,image/jpeg,image/gif,image/webp" }), F.toggle("card.flipStats", "Stats on the back", { hint: "case number, when you joined, views, badges, location" })] : []),
+      ]),
+      P("Tabs", "Split your sections into about / links / music tabs instead of one long card.", [
+        F.toggle("card.tabs", "Use tabs", { hint: "needs \"Everything on one card\" on · your name and picture stay above the tabs" }),
+        ...(draft.card.tabs ? [F.chips("card.tabStyle", "Tab look", [["pills", "Pills"], ["underline", "Underline"], ["boxed", "Boxed"]]),
+          F.text("card.tabAbout", "First tab name", { ph: "about", max: 16 }), F.text("card.tabLinks", "Second tab name", { ph: "links", max: 16 }), F.text("card.tabMusic", "Third tab name", { ph: "music", max: 16 }),
+          F.note("About: bio, badges, widgets, Discord, clock, countdown. Links: socials, link buttons, projects, server. Music: your player, listening section and embeds. A tab only shows if it has something in it.")] : []),
+      ]),
       P("Whole page", "", [
         F.range("page.zoom", "Page size", 80, 130, "%", { hint: "everything bigger or smaller" }),
         F.toggle("page.accentCycle", "Accent colour slowly changes", { hint: "moves between your accent and up to two more colours" }),

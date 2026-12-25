@@ -1019,3 +1019,42 @@ body.pre .buttons a{animation-play-state:paused}
 .clock .cwx{display:inline-flex;align-items:center;gap:4px}
 .clock .cwx svg{width:14px;height:14px}
 .box.clock.ck-analog,.box.clock.ck-flip,.box.clock.ck-sentence{display:flex;flex-direction:column;align-items:center;text-align:center}
+
+/* ---- card tabs ---- */
+.ctabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:2px 0 -4px}
+.ctabs button{font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--small,#b9b2bf);background:transparent;border:1px solid transparent;cursor:pointer;padding:7px 14px;transition:color .2s,background .2s,border-color .2s}
+.ct-pills button{border-radius:999px;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+.ct-pills button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#0b0d0e)}
+.ct-underline{gap:16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.ct-underline button{padding:8px 2px;border-radius:0;border-bottom:2px solid transparent;margin-bottom:-1px}
+.ct-underline button[aria-selected=true]{color:var(--text);border-bottom-color:var(--accent)}
+.ct-boxed{gap:0;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:3px;width:max-content;margin-inline:auto;max-width:100%}
+.ct-boxed button{border-radius:9px}
+.ct-boxed button[aria-selected=true]{background:rgba(255,255,255,.1);color:var(--text)}
+.ctabs button:hover{color:var(--text)}
+.tpanes{display:flex;flex-direction:column}
+.tpane{display:flex;flex-direction:column;gap:var(--gap)}
+.tpane[hidden]{display:none}
+.tpane.tin{animation:tin .35s ease}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+/* ---- flip card ---- */
+.card.flipping{transition:rotate .24s ease-in}
+.card.flipped > :not(.cbackface):not(.flipbtn):not(.cfx):not(.rainglass):not(.spot){display:none!important}
+.cbackface{display:flex;flex-direction:column;gap:14px;min-height:280px;text-align:left}
+.cbackface[hidden]{display:none}
+.cb-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 34px 10px 0;border-bottom:1px dashed rgba(255,255,255,.18)}
+.cb-title{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.cb-name{font-family:var(--name-font);font-weight:var(--name-weight);font-size:22px;color:var(--name,var(--text))}
+.cb-img{height:150px;border-radius:calc(var(--radius) * .6);background:center/cover no-repeat;border:1px solid rgba(255,255,255,.1)}
+.cb-text{margin:0;font-size:var(--bio-fs,14px);line-height:1.55;color:var(--bio,var(--text));white-space:pre-line}
+.cb-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin:0}
+.cb-stats div{padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.cb-stats dt{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--small,#9a93a0)}
+.cb-stats dd{margin:3px 0 0;font-weight:700;font-size:15px;color:var(--text)}
+.cb-hint{margin-top:auto;align-self:center;font-size:11px;color:var(--small,#8d8692);opacity:.8}
+.flipbtn{position:absolute;top:10px;right:10px;z-index:7;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.14);color:var(--text);cursor:pointer;opacity:.6;transition:opacity .2s,rotate .3s}
+.flipbtn svg{width:14px;height:14px;fill:currentColor;rotate:90deg}
+.flipbtn:hover{opacity:1}
+.card.flipped .flipbtn svg{rotate:-90deg}
+.card:has(> .cbackface){cursor:pointer}
+.card:has(> .cbackface) a,.card:has(> .cbackface) button{cursor:pointer}

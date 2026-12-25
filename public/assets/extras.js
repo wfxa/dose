@@ -582,6 +582,27 @@
     listen(document, "focusout", hideTip);
     onCleanup(() => { if (tip) tip.remove(); });
 
+    /* card tabs */
+    root.querySelectorAll(".card.has-tabs").forEach((card) => {
+      const btns = card.querySelectorAll(".ctabs [data-tab]"), panes = card.querySelectorAll(".tpane");
+      btns.forEach((b) => (b.onclick = (e) => { e.stopPropagation();
+        btns.forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+        panes.forEach((pn) => { const on = pn.dataset.pane === b.dataset.tab; pn.hidden = !on; if (on && !reduce) { pn.classList.remove("tin"); void pn.offsetWidth; pn.classList.add("tin"); } });
+        window.dispatchEvent(new Event("resize")); }));
+    });
+
+    /* flip card: click the card (not a link or button) or the little arrow to turn it over */
+    if (p.card.flip) { const card = root.querySelector(".screen .card"), back = card && card.querySelector(".cbackface"), btn = card && card.querySelector(".flipbtn");
+      if (card && back) { let busy = false;
+        const flip = () => { if (busy) return; busy = true; const to = !card.classList.contains("flipped");
+          if (reduce) { card.classList.toggle("flipped", to); back.hidden = !to; busy = false; return; }
+          card.classList.add("flipping"); card.style.rotate = "y 90deg";
+          setTimeout(() => { card.classList.toggle("flipped", to); back.hidden = !to; card.style.transition = "none"; card.style.rotate = "y -90deg"; void card.offsetWidth; card.style.transition = ""; card.style.rotate = "y 0deg";
+            setTimeout(() => { card.classList.remove("flipping"); card.style.rotate = ""; busy = false; }, 260); }, 240); };
+        listen(card, "click", (e) => { if (e.target.closest("a,button:not(.flipbtn),input,select,textarea,iframe,.player,.ctabs,.badge,[data-copy]")) return; if (window.getSelection && String(window.getSelection())) return; flip(); });
+        if (btn) btn.onclick = (e) => { e.stopPropagation(); flip(); };
+      } }
+
     /* waveform progress bar: bars cut out of the progress strip */
     if (p.music.wave) root.querySelectorAll(".player .prog").forEach((pg, n) => {
       let seed = 7 + n * 13; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
