@@ -80,6 +80,13 @@
     R.setProperty("--ps", p.music.pulseStrength / 5); R.setProperty("--ic-size", p.icons.size + "px"); R.setProperty("--ic-gap", p.icons.gap + "px");
     R.setProperty("--av-border", p.avatar.border + "px"); set("--av-border-color", p.avatar.borderColor);
     R.setProperty("--vig", p.background.vignette / 100);
+    // newer looks: zoom, banner, badges, card, buttons, bio, background gradient
+    R.setProperty("--zoom", (p.page.zoom || 100) / 100); R.setProperty("--bn-h", (p.bannerOpts.height || 130) + "px"); R.setProperty("--bd-gap", (p.badgeRow.gap ?? 6) + "px");
+    set("--bd-out", p.badgeRow.outline); set("--c-inglow", p.card.innerGlow); set("--csh-c", p.card.shadowColor); R.setProperty("--csh-s", (p.card.shadowSize || 0) + "px");
+    set("--cg1", p.card.gradFrom || c.accent); set("--cg2", p.card.gradTo || "#ffffff"); set("--b-glow", p.buttons.glowColor); set("--bg1", p.buttons.gradFrom || c.accent); set("--bg2", p.buttons.gradTo || "#1b1b22");
+    set("--hl", p.bioText.highlight); R.setProperty("--bga", (p.background.gradAngle ?? 120) + "deg"); R.setProperty("--bgs", (p.background.gradSpeed || 18) + "s");
+    set("--tick", p.name.tickColor); set("--ns1", p.name.from || "#ffffff"); set("--ns2", p.name.to || c.accent);
+    TYPEK = 5 / (p.bioText.typeSpeed || 5); MENTIONS = p.bioText.mentions !== false;
     const cc = document.getElementById("custom-css"); if (cc && d.__css !== undefined) cc.textContent = d.__css;
 
     const b = document.body;
@@ -87,7 +94,10 @@
       (p.name.shadowBlur || p.name.shadowX || p.name.shadowY) && "nshadow", p.name.outlineWidth && "noutline", `sb-${p.fx.scrollbar}`, p.buttons.tilt && "btilt", p.badgeRow.shine && p.badgeRow.shine !== "none" && `bdsh-${p.badgeRow.shine}`, p.buttons.shiny && "bshine", p.buttons.shiny && `bsh-${p.buttons.shineStyle || "sweep"}`, p.fx.layer === "front" && "fx-front", p.radius.custom && "rcustom", `term-${p.terminal.theme}`,
       p.live.artSpin && "artspin", p.live.lyricsGlow && "lyglow", `cs-${p.card.style}`, `ish-${p.icons.shape === "auto" ? (p.icons.style === "round" ? "circle" : "rounded") : p.icons.shape}`, `ilk-${p.icons.look === "auto" ? (p.icons.style === "plain" ? "plain" : "boxed") : p.icons.look}`, p.card.frostedEdges && "frosted", p.card.reflection && "reflect", p.card.mouseShadow && "mshadow", `wt-${p.card.windowTheme}`, `tt-${p.tooltip.style}`, `bs-${p.buttons.style}`, `bh-${p.buttons.hover}`, `ba-${p.buttons.align}`, p.buttons.arrow ? "" : "no-arrow", `sh-${p.card.shadow}`, `is-${p.icons.style}`, `bdg-${p.badgeRow.style}`, p.music.pulse && "pulse", `av-${p.avatar.shape}`, `ah-${p.avatar.hover}`, `arr-${p.layout.arrangement}`, `ent-${p.layout.entrance}`,
       p.card.glow && "glow", p.card.animatedBorder && "anim-border",  p.card.lift && "lift", p.card.textShadow && "text-shadow",
-      p.colors.iconGlow && "iglow", entered || PREVIEW || !p.enter.show ? "in" : "pre"].filter(Boolean).join(" ");
+      p.colors.iconGlow && "iglow", `cp-${p.card.position}`, p.card.double && "cdouble", p.card.shadowSize && "cshadow", `bl-${p.buttons.layout}`, `bip-${p.buttons.iconPos}`, p.buttons.glowColor && "bglowc",
+      p.buttons.entrance !== "none" && `ben-${p.buttons.entrance}`, p.buttons.gradient && "bgrad", `bal-${p.bioText.align}`, `bda-${p.badgeRow.align}`, p.badgeRow.outline && "bdout", !p.bannerOpts.fade && "bnhard",
+      !p.live.elapsed && "noelapsed", p.name.drawIn && "ndraw", p.name.split && "nsplit", p.name.tick !== "none" && `tk-${p.name.tick}`,
+      entered || PREVIEW || !p.enter.show ? "in" : "pre"].filter(Boolean).join(" ");
 
     // which sections go on which screen
     const sections = p.sections.filter((s) => s.show && hasContent(s.id, p, d));
@@ -129,6 +139,7 @@
     setupBeam(p);
     setupListening(p, data); setupEditing(p, data);
     if (window.__doseExtras) window.__doseExtras(p, data, { root, onCleanup, listen, every, reduce, coarse, esc, svgIcon, PREVIEW, getAudio: () => audio });
+    if (window.__harmMore) window.__harmMore(p, data, { root, onCleanup, listen, every, reduce, coarse, esc, svgIcon, PREVIEW, getAudio: () => audio });
     setupNameEffect(p);
     setupBio(p);
     setupTaglines(p);
@@ -174,7 +185,8 @@
     else if (bg.type === "animated") inner = { gradient: `<div class="media anim-gradient"></div>`, mesh: `<div class="media anim-mesh"><i></i><i></i><i></i></div>`, waves: `<canvas class="media waves"></canvas>`, grid: `<div class="anim-grid"></div>`, music: `<div class="media anim-music"><i></i><i></i><i></i><i></i></div>`, paper: `<div class="media anim-paper"><i></i><i></i><i></i></div>` }[bg.animated];
     const filter = { none: "", grayscale: "grayscale(1)", sepia: "sepia(.8)", contrast: "contrast(1.4)" }[bg.filter];
     const blur = bg.type === "auto" ? Math.max(bg.blur, 24) : bg.blur;
-    return `<div class="bg motion-${bg.motion}" style="--bg-color:${bg.color || "#07060a"};--bg-blur:${blur}px;--bg-dim:${bg.dim / 100};--bg-filter:${filter}">${inner}${["image", "video", "auto"].includes(bg.type) ? `<div class="dim"></div>` : ""}</div>`;
+    const extraBg = `${bg.tint && bg.tintStrength ? `<div class="bgtint" style="background:${esc(bg.tint)};opacity:${bg.tintStrength / 100}"></div>` : ""}${(bg.perScreen || []).length ? `<div class="bgscreens">${bg.perScreen.map((u, i) => `<div class="bgs" data-bgs="${i + 1}" style="background-image:url('${esc(u)}')"></div>`).join("")}</div>` : ""}`;
+    return `<div class="bg motion-${bg.motion}" style="--bg-color:${bg.color || "#07060a"};--bg-blur:${blur}px;--bg-dim:${bg.dim / 100};--bg-filter:${filter}">${inner}${["image", "video", "auto"].includes(bg.type) ? `<div class="dim"></div>` : ""}${extraBg}</div>`;
   }
   function bioInner(p) {
     return `${p.bio ? `<p class="bio be-${p.bioEffect}">${redactHtml(p.bio)}</p>` : `<p class="bio cstatus" hidden></p>`}${p.taglines.length && !(p.bioEffect === "rotate" && p.bio) ? `<p class="taglines"><span class="typed"></span><span class="caret"></span></p>` : ""}`;
@@ -186,8 +198,11 @@
   }
   function badgesHtml(p, d, extra = "") {
     const list = sortBadges(d.badges, p); if (!list.length) return "";
-    return `<div class="badges ${extra}">${list.map((b, bi) => `<span class="badge${b.icon === "og" ? " b-og" : ""}" tabindex="0" data-tip="${esc(b.name)}${b.rarity != null && b.rarity < 50 ? ` · held by ${b.rarity < 1 ? b.rarity : Math.round(b.rarity)}%` : ""}" style="--bi:${bi};color:${esc(b.mine || p.badgeRow.color || b.color)}">${svgIcon(b.icon)}</span>`).join("")}</div>`;
+    return `<div class="badges ${extra}">${list.map((b, bi) => `<span class="badge" tabindex="0" data-tip="${esc(b.name)}${b.rarity != null && b.rarity < 50 ? ` · held by ${b.rarity < 1 ? b.rarity : Math.round(b.rarity)}%` : ""}" style="--bi:${bi};color:${esc(b.mine || p.badgeRow.color || b.color)}">${svgIcon(b.icon)}</span>`).join("")}</div>`;
   }
+  const nameEmoji = (p) => `<span class="nemo ne-${p.name.emojiAnim}" aria-hidden="true">${esc(p.name.emoji)}</span>`;
+  // social icons: in their own section, or up in the header above / under your name
+  const socialsNav = (p) => `<nav class="socials" aria-label="Socials">${p.socials.map((l) => `<a ${linkAttrs(l, "noopener noreferrer me")} data-id="${l.id}" aria-label="${esc(l.tip || l.platform)}" ${l.tip ? `data-tip="${esc(l.tip)}"` : `title="${l.copyMode && l.copy ? `${l.platform} · click to copy` : l.platform}"`} style="--bc:${BRAND[l.platform] || "#555"};--bfg:${lightHex(BRAND[l.platform]) ? "#111" : "#fff"};${c(p).brandIcons ? `color:${BRAND[l.platform]}` : ""}">${svgIcon(l.platform)}</a>`).join("")}</nav>`;
   function headHtml(p, d) {
     const name = p.displayName || d.username, bpos = p.badgeRow.position || "under-row";
     const u = p.underName, items = [];
@@ -222,9 +237,11 @@
           ${p.aboveName ? `<div class="above">${esc(p.aboveName)}</div>` : ""}
           ${bioHead(p, "above-name")}
           ${bpos === "above-name" ? badgesHtml(p, d) : ""}
-          <div class="namewrap ${bpos === "beside" ? "nw-beside" : ""}">${p.name.showUid ? `<span class="uid">uid ${d.memberNo}</span>` : ""}<h1 class="${nameCls}" data-text="${esc(name)}">${esc(name)}</h1>${bpos === "beside" ? badgesHtml(p, d) : ""}</div>
+          ${p.icons.position === "above-name" && p.socials.length ? socialsNav(p) : ""}
+          <div class="namewrap ${bpos === "beside" ? "nw-beside" : ""} ${p.name.hoverText ? "nw-hov" : ""}">${p.name.showUid ? `<span class="uid">uid ${d.memberNo}</span>` : ""}${p.name.emoji && p.name.emojiSide === "before" ? nameEmoji(p) : ""}<h1 class="${nameCls}" data-text="${esc(name)}">${esc(name)}</h1>${p.name.hoverText ? `<span class="nalt" aria-hidden="true">${esc(p.name.hoverText)}</span>` : ""}${p.name.tick !== "none" && (d.badges || []).some((b) => b.slug === "verified") ? `<span class="ntick" title="verified">${svgIcon("check")}</span>` : ""}${p.name.emoji && p.name.emojiSide !== "before" ? nameEmoji(p) : ""}${p.name.pronouns ? `<span class="pron">${esc(p.name.pronouns)}</span>` : ""}${bpos === "beside" ? badgesHtml(p, d) : ""}</div>
           ${vwc.pos === "under-name" ? `<div class="vwrow">${viewsHtml(p, d)}</div>` : ""}
           ${bioHead(p, "under-name")}
+          ${p.icons.position === "under-name" && p.socials.length ? socialsNav(p) : ""}
           ${bpos === "under-name" ? badgesHtml(p, d) : ""}
           ${items.length ? `<div class="line ${u.style === "pills" || (p.viewCounter === "pill" && p.views.position === "auto" && p.views.look === "auto") ? "pills" : ""}">${items.join("")}</div>` : ""}
           ${bioHead(p, "under-row")}
@@ -418,7 +435,7 @@
   function sortBadges(list, p) {
     const items = p.badgeRow.items, pos = (b) => { const i = items.findIndex((x) => x.slug === b.slug); return i < 0 ? 999 : i; };
     return list.map((b) => { const it = items.find((x) => x.slug === b.slug); return { ...b, mine: it && it.color, hide: it && it.hidden }; })
-      .filter((b) => !b.hide).sort((a, b) => pos(a) - pos(b));
+      .filter((b) => !b.hide).sort((a, b) => p.badgeRow.rarityOrder ? (a.rarity ?? 101) - (b.rarity ?? 101) || pos(a) - pos(b) : pos(a) - pos(b));
   }
   // ---- view counter ----
   function viewsCfg(p) {
@@ -472,8 +489,8 @@
       case "listening": return `<div data-sec="listening" class="lsn lsn-${p.listening.look} lsn-c-${p.listening.covers} lsn-l-${p.listening.layout} ${p.listening.accent ? "lsn-acc" : ""} ${p.listening.serif ? "lsn-serif" : ""} ${p.listening.bars ? "" : "lsn-nobars"}">${h}<div class="lsn-body"><p class="lsn-wait">loading your music…</p></div></div>`;
       case "badges": return p.badgeRow.position === "section" ? `<div data-sec="badges">${h}${badgesHtml(p, d)}</div>` : "";
       case "bio": return (p.bioText.position || "section") !== "section" ? "" : `<div data-sec="bio">${h}${bioInner(p)}</div>`;
-      case "socials": return `<div>${h}<nav class="socials" aria-label="Socials">${p.socials.map((l) => `<a ${linkAttrs(l, "noopener noreferrer me")} data-id="${l.id}" aria-label="${l.platform}" title="${l.copyMode && l.copy ? `${l.platform} · click to copy` : l.platform}" style="--bc:${BRAND[l.platform] || "#555"};--bfg:${lightHex(BRAND[l.platform]) ? "#111" : "#fff"};${c(p).brandIcons ? `color:${BRAND[l.platform]}` : ""}">${icon(l.platform)}</a>`).join("")}</nav></div>`;
-      case "buttons": return `<div>${h}<nav class="buttons" aria-label="Links">${p.linkButtons.map((l) => `<a ${linkAttrs(l, "noopener noreferrer")} data-id="${l.id}" class="${l.highlight ? "hot" : ""} ${l.hoverLabel ? "hl" : ""} ${l.copyMode && l.copy ? "cplink" : ""}">${l.icon ? icon(l.icon) : ""}<span>${l.hoverLabel ? `<i class="l1">${esc(l.label || btnText(l))}</i><i class="l2">${esc(l.hoverLabel)}</i>` : esc(l.label || btnText(l))}</span>${l.copyMode && l.copy ? `<svg class="arrow" viewBox="0 0 24 24"><path d="M8 3h11v13h-2V5H8zM4 7h11v14H4zm2 2v10h7V9z"/></svg>` : `<svg class="arrow" viewBox="0 0 24 24"><path d="${ICONS.arrow}"/></svg>`}</a>`).join("")}</nav></div>`;
+      case "socials": return p.icons.position && p.icons.position !== "section" ? "" : `<div>${h}${socialsNav(p)}</div>`;
+      case "buttons": return `<div>${h}<nav class="buttons" aria-label="Links">${p.linkButtons.map((l, li) => `<a ${linkAttrs(l, "noopener noreferrer")} data-id="${l.id}" style="--li:${li}" ${p.buttons.layout === "icons" ? `data-tip="${esc(l.label || btnText(l))}"` : ""} class="${l.highlight ? "hot" : ""} ${l.hoverLabel ? "hl" : ""} ${l.copyMode && l.copy ? "cplink" : ""}">${l.icon ? icon(l.icon) : p.buttons.layout === "icons" ? icon("website") : ""}<span>${l.hoverLabel ? `<i class="l1">${esc(l.label || btnText(l))}</i><i class="l2">${esc(l.hoverLabel)}</i>` : esc(l.label || btnText(l))}</span>${l.copyMode && l.copy ? `<svg class="arrow" viewBox="0 0 24 24"><path d="M8 3h11v13h-2V5H8zM4 7h11v14H4zm2 2v10h7V9z"/></svg>` : `<svg class="arrow" viewBox="0 0 24 24"><path d="${ICONS.arrow}"/></svg>`}</a>`).join("")}</nav></div>`;
       case "widgets": return `<div>${h}<div class="widgets ws-${p.widgetStyle}">${p.widgets.map((w) => widgetHtml(w, p, d)).join("")}</div></div>`;
       case "presence": { const L = p.live, lv = `${L.cardBg ? `--lvbg:color-mix(in srgb,${esc(L.cardBg)} ${L.cardAlpha}%,transparent);` : ""}${L.cardBorder ? `--lvbd:${esc(L.cardBorder)};` : ""}${L.cardText ? `--lvtx:${esc(L.cardText)};` : ""}${L.cardAccent ? `--lvac:${esc(L.cardAccent)};` : ""}${L.barColor ? `--lvbar:${esc(L.barColor)};` : ""}--lvr:${L.cardRadius}px;--lvblur:${L.cardBlur}px`;
         return `<div data-sec="presence" hidden>${h}<div class="pstack" style="${lv}" data-lvbg="${L.cardBg ? 1 : 0}" data-lvbd="${L.cardBorder ? 1 : 0}" data-lvtx="${L.cardText ? 1 : 0}" data-lvac="${L.cardAccent ? 1 : 0}" data-lvbar="${L.barColor ? 1 : 0}" data-lvglow="${L.cardGlow ? 1 : 0}" data-lvblur="${L.cardBlur ? 1 : 0}"></div></div>`; }
@@ -490,7 +507,10 @@
       case "text": return `<div>${h}<p class="textblock">${redactHtml(p.textBlock)}</p></div>`;
       case "countdown": return `<div class="box countdown cd-${p.countdown.look || "boxes"}" data-date="${esc(p.countdown.date)}" data-done="${esc(p.countdown.done)}" data-yearly="${p.countdown.yearly ? 1 : ""}">${s.heading || p.countdown.label ? `<small>${esc(s.heading || p.countdown.label)}</small>` : ""}<div class="t"></div></div>`;
       case "server": return `<div>${h}<div class="box server" data-invite="${esc(p.server)}"><span class="ic">${icon("discord")}</span><div class="txt"><b>loading server…</b><small></small></div><a class="join" href="https://discord.gg/${esc(p.server)}" target="_blank" rel="noopener">Join</a></div></div>`;
-      case "clock": return `<div class="box clock">${h}<div class="t bigtime">--:--</div><small>${esc(p.details.location || p.details.timezone)}</small></div>`;
+      case "clock": { const cs = (p.clock && p.clock.style) || "digital";
+        const face = cs === "analog" ? `<svg class="aclock" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/>${Array.from({ length: 12 }, (_, i) => `<line x1="50" y1="${i % 3 ? 9 : 7}" x2="50" y2="${i % 3 ? 13 : 16}" transform="rotate(${i * 30} 50 50)"/>`).join("")}<line class="hh" x1="50" y1="50" x2="50" y2="28"/><line class="mh" x1="50" y1="50" x2="50" y2="18"/><line class="sh" x1="50" y1="56" x2="50" y2="14"/><circle cx="50" cy="50" r="2.6" class="hub"/></svg>`
+          : cs === "flip" ? `<div class="fclock"><b></b><b></b><i>:</i><b></b><b></b></div>` : cs === "sentence" ? `<div class="sclock"></div>` : `<div class="t bigtime">--:--</div>`;
+        return `<div class="box clock ck-${cs}">${h}${face}<small>${p.clock && p.clock.weather ? `<span class="wx cwx" hidden></span> ` : ""}${esc(p.details.location || p.details.timezone)}</small></div>`; }
       case "github": return `<div>${h}<div class="box gh" data-gh="${esc(p.details.github)}"><div class="txt"><b>${esc(p.details.github)}</b><small>loading GitHub…</small></div></div></div>`;
       case "pages": return `<div>${h}<nav class="pagelinks">${p.pages.map((x) => `<a href="/${esc(d.username)}/${esc(x.slug)}">${esc(x.title || x.slug)}<svg viewBox="0 0 24 24"><path d="${ICONS.arrow}"/></svg></a>`).join("")}</nav></div>`;
     }
@@ -517,7 +537,7 @@
     const viz = p.music.visualizer ? `<span class="viz" aria-hidden="true">${"<i></i>".repeat(5)}</span>` : "";
     const ly = p.music.lyrics && p.music.lyricsStyle !== "subtitles" ? `<div class="lyrics mly ly-${p.music.lyricsStyle} ${p.music.lyricsGlow ? "glow" : ""}" hidden aria-live="off"><div></div></div>` : "";
     const vol = p.music.showVolume ? `<input type="range" min="0" max="100" value="${p.music.volume}" aria-label="Volume">` : "";
-    if (lay === "bar") return `<div class="player">${play}${next}${viz}<span class="track">${esc(t.artist ? `${t.song} · ${t.artist}` : t.song)}</span><div class="prog"><i></i></div>${vol}</div>${ly}`;
+    if (lay === "bar") return `<div class="player ${p.music.wave ? "mwave" : ""} ${p.music.barColor ? "mbarc" : ""} ${p.music.buttonColor ? "mbtnc" : ""}" style="${p.music.barColor ? `--mpbar:${esc(p.music.barColor)};` : ""}${p.music.buttonColor ? `--mpbtn:${esc(p.music.buttonColor)};` : ""}">${play}${next}${viz}<span class="track">${esc(t.artist ? `${t.song} · ${t.artist}` : t.song)}</span><div class="prog"><i></i></div>${vol}</div>${ly}`;
     const art = `<div class="mart">${first.cover ? `<img src="${esc(first.cover)}" alt="">` : svgIcon("music")}</div>`;
     const info = `<div class="minfo"><b class="track">${esc(t.song)}</b><span class="artist">${esc(t.artist)}</span></div>`;
     const prog = `<div class="mprog"><div class="prog"><i></i></div><div class="mtimes"><span class="tc">0:00</span><span class="tl">0:00</span></div></div>`;
@@ -529,9 +549,12 @@
       banner: `<div class="mtop">${art}<div class="mmid">${info}${ctrls}</div>${viz}</div><div class="mstrip">${prog}${vol}</div>`,
       vinyl: `${disc}<div class="mmid">${info}${prog}</div>${ctrls}`,
       covervinyl: `<div class="cvwrap">${disc}${art}</div><div class="mmid">${info}${prog}<div class="mrow">${ctrls}${viz}</div></div>`,
+      pill: `${art}<div class="mmid">${info}${prog}</div>${ctrls}`,
+      bubble: `<div class="bbl">${art}${play}</div><div class="bbx">${info}${prog}<div class="mrow">${prev}${next}${vol}</div></div>`,
+      cassette: `<div class="cass"><div class="cass-lbl"><b class="track">${esc(t.song)}</b><span class="artist">${esc(t.artist)}</span></div><div class="cass-win"><i class="reel"></i><span class="tape"></span><i class="reel"></i></div><i class="cass-sc"></i><i class="cass-sc"></i><i class="cass-sc"></i><i class="cass-sc"></i></div>${prog}<div class="mrow">${ctrls}${vol}</div>`,
     }[lay];
-    const mc = p.music, mst = `${mc.cardBg ? `--mpbg:color-mix(in srgb,${esc(mc.cardBg)} ${mc.cardAlpha}%,transparent);` : ""}${mc.cardBorder ? `--mpbd:${esc(mc.cardBorder)};` : ""}${mc.cardText ? `--mptx:${esc(mc.cardText)};` : ""}${mc.cardAccent ? `--mpac:${esc(mc.cardAccent)};` : ""}--mpr:${mc.cardRadius}px;--mpblur:${mc.cardBlur}px`;
-    return `<div class="player mp ml-${lay}" style="${mst}" data-mpbg="${mc.cardBg ? 1 : 0}" data-mpbd="${mc.cardBorder ? 1 : 0}" data-mptx="${mc.cardText ? 1 : 0}" data-mpac="${mc.cardAccent ? 1 : 0}">${inner}${ly}</div>`;
+    const mc = p.music, mst = `${mc.barColor ? `--mpbar:${esc(mc.barColor)};` : ""}${mc.buttonColor ? `--mpbtn:${esc(mc.buttonColor)};` : ""}${mc.cardBg ? `--mpbg:color-mix(in srgb,${esc(mc.cardBg)} ${mc.cardAlpha}%,transparent);` : ""}${mc.cardBorder ? `--mpbd:${esc(mc.cardBorder)};` : ""}${mc.cardText ? `--mptx:${esc(mc.cardText)};` : ""}${mc.cardAccent ? `--mpac:${esc(mc.cardAccent)};` : ""}--mpr:${mc.cardRadius}px;--mpblur:${mc.cardBlur}px`;
+    return `<div class="player mp ml-${lay} ${mc.wave ? "mwave" : ""} ${mc.barColor ? "mbarc" : ""} ${mc.buttonColor ? "mbtnc" : ""}" style="${mst}" data-mpbg="${mc.cardBg ? 1 : 0}" data-mpbd="${mc.cardBorder ? 1 : 0}" data-mptx="${mc.cardText ? 1 : 0}" data-mpac="${mc.cardAccent ? 1 : 0}">${inner}${ly}</div>`;
   }
   const votesHtml = (p) => p.social.likes ? `<div class="votes"><button data-v="1" aria-pressed="false">${svgIcon("up")}<span>0</span></button><button data-v="-1" aria-pressed="false">${svgIcon("down")}<span>0</span></button></div>` : "";
   function cornerUi(p, d) {
@@ -668,7 +691,7 @@
   };
   const wxKind = (c) => c === 0 || c === 1 ? "sun" : c <= 3 ? "cloud" : c <= 48 ? "fog" : c <= 67 || (c >= 80 && c <= 82) ? "rain" : c <= 77 || c === 85 || c === 86 ? "snow" : "storm";
   async function setupWeather(p) {
-    const el = root.querySelector(".wx"); if (!el) return;
+    const els = root.querySelectorAll(".wx"), el = els[0]; if (!el || !p.details.location) return;
     const f = p.details.units === "f", key = `dose-wx:${p.details.location}:${f}`;
     try {
       let w = null; try { const c = JSON.parse(sessionStorage.getItem(key)); if (c && Date.now() - c.at < 20 * 60000) w = c; } catch {}
@@ -679,7 +702,7 @@
         w = { t: Math.round(r.current.temperature_2m), c: r.current.weather_code, at: Date.now() };
         try { sessionStorage.setItem(key, JSON.stringify(w)); } catch {}
       }
-      el.innerHTML = `${WX_SVG[wxKind(w.c)]}${w.t}°${f ? "F" : "C"}`; el.hidden = false;
+      els.forEach((x) => { x.innerHTML = `${WX_SVG[wxKind(w.c)]}${w.t}°${f ? "F" : "C"}`; x.hidden = false; });
     } catch {}
   }
   function scramble(el, text, onDone) {
@@ -693,8 +716,12 @@
   }
   /* ||secret|| becomes a black bar that shows the words on hover or tap */
   const REDACT = /\|\|(.+?)\|\|/g;
-  const redactHtml = (text) => esc(text).replace(REDACT, (_, w) => `<span class="redact" tabindex="0" title="hover to reveal">${w}</span>`);
-  const redactPlain = (text) => text.replace(REDACT, (_, w) => "█".repeat(w.length));
+  let TYPEK = 1, MENTIONS = true;
+  // bio formatting: [[redacted]] words, ==highlighted== words and @name links to other pages here
+  const redactHtml = (text) => esc(text).replace(REDACT, (_, w) => `<span class="redact" tabindex="0" title="hover to reveal">${w}</span>`)
+    .replace(/==([^=\n]{1,60})==/g, '<mark class="hl">$1</mark>')
+    .replace(/(^|[\s(])@([a-z0-9_.]{2,20})\b/gi, (m, pre, n) => (MENTIONS ? `${pre}<a class="mention" href="/${n.toLowerCase()}">@${n}</a>` : m));
+  const redactPlain = (text) => text.replace(REDACT, (_, w) => "█".repeat(w.length)).replace(/==([^=\n]{1,60})==/g, "$1");
   // rotating lines without typing: swap whole lines with a fade / slide / blur / decode, or just show them all
   function swapLines(el, plain, html, p) {
     const mode = p.bioText.lineSwitch || "type", hold = (p.bioText.lineHold || 3) * 1000;
@@ -712,7 +739,7 @@
   function setupBio(p) {
     const el = root.querySelector(".bio:not(.cstatus)"); if (!el || reduce) return;
     const text = redactPlain(p.bio), done = () => (el.innerHTML = redactHtml(p.bio));
-    if (p.bioEffect === "typewriter") { let i = 0; el.textContent = ""; const tick = () => { el.textContent = text.slice(0, i); if (i++ < text.length) t = setTimeout(tick, 22); else done(); }; let t = setTimeout(tick, 500); onCleanup(() => clearTimeout(t)); }
+    if (p.bioEffect === "typewriter") { let i = 0; el.textContent = ""; const tick = () => { el.textContent = text.slice(0, i); if (i++ < text.length) t = setTimeout(tick, 22 * TYPEK); else done(); }; let t = setTimeout(tick, 500); onCleanup(() => clearTimeout(t)); }
     if (p.bioEffect === "scramble") scramble(el, text, done);
     if (p.bioEffect === "rotate" && (p.bioText.lineSwitch || "type") !== "type") {
       el.innerHTML = `<span class="typed"></span>`;
@@ -723,7 +750,7 @@
       const tt = el.firstChild; let li = 0, ci = 0, del = false, t;
       const tick = () => {
         const line = lines[li];
-        if (!del && ci < line.length) { ci++; tt.textContent = line.slice(0, ci); t = setTimeout(tick, li === 0 ? 24 : 55); return; }
+        if (!del && ci < line.length) { ci++; tt.textContent = line.slice(0, ci); t = setTimeout(tick, (li === 0 ? 24 : 55) * TYPEK); return; }
         if (!del) { tt.innerHTML = full[li]; if (lines.length === 1) return; del = true; t = setTimeout(tick, Math.min(6000, 1600 + line.length * 25)); return; }
         if (ci > 0) { ci = Math.max(0, ci - (line.length > 60 ? 3 : 1)); tt.textContent = line.slice(0, ci); t = setTimeout(tick, 18); return; }
         del = false; li = (li + 1) % lines.length; t = setTimeout(tick, 300);
@@ -747,7 +774,7 @@
     let li = 0, ci = 0, del = false, t;
     const tick = () => {
       const line = lines[li]; el.textContent = line.slice(0, ci);
-      if (!del && ci < line.length) { ci++; t = setTimeout(tick, 65); return; }
+      if (!del && ci < line.length) { ci++; t = setTimeout(tick, 65 * TYPEK); return; }
       if (!del) { if (lines.length === 1) return; del = true; t = setTimeout(tick, 1800); return; }
       if (ci > 0) { ci--; t = setTimeout(tick, 30); return; }
       del = false; li = (li + 1) % lines.length; t = setTimeout(tick, 300);
@@ -757,8 +784,16 @@
   function setupClock(p) {
     if (!p.details.timezone) return;
     const els = root.querySelectorAll(".localtime"), big = root.querySelector(".bigtime");
+    const an = root.querySelector(".aclock"), fl = root.querySelector(".fclock"), sc = root.querySelector(".sclock"), who = (p.displayName || data.username);
+    const parts = () => { const o = {}; new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23", timeZone: p.details.timezone }).formatToParts(new Date()).forEach((x) => (o[x.type] = +x.value)); return o; };
     every(() => {
       try {
+        if (an || fl || sc) { const t = parts();
+          if (an) { an.querySelector(".hh").setAttribute("transform", `rotate(${(t.hour % 12) * 30 + t.minute / 2} 50 50)`); an.querySelector(".mh").setAttribute("transform", `rotate(${t.minute * 6 + t.second / 10} 50 50)`); an.querySelector(".sh").setAttribute("transform", `rotate(${t.second * 6} 50 50)`); }
+          if (fl) { const dg = String(t.hour).padStart(2, "0") + String(t.minute).padStart(2, "0"); fl.querySelectorAll("b").forEach((b, i) => { if (b.textContent !== dg[i]) { b.textContent = dg[i]; b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); } }); }
+          if (sc) { const h12 = t.hour % 12 || 12, ap = t.hour < 12 ? "am" : "pm", m = t.minute;
+            const say = m < 5 ? `${h12}${ap}` : m > 52 ? `nearly ${(h12 % 12) + 1}${t.hour === 11 ? "pm" : t.hour === 23 ? "am" : ap}` : `${h12}:${String(m).padStart(2, "0")}${ap}`;
+            sc.innerHTML = `it's <b>${esc(say)}</b> for ${esc(who)}${t.hour < 5 ? " 🌙" : t.hour < 9 ? " ☕" : ""}`; } }
         const s = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: p.details.timezone });
         els.forEach((e) => (e.textContent = s));
         if (big) big.textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", timeZone: p.details.timezone });
@@ -1030,7 +1065,7 @@
       try {
         const r = await fetch(`https://api.lanyard.rest/v1/users/${p.discord.id}`); const j = await r.json(); if (!j.success) return;
         lanyard = j.data; const L = lanyard; window.__lanyard = L;
-        const custom = (L.activities || []).find((x) => x.type === 4);
+        const custom = (L.discord_status || "offline") === "offline" && p.live.offlineStatus ? { type: 4, state: p.live.offlineStatus } : (L.activities || []).find((x) => x.type === 4);
         const emo = custom && custom.emoji ? (custom.emoji.id ? `<img class="emj" alt="" src="https://cdn.discordapp.com/emojis/${custom.emoji.id}.${custom.emoji.animated ? "gif" : "webp"}?size=48">` : `<span class="emj">${esc(custom.emoji.name)}</span>`) : "";
         const dot = root.querySelector(".avatar .dot"), st = root.querySelector(".line .status"), col = COLORS[L.discord_status] || COLORS.offline;
         if (dot) { dot.hidden = false; dot.style.background = col; dot.title = WORDS[L.discord_status]; }
@@ -1056,12 +1091,21 @@
         const sec = root.querySelector('[data-sec="presence"]'), stack = sec && sec.querySelector(".pstack");
         const ring = avatar && avatar.querySelector(".pring"); if (ring) ring.hidden = !(L.listening_to_spotify && L.spotify);
         if (!stack) return;
-        const blocks = [], W = p.live.style === "widget", STRIP = p.live.style === "strip";
+        const blocks = [], W = p.live.style === "widget", STRIP = p.live.style === "strip", ICONS = p.live.style === "icons";
         const label = (txt, extra) => `<div class="plabel"><span>${esc(txt)}</span>${extra || ""}</div>`;
         const acts = (L.activities || []).filter((x) => (x.type === 0 || x.type === 1 || x.type === 3) && !hide.some((h) => String(x.name).toLowerCase().includes(h))).slice(0, 2);
         const playing = p.live.spotify && L.listening_to_spotify && L.spotify;
         if (playing) { lastSp = L.spotify; lastSpAt = Date.now(); }
-        if (STRIP) {
+        if (ICONS) {
+          // just round icons: your Discord picture with its status, the album cover, game art; hover for the details
+          const du = L.discord_user || {}, stt = L.discord_status || "offline", ic = [];
+          const tipT = (t) => `data-tip="${esc(t)}"`;
+          if (p.live.discordCard) ic.push(`<span class="pic-i" ${tipT(`${WORDS[stt]}${custom && custom.state && p.live.customStatus ? " · " + custom.state : ""}`)}>${du.avatar ? `<img src="https://cdn.discordapp.com/avatars/${du.id}/${du.avatar}.webp?size=64" alt="">` : svgIcon("discord")}<i class="adot" style="background:${col}"></i></span>`);
+          if (playing) ic.push(`<a class="pic-i sp" href="https://open.spotify.com/track/${esc(L.spotify.track_id || "")}" target="_blank" rel="noopener noreferrer" ${tipT(`${L.spotify.song} · ${L.spotify.artist}`)}>${L.spotify.album_art_url ? `<img src="${esc(L.spotify.album_art_url)}" alt="">` : svgIcon("spotify")}<i class="pic-b">${svgIcon("spotify")}</i></a>`);
+          if (p.live.games) for (const a of acts) { const lg = a.assets && a.assets.large_image, src = lg ? (lg.startsWith("mp:") ? "https://media.discordapp.net/" + lg.slice(3) : a.application_id ? `https://cdn.discordapp.com/app-assets/${a.application_id}/${lg}.png` : "") : "";
+            ic.push(`<span class="pic-i" ${tipT(`${p.live.playingLabel} ${rename(a.name)}`)} ${!src && a.application_id ? `data-app="${a.application_id}"` : ""}>${src ? `<img src="${esc(src)}" alt="">` : svgIcon("game")}<i class="pic-b">${svgIcon("game")}</i></span>`); }
+          stack.innerHTML = ic.length ? `<div class="picons">${ic.join("")}</div>` : ""; sec.hidden = !ic.length;
+        } else if (STRIP) {
           const bits = [];
           if (p.live.discordCard) bits.push(`<span class="ps-i"><i class="sdot" style="background:${col}"></i>${WORDS[L.discord_status]}${custom && (custom.state || emo) && p.live.customStatus ? ` · ${emo}${esc(custom.state || "")}` : ""}</span>`);
           if (playing) bits.push(`<a class="ps-i sp" href="https://open.spotify.com/track/${esc(L.spotify.track_id || "")}" target="_blank" rel="noopener noreferrer">${L.spotify.album_art_url ? `<img src="${esc(L.spotify.album_art_url)}" alt="">` : svgIcon("spotify")}<b>${esc(L.spotify.song)}</b><span>${esc(L.spotify.artist.split(";")[0])}</span><i class="psbar"><i class="spbar"></i></i></a>`);

@@ -461,3 +461,133 @@
     else { const mo = new MutationObserver(() => { if (document.body.classList.contains("in")) { mo.disconnect(); setTimeout(start, 500); } }); mo.observe(document.body, { attributes: true, attributeFilter: ["class"] }); onCleanup(() => mo.disconnect()); }
   }
 })();
+// harm: newer page options. card texture / inner glow / gradient border, double card, rain on the glass, per-screen backgrounds,
+// accent colour cycling, readable text, mouse parallax, floating labels, waveform progress bar.
+(() => {
+  const hexRgb = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ""); if (!m) return null; const n = parseInt(m[1], 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const lum = (rgb) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]); };
+  const toHex = (r) => "#" + r.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+
+  window.__harmMore = (p, d, H) => {
+    const { root, onCleanup, listen, reduce, coarse, PREVIEW, getAudio } = H;
+    const R = document.documentElement.style, cards = [...root.querySelectorAll(".screen .card")];
+
+    /* card overlay: texture, inner glow, gradient border */
+    const C = p.card;
+    if (C.texture !== "none" || C.innerGlow || C.gradBorder) cards.forEach((card) => {
+      const fx = document.createElement("i"); fx.className = `cfx ${C.texture !== "none" ? "ctx-" + C.texture : ""} ${C.innerGlow ? "cfx-glow" : ""} ${C.gradBorder ? "cfx-grad" : ""}`; fx.setAttribute("aria-hidden", "true");
+      card.appendChild(fx);
+    });
+
+    /* double card: a second sheet behind, slightly turned, like stacked paper */
+    if (C.double) root.querySelectorAll(".screen .wrap").forEach((w) => {
+      const first = w.querySelector(":scope > .card"); if (!first) return;
+      const back = document.createElement("div"); back.className = "cdbl"; back.setAttribute("aria-hidden", "true"); w.prepend(back);
+      const place = () => { back.style.top = first.offsetTop + "px"; back.style.left = first.offsetLeft + "px"; back.style.width = first.offsetWidth + "px"; back.style.height = first.offsetHeight + "px"; };
+      place(); const ro = new ResizeObserver(place); ro.observe(first); onCleanup(() => ro.disconnect());
+    });
+
+    /* rain on the glass: drops sit on the first card and slide down now and then; optional falling rain and sound */
+    if (C.rain !== "off" && cards[0] && !reduce) {
+      const card = cards[0], cv = document.createElement("canvas"); cv.className = "rainglass"; cv.setAttribute("aria-hidden", "true"); card.appendChild(cv);
+      const ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), amount = { light: 0.5, medium: 1, heavy: 1.8 }[C.rain];
+      let W = 0, H2 = 0, drops = [], trails = [], raf;
+      const size = () => { W = card.clientWidth; H2 = card.clientHeight; cv.width = W * dpr; cv.height = H2 * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+      const mk = (y) => ({ x: Math.random() * W, y: y ?? Math.random() * H2, r: 1.2 + Math.random() ** 2 * 4.2, vy: 0, slide: false, t: Math.random() * 400 });
+      size(); drops = Array.from({ length: Math.round((W * H2) / 2600 * amount) }, () => mk());
+      const ro = new ResizeObserver(size); ro.observe(card);
+      const drop = (x, y, r, a) => {
+        const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.1, x, y, r);
+        g.addColorStop(0, `rgba(255,255,255,${0.55 * a})`); g.addColorStop(0.35, `rgba(220,235,255,${0.12 * a})`); g.addColorStop(0.85, `rgba(0,0,0,${0.18 * a})`); g.addColorStop(1, `rgba(255,255,255,${0.35 * a})`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r * 0.92, r, 0, 0, 6.283); ctx.fill();
+      };
+      const frame = () => {
+        raf = requestAnimationFrame(frame); if (document.hidden) return;
+        ctx.clearRect(0, 0, W, H2);
+        trails = trails.filter((t) => (t.a -= 0.006) > 0);
+        for (const t of trails) drop(t.x, t.y, t.r, t.a);
+        for (const dr of drops) {
+          if (!dr.slide && dr.r > 3.2 && Math.random() < 0.0016 * amount) dr.slide = true;
+          if (dr.slide) { dr.vy = Math.min(dr.vy + 0.06, 3.2); dr.y += dr.vy; dr.x += Math.sin(dr.y / 18) * 0.25; if (Math.random() < 0.35) trails.push({ x: dr.x, y: dr.y - dr.r, r: dr.r * 0.32, a: 0.8 });
+            for (const o of drops) if (o !== dr && !o.slide && Math.abs(o.x - dr.x) < dr.r + o.r && Math.abs(o.y - dr.y) < dr.r + o.r) { dr.r = Math.min(6, Math.hypot(dr.r, o.r)); Object.assign(o, mk(-10)); o.y = Math.random() * H2 * 0.3; }
+            if (dr.y - dr.r > H2) Object.assign(dr, mk(Math.random() * H2 * 0.4)); }
+          else if (Math.random() < 0.0009 * amount) dr.r = Math.min(4.8, dr.r + 0.4);
+          drop(dr.x, dr.y, dr.r, 1);
+        }
+      };
+      frame(); onCleanup(() => { cancelAnimationFrame(raf); ro.disconnect(); });
+      if (C.rainFall) {
+        const fc = document.createElement("canvas"); fc.className = "rainfall"; fc.setAttribute("aria-hidden", "true"); root.prepend(fc);
+        const fx = fc.getContext("2d"); let fw, fh, fr; const streaks = [];
+        const fs = () => { fw = fc.width = innerWidth * dpr; fh = fc.height = innerHeight * dpr; }; fs(); listen(window, "resize", fs);
+        for (let i = 0; i < 160 * amount; i++) streaks.push({ x: Math.random(), y: Math.random(), l: 10 + Math.random() * 22, v: 0.012 + Math.random() * 0.012 });
+        const ff = () => { fr = requestAnimationFrame(ff); if (document.hidden) return; fx.clearRect(0, 0, fw, fh); fx.strokeStyle = "rgba(190,210,235,.28)"; fx.lineWidth = dpr; fx.beginPath();
+          for (const s of streaks) { s.y += s.v; s.x -= s.v * 0.12; if (s.y > 1.05) { s.y = -0.05; s.x = Math.random() * 1.1; } const x = s.x * fw, y = s.y * fh; fx.moveTo(x, y); fx.lineTo(x - s.l * 0.12 * dpr, y + s.l * dpr); } fx.stroke(); };
+        ff(); onCleanup(() => { cancelAnimationFrame(fr); fc.remove(); });
+      }
+      if (C.rainSound && !PREVIEW) {
+        let actx = null, src = null;
+        const start = () => { if (actx) return; try { actx = new (window.AudioContext || window.webkitAudioContext)();
+          const len = actx.sampleRate * 3, buf = actx.createBuffer(1, len, actx.sampleRate), ch = buf.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; b0 = 0.997 * b0 + w * 0.029; b1 = 0.985 * b1 + w * 0.032; b2 = 0.95 * b2 + w * 0.048; ch[i] = (b0 + b1 + b2 + w * 0.06) * 0.35; }
+          src = actx.createBufferSource(); src.buffer = buf; src.loop = true; const f = actx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 2400; const g = actx.createGain(); g.gain.value = 0.18 * Math.min(1.4, amount);
+          src.connect(f).connect(g).connect(actx.destination); src.start(); } catch {} };
+        if (document.body.classList.contains("in")) listen(window, "pointerdown", start, { once: true });
+        else { const mo = new MutationObserver(() => { if (document.body.classList.contains("in")) { mo.disconnect(); start(); } }); mo.observe(document.body, { attributes: true, attributeFilter: ["class"] }); onCleanup(() => mo.disconnect()); }
+        onCleanup(() => { try { src && src.stop(); actx && actx.close(); } catch {} });
+      }
+    }
+
+    /* a different background for each screen as you scroll */
+    const bgs = root.querySelectorAll(".bgs"), sc = root.querySelector(".scroller");
+    if (bgs.length && sc) {
+      const upd = () => { const i = Math.round(sc.scrollTop / Math.max(1, sc.clientHeight)); bgs.forEach((b) => b.classList.toggle("on", Number(b.dataset.bgs) === i + 1 || (i + 1 > bgs.length && Number(b.dataset.bgs) === bgs.length && i > 0))); };
+      listen(sc, "scroll", upd, { passive: true }); upd();
+    }
+
+    /* accent colour slowly moves between two or three colours */
+    const P = p.page;
+    if (P.accentCycle && !reduce) {
+      const list = [p.colors.accent, P.accent2, P.accent3].map(hexRgb).filter(Boolean);
+      if (list.length > 1) { let t0 = performance.now(), raf2; const per = (P.cycleSpeed || 10) * 1000;
+        const step = (now) => { raf2 = requestAnimationFrame(step); const k = (Math.max(0, now - t0) / per) % list.length, i = Math.floor(k), f = k - i, a = list[i], b = list[(i + 1) % list.length], e = f * f * (3 - 2 * f);
+          R.setProperty("--accent", toHex(a.map((v, j) => v + (b[j] - v) * e))); };
+        raf2 = requestAnimationFrame(step); onCleanup(() => cancelAnimationFrame(raf2)); }
+    }
+
+    /* keep text readable: dark text on light cards, light text on dark ones */
+    if (P.autoContrast) {
+      const cc = hexRgb(p.colors.cards), bg = hexRgb(p.background.color);
+      const base = p.card.style === "none" ? bg : cc && p.card.darkness >= 45 ? cc : null;
+      if (base) { const light = lum(base) > 0.42; R.setProperty("--text", light ? "#141218" : "#f2eef5"); if (!p.colors.small) R.setProperty("--small", light ? "#4a4550" : "#b9b2bf"); if (!p.colors.bio) R.setProperty("--bio", light ? "#25222a" : "#e6e1ea"); }
+    }
+
+    /* mouse parallax: the card and your picture drift a little with the pointer */
+    if (p.motion.parallax && !reduce && !coarse) {
+      const k = (p.motion.parallaxStrength || 5) / 5, wrap = root.querySelector(".screen .wrap"), av = root.querySelector(".avatar");
+      let tx = 0, ty = 0, cx = 0, cy = 0, raf3;
+      listen(window, "pointermove", (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; });
+      const loop = () => { raf3 = requestAnimationFrame(loop); cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
+        if (wrap) wrap.style.translate = `${(cx * 14 * k).toFixed(2)}px ${(cy * 10 * k).toFixed(2)}px`; if (av) av.style.translate = `${(cx * 12 * k).toFixed(2)}px ${(cy * 9 * k).toFixed(2)}px`; };
+      loop(); onCleanup(() => { cancelAnimationFrame(raf3); if (wrap) wrap.style.translate = ""; if (av) av.style.translate = ""; });
+    }
+
+    /* floating labels for social icons, icon-only links and the presence icons */
+    let tip = null;
+    const showTip = (el) => { const t = el.dataset.tip; if (!t) return; if (!tip) { tip = document.createElement("div"); tip.className = "ftip"; document.body.appendChild(tip); }
+      tip.textContent = t; const r = el.getBoundingClientRect(); tip.style.left = r.left + r.width / 2 + "px"; tip.style.top = r.top + "px"; tip.classList.add("on"); };
+    const hideTip = () => tip && tip.classList.remove("on");
+    listen(document, "pointerover", (e) => { const el = e.target.closest && e.target.closest(".socials [data-tip],.buttons [data-tip],.picons [data-tip]"); if (el) showTip(el); else hideTip(); });
+    listen(document, "focusin", (e) => { const el = e.target.closest && e.target.closest("[data-tip]"); if (el && !el.classList.contains("badge")) showTip(el); });
+    listen(document, "focusout", hideTip);
+    onCleanup(() => { if (tip) tip.remove(); });
+
+    /* waveform progress bar: bars cut out of the progress strip */
+    if (p.music.wave) root.querySelectorAll(".player .prog").forEach((pg, n) => {
+      let seed = 7 + n * 13; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+      const bars = Array.from({ length: 48 }, (_, i) => { const h = 18 + Math.round((Math.sin(i / 3.1) * 0.5 + 0.5) * 50 + rnd() * 32); return `<rect x="${i * 4 + 0.5}" y="${(100 - h) / 2}" width="2.6" height="${h}" rx="1.3"/>`; }).join("");
+      const url = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 100" preserveAspectRatio="none">${bars}</svg>`)}")`;
+      pg.style.webkitMaskImage = url; pg.style.maskImage = url; pg.style.webkitMaskSize = "100% 100%"; pg.style.maskSize = "100% 100%";
+    });
+  };
+})();

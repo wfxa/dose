@@ -233,8 +233,10 @@
         F.text("displayName", "Display name", { ph: me.username, max: 40 }),
         F.text("handle", "Sub-name", { ph: "e.g. @" + me.username, hint: "small text under your name · leave empty to hide it", max: 40 }),
         F.text("aboveName", "Greeting", { ph: "hi, it's", hint: "tiny line above your name", max: 40, adv: true }),
+        F.text("name.pronouns", "Pronouns", { ph: "she/her", hint: "a small pill next to your name", max: 20 }),
+        F.text("name.hoverText", "Name on hover", { ph: "your real name, a nickname…", hint: "your name swaps to this when someone hovers it", max: 40 }),
         F.text("discord.id", "Discord user ID", { ph: "123456789012345678", hint: "for live status", max: 21 }),
-        F.area("bio", "Bio", { max: 400, ph: "say who you are. new lines stay new lines.", hint: "wrap words in ||double bars|| to hide them until someone hovers" }),
+        F.area("bio", "Bio", { max: 400, ph: "say who you are. new lines stay new lines.", hint: "||hidden|| until hovered · ==highlighted== · @name links to someone's page" }),
         F.note("Your Discord ID is a long number. In Discord: Settings → Advanced → Developer Mode on, then right-click yourself → Copy User ID. Signing in with Discord fills it in for you."),
       ]),
       P("Rotating lines", "Short lines that type out one after another under your bio.", [F.custom("taglines", "Rotating lines", () => listTaglines(), bindTaglines)]),
@@ -244,6 +246,8 @@
         ...(draft.details.weather ? [F.chips("details.units", "Units", [["c", "°C"], ["f", "°F"]])] : []),
         F.custom("details.timezone", "Local time", () => `<div class="field" data-key="details.timezone">${lbl("Local time", "your clock, ticking on your page")}<div class="colorrow"><select data-k="details.timezone"><option value="">Off</option>${zones.map((z) => `<option ${z === draft.details.timezone ? "selected" : ""}>${z}</option>`).join("")}</select><button class="btn small" id="tzMine">Use mine</button></div></div>`,
           () => { const b = $("#tzMine"); if (b) b.onclick = () => { set("details.timezone", Intl.DateTimeFormat().resolvedOptions().timeZone); show(view, true); }; }),
+        F.chips("clock.style", "Clock card look", [["digital", "Digital"], ["analog", "Analogue"], ["flip", "Flip clock"], ["sentence", "\"it's 3am for you\""]], { hint: "for the clock card section (needs your local time)" }),
+        F.toggle("clock.weather", "Weather icon on the clock card", { hint: "uses your location" }),
         F.text("details.occupation", "Occupation", { ph: "photographer", max: 40, adv: true }),
         F.text("details.languages", "Languages", { ph: "english, español", max: 60, adv: true }),
         F.text("details.github", "GitHub username", { ph: "octocat", hint: "adds a card with your repos", max: 39 }),
@@ -269,7 +273,8 @@
         F.range("avatar.size", "Size", 56, 160, "px", { adv: true }), F.range("avatar.border", "Border width", 0, 8, "px", { adv: true }),
         F.color("avatar.borderColor", "Border colour", { adv: true, ph: "accent colour" }), F.toggle("avatar.hidden", "No picture", { adv: true }),
       ]),
-      P("Banner", "A strip of image along the top of your card.", [F.upload("banner", "banner", "Banner", { link: true, accept: "image/png,image/jpeg,image/gif,image/webp", note: "a wide image works best" })], { adv: true }),
+      P("Banner", "A strip of image along the top of your card.", [F.upload("banner", "banner", "Banner", { link: true, accept: "image/png,image/jpeg,image/gif,image/webp", note: "a wide image works best" }),
+        F.range("bannerOpts.height", "Banner height", 60, 260, "px"), F.toggle("bannerOpts.fade", "Fade into the card", { hint: "off = a hard edge" })], { adv: true }),
       P("Background", "", [
         F.chips("background.type", "Type", [["auto", "Auto"], ["color", "Colour"], ["image", "Image"], ["video", "Video"], ["animated", "Animated"]], { premium: ["video"], rerender: true, hint: "Auto blurs your picture (and can swap to album art while you listen)" }),
         ...(draft.background.type === "auto" ? [F.toggle("background.albumArt", "Switch to album art while I listen", { hint: "off = always your blurred picture" })] : []),
@@ -281,6 +286,9 @@
         F.range("background.vignette", "Vignette", 0, 100, "%", { adv: true }),
         F.chips("background.motion", "Motion", [["none", "None"], ["zoom", "Slow zoom"], ["pan", "Pan"]], { adv: true }),
         F.chips("background.filter", "Filter", [["none", "None"], ["grayscale", "Grayscale"], ["sepia", "Sepia"], ["contrast", "Contrast"]], { adv: true }),
+        F.color("background.tint", "Tint colour", { ph: "no tint" }), F.range("background.tintStrength", "Tint strength", 0, 100, "%"),
+        ...(draft.background.type === "animated" && draft.background.animated === "gradient" ? [F.range("background.gradSpeed", "Gradient speed", 2, 40, "s", { hint: "lower = faster" }), F.range("background.gradAngle", "Gradient angle", 0, 360, "°")] : []),
+        F.custom("background.perScreen", "A picture per screen", () => listPerScreen(), bindPerScreen),
       ]),
     ] },
 
@@ -307,6 +315,24 @@
         F.range("card.beamSpeed", "Speed", 1, 10, ""), F.range("card.beamWidth", "Thickness", 1, 3, "px"),
         F.toggle("card.lift", "Raise links on hover", { adv: true }),
         F.toggle("card.textShadow", "Text shadow", { hint: "keeps text readable on busy pictures", adv: true }),
+        F.chips("card.position", "Where the card sits", [["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]),
+        F.toggle("card.double", "Double card", { hint: "a second sheet behind, slightly turned, like stacked paper" }),
+        F.chips("card.texture", "Card texture", [["none", "None"], ["paper", "Paper"], ["leather", "Leather"], ["metal", "Brushed metal"], ["concrete", "Concrete"], ["carbon", "Carbon"]]),
+        F.color("card.innerGlow", "Inner glow", { ph: "off" }),
+        F.toggle("card.gradBorder", "Gradient border", { hint: "a moving two-colour edge" }),
+        ...(draft.card.gradBorder ? [F.color("card.gradFrom", "Border colour 1", { ph: "accent" }), F.color("card.gradTo", "Border colour 2", { ph: "white" })] : []),
+        F.color("card.shadowColor", "Shadow colour", { ph: "black", adv: true }), F.range("card.shadowSize", "Custom shadow size", 0, 80, "px", { hint: "0 = use the shadow above", adv: true }),
+      ]),
+      P("Rain on the glass", "Water drops sit on your card and slide down now and then, like a window on a rainy night.", [
+        F.chips("card.rain", "Rain", [["off", "Off"], ["light", "Light"], ["medium", "Medium"], ["heavy", "Heavy"]]),
+        F.toggle("card.rainFall", "Rain falling behind", { hint: "streaks of rain across the whole page" }),
+        F.toggle("card.rainSound", "Rain sound", { hint: "soft rain, starts when someone clicks in" }),
+      ]),
+      P("Whole page", "", [
+        F.range("page.zoom", "Page size", 80, 130, "%", { hint: "everything bigger or smaller" }),
+        F.toggle("page.accentCycle", "Accent colour slowly changes", { hint: "moves between your accent and up to two more colours" }),
+        ...(draft.page.accentCycle ? [F.color("page.accent2", "Second colour", { ph: "pick one" }), F.color("page.accent3", "Third colour", { ph: "optional" }), F.range("page.cycleSpeed", "Seconds per colour", 3, 30, "s")] : []),
+        F.toggle("page.autoContrast", "Keep text readable", { hint: "dark text on light cards, light text on dark ones" }),
       ]),
       P("Colours", "Leave a box empty to use the default.", [
         F.chips("colors.theme", "Colour source", [["pick", "Manual"], ["picture", "Match my picture"]]),
@@ -360,6 +386,12 @@
         F.color("name.shadowColor", "Shadow colour", { adv: true, ph: "dark" }), F.range("name.shadowBlur", "Shadow blur", 0, 40, "px", { adv: true }),
         F.range("name.shadowX", "Shadow left / right", -20, 20, "px", { adv: true }), F.range("name.shadowY", "Shadow up / down", -20, 20, "px", { adv: true }),
         F.toggle("name.showUid", "Show uid on hover", { hint: "a small tag with your number when someone hovers your name" }),
+        F.toggle("name.drawIn", "Draw in when the page opens", { hint: "your name writes itself in, left to right" }),
+        F.toggle("name.split", "Split colour", { hint: "top half one colour, bottom half the other (uses the two gradient colours)" }),
+        F.text("name.emoji", "Emoji by your name", { ph: "🔪", max: 8 }),
+        ...(draft.name.emoji ? [F.chips("name.emojiSide", "Emoji side", [["before", "Before"], ["after", "After"]]), F.chips("name.emojiAnim", "Emoji moves", [["bounce", "Bounce"], ["spin", "Spin"], ["pulse", "Pulse"], ["wave", "Wave"], ["none", "Still"]])] : []),
+        F.chips("name.tick", "Verified tick", [["none", "Off"], ["classic", "Classic"], ["glow", "Glowing"]], { hint: "shows if you have the Verified badge" }),
+        ...(draft.name.tick !== "none" ? [F.color("name.tickColor", "Tick colour", { ph: "blue" })] : []),
       ]),
       P("Name style", "Pick how your name moves, then add up to two extras that float around it.", [F.chips("name.effect", "", O.NAME_EFFECTS.map((e) => [e, EFFECT_NAMES[e] || e, `<span class="aa">Aa</span>`]), { cards: true }),
         F.custom("name.extras", "Extras", () => `<div class="field wide" data-key="name.extras">${lbl("Extras", `${draft.name.extras.length}/2 picked`)}<div class="chips">${O.NAME_EXTRAS.map((x) => `<button type="button" class="chip xchip" data-nx="${x}" aria-pressed="${draft.name.extras.includes(x)}"><i style="background:${EXTRA_NAMES[x][1]}"></i>${EXTRA_NAMES[x][0]}</button>`).join("")}</div></div>`,
@@ -378,6 +410,10 @@
         F.color("bioText.caretColor", "Typing cursor colour", { hint: "empty = same as your bio text" }),
         F.chips("bioText.box", "Bio style", [["plain", "Plain"], ["quote", "Quote"], ["bubble", "Speech bubble"], ["terminal", "Terminal"], ["note", "Sticky note"]]),
         F.range("bioText.spacing", "Letter spacing", -2, 10, ""), F.range("bioText.lineHeight", "Line height", 12, 24, ""),
+        F.chips("bioText.align", "Align", [["left", "Left"], ["center", "Centre"], ["right", "Right"]]),
+        F.range("bioText.typeSpeed", "Typing speed", 1, 10, "", { hint: "for typing bios and rotating lines" }),
+        F.color("bioText.highlight", "==Highlight== colour", { ph: "accent" }),
+        F.toggle("bioText.mentions", "@names become links", { hint: "@someone links to their page here" }),
       ], { adv: true }),
       P("Badge row", "", [
         F.chips("badgeRow.position", "Where your badges go", [["above-name", "Above name"], ["beside", "Next to name"], ["under-name", "Under name"], ["under-row", "Under info row"], ["corner", "Top corner of card"], ["section", "Anywhere (move in Arrange)"]], { wide: true, rerender: true }),
@@ -385,6 +421,10 @@
         F.chips("badgeRow.shine", "Shimmer", [["none", "Off"], ["sweep", "Bright sweep"], ["glass", "Glass shine"]]),
         F.chips("badgeRow.style", "Style", [["tile", "Tiles"], ["plain", "Plain"], ["glow", "Glow"]]),
         F.color("badgeRow.color", "One colour for all badges", { ph: "each badge's own colour" }),
+        F.range("badgeRow.gap", "Space between badges", 0, 20, "px"),
+        F.chips("badgeRow.align", "Line up", [["auto", "Auto"], ["left", "Left"], ["center", "Centre"], ["right", "Right"]]),
+        F.color("badgeRow.outline", "Outline colour", { ph: "no outline" }),
+        F.toggle("badgeRow.rarityOrder", "Rarest first", { hint: "sorts your badges by how few people have them" }),
       ]),
     ] },
     buttons: { title: "Buttons & icons", icon: "pill", lead: "How your link buttons and social icons look, and what happens when someone hovers them.", panels: () => [
@@ -396,15 +436,23 @@
         F.toggle("buttons.shiny", "Shine across buttons", { hint: "a light sweeps over them every few seconds" }), F.chips("buttons.shineStyle", "Shine look", [["sweep", "Bright sweep"], ["glass", "Glass shine"]]), F.toggle("buttons.tilt", "Tilt toward the cursor"),
         F.range("buttons.iconSize", "Icon size", 12, 28, "px", { adv: true }),
         F.toggle("buttons.arrow", "Arrow on the right", { adv: true }),
+        F.chips("buttons.layout", "Layout", [["list", "List"], ["grid", "2 columns"], ["icons", "Icons only"]]),
+        F.chips("buttons.iconPos", "Icon", [["left", "Left"], ["right", "Right"], ["none", "Hidden"]]),
+        F.chips("buttons.entrance", "How they appear", [["none", "Just there"], ["slide", "Slide in"], ["fade", "Fade in"], ["pop", "Pop"]]),
+        F.color("buttons.glowColor", "Hover glow colour", { ph: "default" }),
+        F.toggle("buttons.gradient", "Gradient background"),
+        ...(draft.buttons.gradient ? [F.color("buttons.gradFrom", "Gradient from", { ph: "accent" }), F.color("buttons.gradTo", "Gradient to", { ph: "dark" })] : []),
       ]),
       P("Icon style", "How your social icons look.", [
         F.chips("icons.shape", "Shape", [["rounded", "Rounded"], ["circle", "Circle"], ["square", "Square"], ["squircle", "Squircle"]].map(([v, l]) => [v, l, PV.ishape(v)]), { pv: true }),
         F.chips("icons.look", "Look", [["boxed", "Boxed"], ["glass", "Glass"], ["solid", "Solid"], ["outline", "Outline"], ["glow", "Glowing"], ["brand", "Brand colours"], ["plain", "Transparent"]].map(([v, l]) => [v, l, PV.ilook(v)]), { pv: true }),
         F.range("icons.size", "Size", 34, 64, "px"), F.range("icons.gap", "Spacing", 4, 20, "px"),
+        F.chips("icons.position", "Where they go", [["section", "Normal (move in Arrange)"], ["above-name", "Above name"], ["under-name", "Under name"]]),
+        F.note("Give any icon its own hover label (like \"add me\") on the Links page."),
       ]),
       P("Hover effects", "What happens when the pointer goes over things.", [
         F.chips("hover.icons", "Social icons", [["lift", "Lift"], ["glow", "Glow"], ["wobble", "Wobble"], ["spin", "Spin"], ["none", "Nothing"]]),
-        F.chips("hover.badges", "Badges", [["lift", "Lift"], ["glow", "Glow"], ["wobble", "Wobble"], ["spin", "Spin"], ["none", "Nothing"]]),
+        F.chips("hover.badges", "Badges", [["lift", "Lift"], ["glow", "Glow"], ["wobble", "Wobble"], ["spin", "Spin"], ["bounce", "Bounce"], ["grow", "Grow"], ["none", "Nothing"]]),
         F.chips("hover.widgets", "Widgets", [["lift", "Lift"], ["glow", "Glow"], ["wobble", "Wobble"], ["spin", "Tilt"], ["none", "Nothing"]]),
       ], { adv: true }),
       P("Hover labels", "The little labels on badges and your uid.", [
@@ -442,6 +490,8 @@
         F.toggle("motion.tilt", "Tilt", { hint: "the card leans toward the pointer" }),
         F.toggle("motion.spotlight", "Pointer light", { hint: "your card brightens where the pointer is" }),
         F.toggle("motion.glint", "Sheen", { hint: "now and then, light slides across your card" }),
+        F.toggle("motion.parallax", "Mouse parallax", { hint: "your card and picture drift a little with the mouse" }),
+        ...(draft.motion.parallax ? [F.range("motion.parallaxStrength", "Parallax strength", 1, 10, "")] : []),
       ]),
       P("Bio entrance", "How your bio appears.", [F.select("bioEffect", "Entrance", [["none", "Just there"], ["typewriter", "Typed out"], ["fade", "Fades in"], ["blurin", "Comes into focus"], ["scramble", "Decodes"], ["words", "Word by word"], ["rotate", "Types, then cycles your rotating lines"]])], { adv: true }),
       P("Texture & counter", "", [
@@ -565,7 +615,7 @@
 
     music: { title: "Music", icon: "music", lead: "Songs, the player, your listening section and embedded players.", panels: () => [
       P("Playlist", `Up to ${L("playlist")} songs${premium ? "" : ", 15 with Premium"}.`, [F.custom("playlist", "Playlist", () => listPlaylist(), bindPlaylist)]),
-      P("Player", "", [F.chips("music.layout", "Layout", [["bar", "Slim bar"], ["compact", "Compact"], ["default", "Big cover"], ["banner", "Banner"], ["vinyl", "Vinyl"], ["covervinyl", "Cover + vinyl"]].map(([v, l]) => [v, l, `<span class="pv pv-scene"><span class="pv-mp pv-mp-${v}"><i class="c"></i><i class="d"></i><b></b><em></em><u></u><s></s></span></span>`]), { pv: true }),
+      P("Player", "", [F.chips("music.layout", "Layout", [["bar", "Slim bar"], ["compact", "Compact"], ["default", "Big cover"], ["banner", "Banner"], ["vinyl", "Vinyl"], ["covervinyl", "Cover + vinyl"], ["pill", "Pill"], ["bubble", "Bubble"], ["cassette", "Cassette"]].map(([v, l]) => [v, l, `<span class="pv pv-scene"><span class="pv-mp pv-mp-${v}"><i class="c"></i><i class="d"></i><b></b><em></em><u></u><s></s></span></span>`]), { pv: true }),
         F.toggle("music.showVolume", "Volume slider", { adv: true }), F.range("music.volume", "Starting volume", 0, 100, "%"), F.toggle("music.showPlayer", "Show the player on my card"), F.toggle("music.lyrics", "Synced lyrics", { hint: "shows the words inside the player when the song has lyrics" }), F.chips("music.lyricsStyle", "Player lyrics look", [["list", "Scrolling list"], ["line", "One big line"], ["karaoke", "Karaoke"], ["subtitles", "Subtitles at the bottom"]]), F.toggle("music.lyricsGlow", "Current line glows"), F.toggle("music.visualizer", "Bouncing bars", { hint: "little bars that move while a song plays" }),
         F.toggle("music.pulse", "Pulse to the beat", { hint: "your card and picture bump along with the bass" }),
         ...(draft.music.pulse ? [F.range("music.pulseStrength", "Pulse strength", 1, 10, "")] : []), F.toggle("music.shuffle", "Shuffle", { adv: true })]),
@@ -573,7 +623,9 @@
         F.color("music.cardBg", "Card colour", { ph: "default" }), F.range("music.cardAlpha", "Card opacity", 0, 100, "%"),
         F.color("music.cardBorder", "Border colour", { ph: "default" }), F.color("music.cardText", "Text colour", { ph: "default" }),
         F.color("music.cardAccent", "Button & progress colour", { ph: "your accent colour" }),
-        F.range("music.cardRadius", "Corner roundness", 0, 32, "px"), F.range("music.cardBlur", "Blur behind card", 0, 30, "px")]),
+        F.range("music.cardRadius", "Corner roundness", 0, 32, "px"), F.range("music.cardBlur", "Blur behind card", 0, 30, "px"),
+        F.color("music.barColor", "Progress bar colour", { ph: "same as above" }), F.color("music.buttonColor", "Play button colour", { ph: "same as above" }),
+        F.toggle("music.wave", "Waveform progress bar", { hint: "bars like a sound wave instead of a line" })]),
       P("Listening section", "A section with what you're playing, your recent plays and your top artists. Put it on its own screen in Arrange (Page 2), like a music page.", [
         F.toggle("listening.on", "Show the listening section", { wide: true }),
         F.text("listening.lastfm", "Last.fm username", { ph: "optional · e.g. rj", max: 30, hint: "empty = your Spotify plays from Discord (last 30 days)" }),
@@ -597,7 +649,9 @@
       P("Presence", "", [
         ...(draft.discord.id ? [] : [F.note(`Add your Discord ID under <a href="#profile" data-go="profile">Profile</a> first, or sign in with Discord.`)]),
         ...(draft.discord.id ? [F.custom("lanyardCheck", "Check", () => `<div class="field wide"><div class="lcheck"><button class="btn small" id="lcheck">Check my Discord activity</button><span class="muted" style="font-size:12px">shows what your page can see right now</span></div><div id="lcout"></div></div>`, () => { const b = $("#lcheck"); if (b) b.onclick = lanyardCheck; })] : []),
-        F.chips("live.style", "Card style", [["widget", "Wide cards"], ["simple", "Simple"], ["strip", "Slim strip"]], { rerender: true }),
+        F.chips("live.style", "Card style", [["widget", "Wide cards"], ["simple", "Simple"], ["strip", "Slim strip"], ["icons", "Just icons"]], { rerender: true }),
+        F.toggle("live.elapsed", "Show how long", { hint: "the \"12:03 elapsed\" time on games and apps" }),
+        F.text("live.offlineStatus", "Status when offline", { ph: "sleeping, back later", max: 80, hint: "shows instead of your Discord status while you're offline" }),
         ...(draft.live.style === "widget" ? [F.toggle("live.discordCard", "Discord status card", { hint: "your Discord picture, name, status, custom status and device" }),
           F.toggle("live.discordBadges", "Discord badges & server tag", { hint: "HypeSquad, Early Supporter, Active Developer, Nitro and boosting, plus your server tag" }),
           F.note(`Nitro shows when you sign in with Discord (or press <a href="/auth/discord?link=1">refresh from Discord</a> after you get it). The boost badge shows when you boost ${esc(me.site)}'s own Discord server: Discord doesn't let any site see boosts to other servers.`),
@@ -943,7 +997,7 @@
 
   const listSocials = () => `<div class="field wide" data-key="socials"><div class="list">${draft.socials.map((s, i) => `<div class="row" style="grid-template-columns:30px 1fr auto auto"><span class="pic">${svgIcon(s.platform)}</span>
       ${s.copyMode ? `<input type="text" data-f="copy" data-i="${i}" value="${esc(s.copy || "")}" maxlength="200" placeholder="text people copy, like your ${pname(s.platform)} username">` : `<input type="url" data-f="url" data-i="${i}" value="${esc(s.url.replace(/^mailto:/, ""))}" placeholder="${s.platform === "email" ? "you@example.com" : `your ${pname(s.platform)} link`}">`}${taps(s.id)}${acts(i, draft.socials.length)}
-      <div class="rowfoot"><label class="toggle" style="padding:0;gap:8px"><input type="checkbox" data-cpm="socials" data-ci="${i}" ${s.copyMode ? "checked" : ""}><span style="font-weight:500;font-size:12px">Copy text instead of opening a link</span></label></div></div>`).join("") || `<p class="muted">No socials yet. Pick one below.</p>`}</div>
+      <div class="rowfoot"><label class="toggle" style="padding:0;gap:8px"><input type="checkbox" data-cpm="socials" data-ci="${i}" ${s.copyMode ? "checked" : ""}><span style="font-weight:500;font-size:12px">Copy text instead of opening a link</span></label><input type="text" data-f="tip" data-i="${i}" value="${esc(s.tip || "")}" placeholder="hover label (optional), e.g. add me" maxlength="30" class="hovlbl"></div></div>`).join("") || `<p class="muted">No socials yet. Pick one below.</p>`}</div>
     <span class="lbl" style="margin-top:10px">Add a social <small>${draft.socials.length}/${L("socials")}</small></span>
     <div class="addgrid">${O.PLATFORMS.map((p) => `<button type="button" data-add="${p}">${svgIcon(p)}${pname(p)}</button>`).join("")}</div></div>`;
   function bindSocials() {
@@ -977,6 +1031,17 @@
     const root = main.querySelector('[data-key="projects"]'); if (!root) return;
     bindList(root, "projects", reView);
     $("#addProj").onclick = () => { if (draft.projects.length >= L("projects")) return toast(`You can have up to ${L("projects")} projects.`, true); draft.projects.push({ id: newId(), name: "", tag: "", desc: "", url: "", icon: "code" }); changed(); reView(); };
+  }
+  // a background picture for each screen (screen 1, 2, 3…), shown as you scroll
+  const listPerScreen = () => `<div class="field wide" data-key="background.perScreen">${lbl("A picture per screen", "only used when your page has more than one screen · leave empty to keep one background")}<div class="list">${draft.background.perScreen.map((u, i) => `<div class="row" style="grid-template-columns:70px 1fr auto auto"><span class="muted" style="font-size:12px">screen ${i + 1}</span>
+      <input type="url" data-ps="${i}" value="${esc(u)}" placeholder="https://… or upload"><label class="btn small">Upload<input type="file" data-psu="${i}" accept="image/png,image/jpeg,image/gif,image/webp" hidden></label>${acts(i, draft.background.perScreen.length)}</div>`).join("")}</div>
+    ${draft.background.perScreen.length < 4 ? `<div><button class="btn small" id="addPs">+ Add a screen picture</button></div>` : ""}</div>`;
+  function bindPerScreen() {
+    const root = main.querySelector('[data-key="background.perScreen"]'); if (!root) return;
+    bindList(root, "background.perScreen", reView);
+    $$("[data-ps]", root).forEach((inp) => inp.addEventListener("change", () => { draft.background.perScreen[Number(inp.dataset.ps)] = inp.value.trim(); changed(); }));
+    $$("[data-psu]", root).forEach((inp) => inp.addEventListener("change", () => { const f = inp.files[0]; if (f) upload(f, "background", null, (url) => { draft.background.perScreen[Number(inp.dataset.psu)] = url; changed(); }); }));
+    const a = $("#addPs"); if (a) a.onclick = () => { draft.background.perScreen.push(""); changed(); reView(); };
   }
   const embedLabel = (e) => { const k = e.slice(0, e.indexOf(":")), v = e.slice(e.indexOf(":") + 1); return k === "youtube" ? `https://youtu.be/${v}` : k === "spotify" ? `https://open.spotify.com/${v}` : v; };
   const listEmbeds = () => `<div class="field wide" data-key="embeds"><div class="list">${draft.embeds.map((e, i) => `<div class="row" style="grid-template-columns:30px 1fr auto"><span class="pic">${svgIcon(e.split(":")[0] || "website")}</span>
@@ -1229,6 +1294,20 @@
     ["Static", "Old-TV mood: tape texture, glitchy name, pixel snow.", ["#ff4d4d", "#070707"], { colors: { accent: "#ff4d4d", theme: "pick" }, background: { type: "color", color: "#070707" }, overlay: "pixelsnow", texture: "vhs", name: { effect: "glitch", gradient: false }, cursor: { effect: "pixels" }, card: { style: "none", glow: false }, fonts: { body: "VT323", name: "Silkscreen" }, enter: { show: true, type: "glitch" } }],
     ["Blossom", "Pink petals, rounded type and a heartbeat frame.", ["#ff9ec7", "#160a12"], { colors: { accent: "#ff9ec7", theme: "pick" }, background: { type: "animated", animated: "gradient", color: "#160a12" }, overlay: "blossom", texture: "none", name: { effect: "float", gradient: true, from: "#ffffff", to: "#ff9ec7" }, cursor: { effect: "bubbles" }, card: { style: "glass", glow: true }, fonts: { body: "Outfit", name: "Pacifico" }, avatar: { decoration: "pulse" }, enter: { show: true, type: "zoom" } }],
     ["Storm", "Rain, flashes of lightning and a neon sign of a name.", ["#4dd2ff", "#05080d"], { colors: { accent: "#4dd2ff", theme: "pick" }, background: { type: "animated", animated: "mesh", color: "#05080d" }, overlay: "rain", texture: "grain", name: { effect: "neon", gradient: false }, cursor: { effect: "ribbon" }, card: { style: "glass", glow: true }, fonts: { body: "Inter", name: "Bebas Neue" }, enter: { show: true, type: "shutter" } }],
+    ["Crime scene", "Black and red, police tape, typewriter type.", ["#ff2e4d", "#0a0607"], { colors: { accent: "#ff2e4d", theme: "pick" }, background: { type: "color", color: "#0a0607" }, overlay: "none", texture: "grain", name: { effect: "flicker", gradient: false, split: false }, cursor: { effect: "chalk" }, card: { style: "label", glow: true, texture: "concrete", rain: "off" }, fonts: { body: "Space Mono", name: "Bebas Neue" }, enter: { show: true, type: "bottle" } }],
+    ["Y2K", "Chrome text, sparkles and bubbly buttons.", ["#9be7ff", "#0c1020"], { colors: { accent: "#9be7ff", theme: "pick" }, background: { type: "animated", animated: "gradient", color: "#0c1020", gradAngle: 160, gradSpeed: 10 }, overlay: "bubbles", texture: "none", name: { effect: "chrome", gradient: false }, cursor: { effect: "sparkle" }, card: { style: "liquid", glow: true }, buttons: { shape: "pill", style: "glass" }, fonts: { body: "Outfit", name: "Audiowide" }, enter: { show: true, type: "zoom" } }],
+    ["Vaporwave", "Purple and pink, a grid floor and a VHS haze.", ["#ff71ce", "#1a0b2e"], { colors: { accent: "#ff71ce", theme: "pick" }, background: { type: "animated", animated: "grid", color: "#1a0b2e" }, overlay: "none", texture: "vhs", name: { effect: "colorshift", gradient: true, from: "#ff71ce", to: "#01cdfe" }, cursor: { effect: "rainbow" }, card: { style: "tinted", glow: true }, fonts: { body: "Space Mono", name: "Monoton" }, enter: { show: true, type: "glitch" } }],
+    ["Matrix", "Green code rain and a terminal that talks back.", ["#3dff7a", "#020805"], { colors: { accent: "#3dff7a", theme: "pick" }, background: { type: "color", color: "#020805" }, overlay: "matrix", texture: "crt", name: { effect: "scramble", gradient: false }, cursor: { effect: "pixels" }, card: { style: "outline", glow: true }, fonts: { body: "VT323", name: "VT323" }, enter: { show: true, type: "hack" } }],
+    ["Minimal white", "A clean light card and nothing else.", ["#111111", "#f4f2ee"], { colors: { accent: "#111111", text: "#141218", theme: "pick" }, background: { type: "color", color: "#f4f2ee" }, overlay: "none", texture: "none", name: { effect: "none", gradient: false }, cursor: { effect: "none" }, card: { style: "solid", glow: false, darkness: 100 }, page: { autoContrast: true }, fonts: { body: "Inter", name: "Inter" }, enter: { show: false } }],
+    ["Gothic", "Dark red, blackletter type and candlelight.", ["#b3001b", "#0b0405"], { colors: { accent: "#b3001b", theme: "pick" }, background: { type: "animated", animated: "mesh", color: "#0b0405" }, overlay: "fireflies", texture: "grain", name: { effect: "glow", gradient: false }, cursor: { effect: "smoke" }, card: { style: "glass", glow: true, texture: "leather" }, fonts: { body: "EB Garamond", name: "UnifrakturMaguntia" }, enter: { show: true, type: "curtain" } }],
+    ["Rainy window", "Drops on the glass, rain behind, soft blue light.", ["#8fb8ff", "#070b12"], { colors: { accent: "#8fb8ff", theme: "pick" }, background: { type: "animated", animated: "mesh", color: "#070b12" }, overlay: "none", texture: "grain", name: { effect: "blurin", gradient: false }, cursor: { effect: "none" }, card: { style: "glass", glow: false, rain: "medium", rainFall: true }, fonts: { body: "Manrope", name: "Instrument Serif" }, enter: { show: true, type: "fade" } }],
+    ["Arcade", "Pixel type, coin sounds and a scanline glow.", ["#ffd23f", "#0d0b1f"], { colors: { accent: "#ffd23f", theme: "pick" }, background: { type: "animated", animated: "grid", color: "#0d0b1f" }, overlay: "pixelrain", texture: "scanlines", name: { effect: "bounce", gradient: false }, cursor: { effect: "coins" }, card: { style: "outline", glow: true }, fx: { soundTheme: "arcade" }, fonts: { body: "Press Start 2P", name: "Press Start 2P" }, enter: { show: true, type: "boot" } }],
+    ["Ocean", "Deep teal waves and drifting bubbles.", ["#2de1c2", "#02141a"], { colors: { accent: "#2de1c2", theme: "pick" }, background: { type: "animated", animated: "waves", color: "#02141a" }, overlay: "bubbles", texture: "none", name: { effect: "wave", gradient: true, from: "#ffffff", to: "#2de1c2" }, cursor: { effect: "bubbles" }, card: { style: "glass", glow: true }, fonts: { body: "Nunito", name: "Lexend" }, enter: { show: true, type: "aperture" } }],
+    ["Toxic", "Acid green on black with a sickly glow.", ["#b6ff00", "#050700"], { colors: { accent: "#b6ff00", theme: "pick" }, background: { type: "animated", animated: "mesh", color: "#050700" }, overlay: "particles", texture: "grain", name: { effect: "toxic", gradient: false }, cursor: { effect: "worm" }, card: { style: "tinted", glow: true }, fonts: { body: "Chakra Petch", name: "Rubik Glitch" }, enter: { show: true, type: "glitch" } }],
+    ["Sunset drive", "Orange to pink, a slow moving sky.", ["#ff7a45", "#1a0a10"], { colors: { accent: "#ff7a45", theme: "pick" }, background: { type: "animated", animated: "gradient", color: "#1a0a10", gradAngle: 200, gradSpeed: 14 }, overlay: "comets", texture: "none", name: { effect: "shine", gradient: true, from: "#ffd36e", to: "#ff5c8a" }, cursor: { effect: "comet" }, card: { style: "glass", glow: true }, fonts: { body: "Sora", name: "Righteous" }, enter: { show: true, type: "slice" } }],
+    ["Paper notes", "Light paper, ink washes and handwritten type.", ["#2b59c3", "#f3efe6"], { colors: { accent: "#2b59c3", text: "#1d1b18", theme: "pick" }, background: { type: "animated", animated: "paper", color: "#f3efe6" }, overlay: "none", texture: "none", name: { effect: "none", gradient: false }, cursor: { effect: "ink" }, card: { style: "solid", glow: false, texture: "paper", double: true, darkness: 100 }, page: { autoContrast: true }, fonts: { body: "Caveat", name: "Permanent Marker" }, enter: { show: true, type: "fade" } }],
+    ["Ice", "Frosty blues and falling snow.", ["#bfe9ff", "#06101a"], { colors: { accent: "#bfe9ff", theme: "pick" }, background: { type: "animated", animated: "mesh", color: "#06101a" }, overlay: "snow", texture: "none", name: { effect: "ice", gradient: false }, cursor: { effect: "snow" }, card: { style: "liquid", glow: true, innerGlow: "#bfe9ff" }, fonts: { body: "Quicksand", name: "Michroma" }, enter: { show: true, type: "fade" } }],
+    ["Metal", "Brushed steel card and heavy type.", ["#c9ccd6", "#0b0c0f"], { colors: { accent: "#c9ccd6", theme: "pick" }, background: { type: "color", color: "#0b0c0f" }, overlay: "none", texture: "grain", name: { effect: "chrome", gradient: false }, cursor: { effect: "none" }, card: { style: "solid", glow: false, texture: "metal", gradBorder: true, gradFrom: "#8a8f9c", gradTo: "#ffffff" }, fonts: { body: "Rajdhani", name: "Metal Mania" }, enter: { show: true, type: "shutter" } }],
   ];
   SIMPLE_VIEWS.formulas = () => `<h1>Disguises</h1><p class="lead">Ready-made mixes of colour, type and effects. Pick one, then tweak anything you like. Your words, links and pictures stay as they are.</p>
     <div class="formulas">${FORMULAS.map(([n, d, [c, bg]], i) => `<button class="formula" data-fi="${i}" style="--c:${c};--bg:${bg}"><span class="fprev"><span class="capsule" style="--w:46px;--a:${c}"></span><span class="fname">${n}</span></span><b>${n}</b><small>${d}</small></button>`).join("")}</div>`;
@@ -1261,6 +1340,8 @@
       $$("[data-fi]").forEach((b) => (b.onclick = () => {
         const [n, , , mix] = FORMULAS[Number(b.dataset.fi)];
         if (mix.background.type === "animated" || mix.background.type === "color") { if (["image", "video", "auto"].includes(draft.background.type) && (draft.background.image || draft.background.video)) delete mix.background.type; }
+        // clear the extras one look might have switched on, so looks don't pile up on each other
+        deepAssign(draft, { card: { texture: "none", rain: "off", rainFall: false, double: false, innerGlow: "", gradBorder: false }, page: { autoContrast: false }, name: { split: false }, fx: { soundTheme: "none" }, background: { gradAngle: 120, gradSpeed: 18 } });
         deepAssign(draft, clone(mix)); changed(); toast(`${n} applied. Save when you're happy.`);
         $$("[data-fi]").forEach((x) => x.classList.toggle("on", x === b));
       }));
